@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block titel %}{{ modul.TITEL }} · TM-Lerntool{% endblock %}
+{% block inhalt %}
+<p class="zurueck"><a href="{{ url_for('uebersicht') }}">← Zurück zur Themenübersicht</a></p>
+<h1>{{ modul.TITEL }}</h1>
+<p class="lead">{{ modul.KURZ }}</p>
+{% if modul.erzeuge_uebung is defined %}
+  <p><a class="knopf hell" href="{{ url_for('uebung', kurzname=kurzname) }}">Übungsaufgabe starten</a></p>
+{% endif %}
+
+<div class="spalten">
+  <section class="eingabe">
+    <h2>1. Eingabe</h2>
+    <form method="post">
+      {% for feld in modul.EINGABEN %}
+        <label for="{{ feld.name }}">{{ feld.label }}</label>
+        <div class="feld">
+          {% if feld.art == 'auswahl' %}
+            <select id="{{ feld.name }}" name="{{ feld.name }}">
+              {% for wert, text in feld.optionen %}
+                <option value="{{ wert }}" {% if formular[feld.name] == wert %}selected{% endif %}>{{ text }}</option>
+              {% endfor %}
+            </select>
+          {% else %}
+            <input id="{{ feld.name }}" name="{{ feld.name }}" value="{{ formular[feld.name] }}" inputmode="decimal">
+            <span class="einheit">{{ feld.einheit }}</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+      <button class="knopf" type="submit">Berechnen</button>
+    </form>
+  </section>
+
+  <section class="ausgabe">
+    <h2>2. Ergebnis</h2>
+    {% if fehler %}
+      <div class="meldung fehler">
+        <strong>Bitte die Eingabe prüfen:</strong>
+        <ul>{% for f in fehler %}<li>{{ f }}</li>{% endfor %}</ul>
+      </div>
+    {% elif ergebnis %}
+      <table class="ergebnis">
+        {% for name, wert, einheit in ergebnis.tabelle %}
+          <tr><td>{{ name }}</td><td class="zahl">{{ wert }}</td><td>{{ einheit }}</td></tr>
+        {% endfor %}
+      </table>
+      {% if bild %}<img class="grafik" src="data:image/png;base64,{{ bild }}" alt="Grafik zum Ergebnis">{% endif %}
+    {% else %}
+      <p class="hinweis">Werte eingeben und auf „Berechnen“ klicken. Dezimalzahlen mit Punkt oder Komma.</p>
+    {% endif %}
+  </section>
+</div>
+
+{% if rechenweg %}
+<section>
+  <h2>3. Rechenweg</h2>
+  <ol class="rechenweg">
+    {% for s in rechenweg %}
+      <li>
+        <h3>{{ s.titel }}</h3>
+        <div class="formel">{{ s.formel }}</div>
+        <div class="eingesetzt">{{ s.eingesetzt }}</div>
+        <div class="zwischen">{{ s.ergebnis }}</div>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+{% if modul.ERKLAERUNG is defined %}
+<details class="erklaerung" {% if kurzname == hauptthema %}open{% endif %}>
+  <summary>Begriffe und Formeln</summary>
+  <dl>
+    {% for begriff, text in modul.ERKLAERUNG %}<dt>{{ begriff }}</dt><dd>{{ text }}</dd>{% endfor %}
+  </dl>
+  <p class="quelle">Quelle: {{ modul.QUELLE }}</p>
+</details>
+{% endif %}
+{% endblock %}

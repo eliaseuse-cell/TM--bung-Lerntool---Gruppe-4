@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Entwurf: Wireframe-Varianten TM-Lerntool</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", sans-serif; color: #222; max-width: 1100px; margin: 0 auto; padding: 24px; line-height: 1.45; }
+  h1 { margin-bottom: 4px; } .sub { color: #666; margin-top: 0; }
+  h2 { border-bottom: 2px solid #222; padding-bottom: 4px; margin-top: 36px; }
+  .seite { page-break-inside: avoid; margin: 18px 0 8px; }
+  figure { margin: 0 0 20px; } figcaption { font-size: 13px; color: #555; margin-top: 4px; }
+  svg { width: 100%; height: auto; border: 1px solid #999; background: #fff; }
+  svg text { font-family: "Comic Sans MS", "Segoe Print", system-ui, sans-serif; fill: #333; }
+  .box { fill: #fff; stroke: #333; stroke-width: 1.5; }
+  .grau { fill: #e6e6e6; stroke: #333; stroke-width: 1.5; }
+  .dunkel { fill: #555; } .hell { fill: #f4f4f4; stroke: #999; stroke-dasharray: 4 3; }
+  .linie { stroke: #333; stroke-width: 1.5; fill: none; }
+  .knopf { fill: #444; } .knopftext { fill: #fff !important; font-size: 13px; }
+  .klein { font-size: 11px; } .mittel { font-size: 14px; } .gross { font-size: 18px; font-weight: bold; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 14px; }
+  th, td { border: 1px solid #999; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #eee; } td.z { text-align: center; }
+  .summe td { font-weight: bold; background: #f6f6f6; }
+  .hinweis { background: #fff8e1; border-left: 4px solid #f0b400; padding: 8px 12px; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Entwurf: zwei Varianten der Oberfläche</h1>
+<p class="sub">TM-Lerntool · Hauptthema Kragträger · M05 Programmieren, BD1, WS 2026/27 · Schritt 3 der Dokumentation</p>
+
+<p class="hinweis">Die Ziele unten sind ein Vorschlag. Ersetzt sie durch die Ziele aus eurem Konzept (Betreuung 01),
+damit die Bewertung zu euren Kennwerten passt.</p>
+
+<h2>Ziele aus dem Konzept (Bezug für die Bewertung)</h2>
+<table>
+  <tr><th>Nr.</th><th>Ziel</th><th>Kennwert</th></tr>
+  <tr><td>Z1</td><td>Eine Person ohne Vorkenntnisse im Tool berechnet einen Kragträger mit Einzellast und Streckenlast.</td><td>in unter 3 Minuten, ohne Hilfe</td></tr>
+  <tr><td>Z2</td><td>Eine Person löst die erste Übungsaufgabe und findet bei falscher Antwort selbst zum Lösungsweg.</td><td>in unter 5 Minuten, ohne Hilfe</td></tr>
+  <tr><td>Z3</td><td>Nutzer verstehen, wie die Ergebnisse zustande kommen (Rechenweg und Grafik).</td><td>mind. 2 von 3 Testpersonen geben den Rechenweg der Einspannkraft richtig wieder</td></tr>
+</table>
+
+<!-- ===================================================== Variante A -->
+<h2>Variante A: Rechner mit zwei Spalten</h2>
+<p>Eingabe links, Ergebnis mit Grafik rechts, Rechenweg darunter auf derselben Seite. Die Übung ist eine eigene Seite,
+die über eine Schaltfläche erreicht wird. Alles Wichtige ist ohne Klick auf einen Reiter sichtbar.</p>
+
+<div class="seite"><figure>
+<svg viewBox="0 0 900 560" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="900" height="44" class="dunkel"/>
+  <text x="20" y="28" class="gross" style="fill:#fff">TM-Lerntool</text>
+  <text x="200" y="28" class="mittel" style="fill:#fff">Themenübersicht   Kragträger   Fachwerk   Biegung</text>
+  <text x="30" y="75" class="klein">← Zurück zur Themenübersicht</text>
+  <text x="30" y="105" class="gross">Kragträger</text>
+  <rect x="30" y="118" width="150" height="28" rx="5" class="grau"/><text x="45" y="137" class="mittel">Übungsaufgabe</text>
+  <!-- Eingabe -->
+  <rect x="30" y="160" width="270" height="380" rx="8" class="box"/>
+  <text x="45" y="185" class="mittel" font-weight="bold">1. Eingabe</text>
+  <g class="klein">
+    <text x="45" y="210">Länge L</text><rect x="45" y="215" width="190" height="22" class="box"/><text x="245" y="231">m</text>
+    <text x="45" y="255">Einzellast F</text><rect x="45" y="260" width="190" height="22" class="box"/><text x="245" y="276">kN</text>
+    <text x="45" y="300">Lage a</text><rect x="45" y="305" width="190" height="22" class="box"/><text x="245" y="321">m</text>
+    <text x="45" y="345">Streckenlast q, von x1 bis x2</text><rect x="45" y="350" width="190" height="22" class="box"/><text x="245" y="366">kN/m</text>
+    <text x="45" y="390">Einzelmoment M0, Lage xm</text><rect x="45" y="395" width="190" height="22" class="box"/><text x="245" y="411">kNm</text>
+    <text x="45" y="440">…</text>
+  </g>
+  <rect x="45" y="490" width="110" height="30" rx="5" class="knopf"/><text x="62" y="510" class="knopftext">Berechnen</text>
+  <!-- Ergebnis -->
+  <rect x="320" y="160" width="550" height="380" rx="8" class="box"/>
+  <text x="335" y="185" class="mittel" font-weight="bold">2. Ergebnis</text>
+  <g class="klein">
+    <line x1="335" y1="200" x2="855" y2="200" class="linie"/><text x="340" y="215">Einspannkraft A_v</text><text x="760" y="215">20,00 kN</text>
+    <line x1="335" y1="222" x2="855" y2="222" class="linie"/><text x="340" y="237">Einspannmoment M_A</text><text x="760" y="237">50,00 kNm</text>
+    <line x1="335" y1="244" x2="855" y2="244" class="linie"/><text x="340" y="259">M_max, Lage</text><text x="760" y="259">−50,00 kNm</text>
+    <line x1="335" y1="266" x2="855" y2="266" class="linie"/>
+  </g>
+  <!-- Skizze -->
+  <rect x="340" y="282" width="12" height="50" class="hell"/>
+  <line x1="352" y1="307" x2="840" y2="307" stroke="#333" stroke-width="4"/>
+  <line x1="840" y1="270" x2="840" y2="303" class="linie"/><text x="800" y="282" class="klein">F</text>
+  <rect x="352" y="288" width="240" height="16" class="hell"/><text x="450" y="284" class="klein">q</text>
+  <text x="600" y="330" class="klein">Systemskizze</text>
+  <!-- Q -->
+  <polyline points="352,350 352,380 592,400 840,400 840,420 352,420" class="linie"/><text x="600" y="395" class="klein">Q(x)</text>
+  <!-- M -->
+  <polyline points="352,440 352,525 592,470 840,440" class="linie"/><line x1="352" y1="440" x2="840" y2="440" class="linie"/>
+  <text x="600" y="500" class="klein">M(x)</text>
+  <!-- Rechenweg Hinweis -->
+  <text x="30" y="556" class="klein">▼ darunter: 3. Rechenweg (Formel · eingesetzte Zahlen · Zwischenergebnis) und „Begriffe und Formeln“</text>
+</svg>
+<figcaption>Abb. 1: Variante A, Rechenseite Kragträger (ein Bildschirm, scrollen für Rechenweg)</figcaption>
+</figure></div>
+
+<div class="seite"><figure>
+<svg viewBox="0 0 900 330" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="900" height="44" class="dunkel"/>
+  <text x="20" y="28" class="gross" style="fill:#fff">TM-Lerntool</text>
+  <text x="30" y="75" class="klein">← Zurück zum Rechner · Themenübersicht</text>
+  <text x="30" y="105" class="gross">Übungsaufgabe: Kragträger</text>
+  <rect x="30" y="120" width="600" height="190" rx="8" class="box"/>
+  <text x="45" y="148" class="mittel">Ein Kragträger L = 3,50 m … Einzellast F = 20 kN bei a = 3,50 m …</text>
+  <text x="45" y="175" class="mittel" font-weight="bold">Wie groß ist das Einspannmoment M_A?</text>
+  <rect x="45" y="190" width="200" height="26" class="box"/><text x="255" y="208" class="klein">kNm</text>
+  <rect x="45" y="230" width="80" height="28" rx="5" class="knopf"/><text x="60" y="249" class="knopftext">Prüfen</text>
+  <rect x="135" y="230" width="150" height="28" rx="5" class="grau"/><text x="148" y="249" class="mittel">Lösungsweg</text>
+  <rect x="295" y="230" width="140" height="28" rx="5" class="grau"/><text x="308" y="249" class="mittel">Neue Aufgabe</text>
+  <rect x="45" y="270" width="570" height="30" class="hell"/><text x="55" y="290" class="klein">Rückmeldung: richtig ✓ / falsch + Tipp</text>
+  <rect x="650" y="120" width="220" height="190" class="hell"/><text x="680" y="215" class="klein">(optional) Skizze der Aufgabe</text>
+</svg>
+<figcaption>Abb. 2: Variante A, Übungsseite</figcaption>
+</figure></div>
+
+<!-- ===================================================== Variante B -->
+<h2>Variante B: Assistent mit Reitern</h2>
+<p>Eine Spalte. Oben die Reiter „Eingabe → Ergebnis → Rechenweg → Üben“. Der Nutzer geht Schritt für Schritt vor;
+nach „Berechnen“ springt das Tool auf den Reiter „Ergebnis“. Pro Bildschirm ist nur ein Schritt zu sehen.</p>
+
+<div class="seite"><figure>
+<svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="900" height="44" class="dunkel"/>
+  <text x="20" y="28" class="gross" style="fill:#fff">TM-Lerntool</text>
+  <text x="30" y="80" class="gross">Kragträger</text>
+  <!-- Reiter -->
+  <rect x="30" y="95" width="160" height="34" class="grau"/><text x="70" y="117" class="mittel" font-weight="bold">① Eingabe</text>
+  <rect x="190" y="95" width="160" height="34" class="box"/><text x="225" y="117" class="mittel">② Ergebnis</text>
+  <rect x="350" y="95" width="160" height="34" class="box"/><text x="380" y="117" class="mittel">③ Rechenweg</text>
+  <rect x="510" y="95" width="160" height="34" class="box"/><text x="560" y="117" class="mittel">④ Üben</text>
+  <rect x="30" y="129" width="840" height="320" class="box"/>
+  <!-- Skizze oben als Eingabehilfe -->
+  <rect x="60" y="150" width="12" height="50" class="hell"/>
+  <line x1="72" y1="175" x2="520" y2="175" stroke="#333" stroke-width="4"/>
+  <line x1="520" y1="140" x2="520" y2="171" class="linie"/><text x="528" y="150" class="klein">F</text>
+  <text x="72" y="215" class="klein">Live-Skizze: ändert sich beim Tippen</text>
+  <g class="klein">
+    <text x="600" y="160">L</text><rect x="630" y="146" width="150" height="22" class="box"/><text x="790" y="162">m</text>
+    <text x="600" y="195">F</text><rect x="630" y="181" width="150" height="22" class="box"/><text x="790" y="197">kN</text>
+    <text x="600" y="230">a</text><rect x="630" y="216" width="150" height="22" class="box"/><text x="790" y="232">m</text>
+    <text x="600" y="265">q</text><rect x="630" y="251" width="150" height="22" class="box"/><text x="790" y="267">kN/m</text>
+    <text x="600" y="300">x1, x2</text><rect x="650" y="286" width="130" height="22" class="box"/><text x="790" y="302">m</text>
+    <text x="600" y="335">M0, xm</text><rect x="650" y="321" width="130" height="22" class="box"/><text x="790" y="337">kNm</text>
+  </g>
+  <rect x="720" y="400" width="130" height="32" rx="5" class="knopf"/><text x="735" y="421" class="knopftext">Berechnen →</text>
+</svg>
+<figcaption>Abb. 3: Variante B, Reiter „Eingabe“</figcaption>
+</figure></div>
+
+<div class="seite"><figure>
+<svg viewBox="0 0 900 360" xmlns="http://www.w3.org/2000/svg">
+  <rect x="0" y="0" width="900" height="44" class="dunkel"/>
+  <text x="20" y="28" class="gross" style="fill:#fff">TM-Lerntool</text>
+  <rect x="30" y="60" width="160" height="34" class="box"/><text x="70" y="82" class="mittel">① Eingabe</text>
+  <rect x="190" y="60" width="160" height="34" class="grau"/><text x="225" y="82" class="mittel" font-weight="bold">② Ergebnis</text>
+  <rect x="350" y="60" width="160" height="34" class="box"/><text x="380" y="82" class="mittel">③ Rechenweg</text>
+  <rect x="510" y="60" width="160" height="34" class="box"/><text x="560" y="82" class="mittel">④ Üben</text>
+  <rect x="30" y="94" width="840" height="250" class="box"/>
+  <rect x="50" y="110" width="250" height="60" class="hell"/><text x="65" y="135" class="mittel">A_v = 20,00 kN</text><text x="65" y="158" class="mittel">M_A = 50,00 kNm</text>
+  <polyline points="340,120 340,150 600,165 840,165 840,180 340,180" class="linie"/><text x="610" y="160" class="klein">Q(x)</text>
+  <polyline points="340,200 340,320 600,240 840,200" class="linie"/><line x1="340" y1="200" x2="840" y2="200" class="linie"/><text x="610" y="260" class="klein">M(x)</text>
+  <rect x="50" y="290" width="200" height="32" rx="5" class="knopf"/><text x="65" y="311" class="knopftext">Rechenweg ansehen →</text>
+</svg>
+<figcaption>Abb. 4: Variante B, Reiter „Ergebnis“ (Rechenweg und Übung je auf eigenem Reiter)</figcaption>
+</figure></div>
+
+<!-- ===================================================== Bewertung -->
+<h2>Bewertung der Varianten gegen die Ziele</h2>
+<p>Punkte 1 (schlecht) bis 5 (sehr gut), gewichtet. Bewertet im Team anhand der Wireframes und eines kurzen
+Klick-Durchgangs auf Papier.</p>
+<table>
+  <tr><th>Kriterium</th><th>Bezug</th><th>Gewicht</th><th>A</th><th>B</th><th>Begründung</th></tr>
+  <tr><td>Schnell zum Ergebnis (wenige Klicks)</td><td>Z1</td><td class="z">30 %</td><td class="z">5</td><td class="z">3</td>
+      <td>A: Eingeben, „Berechnen“, fertig. B: zusätzlich Reiterwechsel nötig.</td></tr>
+  <tr><td>Zusammenhang Eingabe – Ergebnis – Grafik sichtbar</td><td>Z1, Z3</td><td class="z">25 %</td><td class="z">5</td><td class="z">2</td>
+      <td>A zeigt Eingabe und Ergebnis nebeneinander; bei B muss man zwischen Reitern springen, um Werte zu vergleichen.</td></tr>
+  <tr><td>Rechenweg wird wahrgenommen</td><td>Z3</td><td class="z">20 %</td><td class="z">3</td><td class="z">4</td>
+      <td>B macht den Rechenweg zu einem eigenen Schritt; in A liegt er unter dem Ergebnis und muss gescrollt werden.</td></tr>
+  <tr><td>Übung leicht zu finden, Lösungsweg erreichbar</td><td>Z2</td><td class="z">15 %</td><td class="z">4</td><td class="z">5</td>
+      <td>B: Reiter „Üben“ immer sichtbar. A: Schaltfläche über dem Rechner, Lösungsweg mit einem Klick.</td></tr>
+  <tr><td>Gleiche Bedienung bei allen drei Themen, einfache Umsetzung</td><td>Pflicht 2.3</td><td class="z">10 %</td><td class="z">5</td><td class="z">3</td>
+      <td>A ist eine Seite je Thema aus einer gemeinsamen Vorlage; B braucht Reiterlogik (JavaScript) und Zustand.</td></tr>
+  <tr class="summe"><td colspan="3">Gewichtete Summe</td><td class="z">4,45</td><td class="z">3,25</td><td></td></tr>
+</table>
+
+<h2>Entscheidung</h2>
+<p><strong>Wir setzen Variante A um.</strong> Sie erreicht die Ziele Z1 und Z3 besser, weil Eingabe, Ergebnis und
+Grafik gleichzeitig sichtbar sind und eine Änderung der Eingabe sofort im Q- und M-Verlauf nachvollzogen werden kann.
+Sie ist außerdem für alle drei Themen mit einer gemeinsamen Vorlage gleich bedienbar.</p>
+<p><strong>Übernommen aus Variante B:</strong> Der Rechenweg bekommt eine nummerierte Überschrift („3. Rechenweg“),
+und die Abschnitte heißen „1. Eingabe“ und „2. Ergebnis“, damit die Reihenfolge wie bei einem Assistenten klar ist.
+Die Schwäche „Rechenweg wird übersehen“ prüfen wir im Usability-Test (Aufgabe: „Erklären Sie, wie A_v berechnet wurde“).</p>
+</body>
+</html>

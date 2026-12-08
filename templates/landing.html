@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block inhalt %}
+<section class="held">
+  <h1>Technische Mechanik rechnen und üben</h1>
+  <p class="lead">Das TM-Lerntool rechnet Aufgaben aus der Technischen Mechanik, zeigt den Rechenweg Schritt für Schritt
+  und stellt Übungsaufgaben mit sofortiger Rückmeldung. Es richtet sich an Studierende im ersten und zweiten Semester
+  Bauingenieurwesen, die ihre Handrechnung prüfen oder sich auf die Klausur vorbereiten wollen.</p>
+  <a class="knopf gross" href="{{ url_for('uebersicht') }}">Zur Themenübersicht</a>
+</section>
+<section>
+  <h2>Themen</h2>
+  <ul class="themenliste">
+    {% for kurz, m in themen %}
+      <li><strong>{{ m.TITEL }}</strong>{% if kurz == hauptthema %} <span class="marke-klein">Hauptthema</span>{% endif %}: {{ m.KURZ }}</li>
+    {% endfor %}
+  </ul>
+</section>
+<section>
+  <h2>So sieht es aus</h2>
+  <figure>
+    <img class="screenshot" src="{{ url_for('static', filename='screenshot.png') }}" alt="Bildschirmfoto des Kragträger-Rechners">
+    <figcaption>Abb. 1: Kragträger mit Systemskizze, Querkraft- und Momentenverlauf</figcaption>
+  </figure>
+</section>
+<section>
+  <h2>Team</h2>
+  <p>{{ team|join(' und ') }} · Modul M05 Programmieren, Bauingenieurwesen digital, THWS, Wintersemester 2026/27</p>
+</section>
+{% endblock %}

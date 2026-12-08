@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titel %}Übung {{ modul.TITEL }} · TM-Lerntool{% endblock %}
+{% block inhalt %}
+<p class="zurueck"><a href="{{ url_for('thema', kurzname=kurzname) }}">← Zurück zum Rechner</a> ·
+  <a href="{{ url_for('uebersicht') }}">Themenübersicht</a></p>
+<h1>Übungsaufgabe: {{ modul.TITEL }}</h1>
+<section class="aufgabe">
+  <p>{{ aufgabe.text }}</p>
+  <p><strong>{{ aufgabe.frage }}</strong></p>
+  <form method="post">
+    <label for="antwort">Ihr Ergebnis</label>
+    <div class="feld">
+      <input id="antwort" name="antwort" value="{{ antwort }}" inputmode="decimal" autofocus>
+      <span class="einheit">{{ aufgabe.einheit }}</span>
+    </div>
+    <button class="knopf" type="submit" name="pruefen">Prüfen</button>
+    <button class="knopf hell" type="submit" name="loesung">Lösungsweg zeigen</button>
+    <button class="knopf hell" type="submit" name="neu">Neue Aufgabe</button>
+  </form>
+  <p class="hinweis">Toleranz: ± {{ (aufgabe.toleranz * 100)|round|int }} %</p>
+</section>
+{% if rueckmeldung %}
+  <div class="meldung {{ 'richtig' if rueckmeldung.richtig else 'fehler' }}">{{ rueckmeldung.text }}</div>
+{% endif %}
+{% if rechenweg %}
+<section>
+  <h2>Lösungsweg</h2>
+  <ol class="rechenweg">
+    {% for s in rechenweg %}
+      <li><h3>{{ s.titel }}</h3><div class="formel">{{ s.formel }}</div>
+        <div class="eingesetzt">{{ s.eingesetzt }}</div><div class="zwischen">{{ s.ergebnis }}</div></li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{% endblock %}

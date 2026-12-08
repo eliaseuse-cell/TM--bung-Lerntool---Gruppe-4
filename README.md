@@ -1,0 +1,102 @@
+# TM-Lerntool – Rechen- und Lerntool für die Technische Mechanik
+
+Webanwendung (Python, Flask) zum Rechnen und Üben von Aufgaben der Technischen Mechanik.
+Das Tool rechnet, zeigt den Rechenweg Schritt für Schritt und stellt im Hauptthema
+Übungsaufgaben mit Zufallswerten und Rückmeldung.
+
+**Team:** Elias Eusemann, _Teammitglied 2_
+**Modul:** M05 Programmieren, BD1 Bauingenieurwesen digital, THWS, WS 2026/27
+
+## Themen
+
+| Nr. | Thema | Umfang |
+|----|-------|--------|
+| 4 | **Kragträger (Hauptthema)** | Einspannkraft und Einspannmoment, Q- und M-Verlauf für Einzellast, Gleichstreckenlast und Einzelmoment; Systemskizze und Diagramme; Erklärungen mit Quelle; Übungsmodus |
+| 5 | Ebenes Fachwerk | Stabkräfte für Parallelträger und Dreiecksbinder nach dem Knotenpunktverfahren; Zug-, Druck- und Nullstäbe |
+| 9 | Biegespannung und Durchbiegung | Einfeld- und Kragträger mit Rechteckquerschnitt; σ_max und w_max für Einzellast und Gleichstreckenlast |
+
+## Installation und Start
+
+Voraussetzung: Python 3.11 oder neuer.
+
+1. Repository herunterladen und in den Ordner wechseln:
+   ```
+   git clone <URL-des-Repositorys>
+   cd tm-lerntool
+   ```
+2. Virtuelle Umgebung anlegen und aktivieren:
+   ```
+   python -m venv venv
+   venv\Scripts\activate        (Windows)
+   source venv/bin/activate     (macOS/Linux)
+   ```
+3. Bibliotheken installieren:
+   ```
+   pip install -r requirements.txt
+   ```
+4. Starten:
+   ```
+   python app.py
+   ```
+5. Im Browser öffnen: <http://127.0.0.1:5000>
+
+Tests ohne Oberfläche: `python -m unittest test_themen.py -v`
+
+## Verwendete Bibliotheken
+
+- **Flask** – Weboberfläche
+- **Matplotlib** – Systemskizze, Querkraft- und Momentenverlauf, Fachwerkgrafik
+
+Alles andere (math, random, importlib, unittest) gehört zur Python-Standardbibliothek.
+
+## Bedienung
+
+1. Auf der Startseite auf **Zur Themenübersicht** klicken und ein Thema wählen.
+2. Werte mit Einheit eingeben (Dezimalzahlen mit Komma oder Punkt) und **Berechnen** klicken.
+3. Ergebnis, Grafik und darunter der Rechenweg erscheinen. Fehlerhafte Eingaben werden rot gemeldet.
+4. Im Kragträger über **Übungsaufgabe starten** eine Zufallsaufgabe lösen, mit **Prüfen** kontrollieren
+   (Toleranz ± 2 %) oder den **Lösungsweg** anzeigen lassen.
+
+![Bildschirmfoto Kragträger](static/screenshot.png)
+
+## Aufbau
+
+```
+app.py              Start, Routen der Weboberfläche (Flask)
+themen_register.py  Die eine Stelle, an der alle Themen eingetragen sind
+eingabe.py          Einlesen und Prüfen der Eingaben (Komma/Punkt, leer, keine Zahl, Grenzen)
+grafik.py           Grafiken mit Matplotlib (Oberfläche)
+themen/             Rechenlogik, ein Modul je Thema, ohne Oberflächencode
+  kragtraeger.py    Thema 4 (Hauptthema, zusätzlich erzeuge_uebung)
+  fachwerk.py       Thema 5
+  biegung.py        Thema 9
+templates/          HTML-Vorlagen (eine gemeinsame Vorlage thema.html für alle Themen)
+static/             CSS und Bildschirmfoto
+test_themen.py      Testfälle zur Validierung
+docs/               Dokumentation, Wireframes
+```
+
+Jedes Themenmodul hat denselben Aufbau:
+
+| Name | Aufgabe |
+|------|---------|
+| `TITEL`, `KURZ` | Name und Kurzbeschreibung für Übersicht und Navigation |
+| `EINGABEN` | Liste der Eingabefelder (Name, Beschriftung, Einheit, Standardwert, Grenzen) |
+| `ERKLAERUNG`, `QUELLE` | Begriffe und Formeln mit Quelle |
+| `pruefe_werte(werte)` | fachliche Prüfung, gibt Liste von Fehlermeldungen zurück |
+| `ermittle_ergebnis_bd1(werte)` | Berechnung, gibt Dictionary mit Ergebnissen zurück |
+| `ermittle_rechenweg(werte)` | Rechenweg als Liste von Schritten (Formel, eingesetzt, Ergebnis) |
+| `erzeuge_uebung()` | nur Hauptthema: Übungsaufgabe mit Zufallswerten |
+
+## Weiteres Thema ergänzen
+
+1. Im Ordner `themen` eine neue Datei anlegen, z. B. `themen/schwerpunkt.py`.
+   Erste Zeile: `# Rechenkern M05-BD1-2627`.
+2. Darin dieselben Namen wie in den anderen Modulen anlegen: `TITEL`, `KURZ`, `EINGABEN`,
+   `ERKLAERUNG`, `QUELLE`, `pruefe_werte`, `ermittle_ergebnis_bd1`, `ermittle_rechenweg`.
+   Am einfachsten eine vorhandene Datei kopieren und anpassen.
+3. In `themen_register.py` eine Zeile im Dictionary `THEMEN` ergänzen:
+   `"schwerpunkt": "themen.schwerpunkt",`
+4. Testfälle in `test_themen.py` ergänzen und `python -m unittest test_themen.py` ausführen.
+5. App neu starten. Das Thema erscheint automatisch in der Themenübersicht und in der Navigation.
+   Die vorhandenen Themenmodule bleiben unverändert.

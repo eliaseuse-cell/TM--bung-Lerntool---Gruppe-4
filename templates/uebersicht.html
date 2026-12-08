@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titel %}Themenübersicht · TM-Lerntool{% endblock %}
+{% block inhalt %}
+<h1>Themenübersicht</h1>
+<div class="karten">
+  {% for kurz, m in themen %}
+  <a class="karte" href="{{ url_for('thema', kurzname=kurz) }}">
+    <h2>{{ m.TITEL }}</h2>
+    <p>{{ m.KURZ }}</p>
+    {% if kurz == hauptthema %}<span class="marke-klein">Hauptthema mit Übungsmodus</span>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}
