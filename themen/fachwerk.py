@@ -19,18 +19,21 @@ TITEL = "Ebenes Fachwerk"
 KURZ = "Stabkräfte nach dem Knotenpunktverfahren, Zug-, Druck- und Nullstäbe"
 
 EINGABEN = [
-    {"name": "typ", "label": "Fachwerktyp", "art": "auswahl", "standard": "parallel",
+    {"name": "typ", "gruppe": "traeger", "label": "Fachwerktyp", "art": "auswahl", "standard": "parallel",
      "optionen": [("parallel", "Parallelträger"), ("dreieck", "Dreiecksbinder")]},
-    {"name": "n", "label": "Anzahl Felder n (2 bis 8)", "art": "ganzzahl", "einheit": "–",
-     "standard": "4", "min": 2, "max": 8},
-    {"name": "a", "label": "Feldweite a", "einheit": "m", "standard": "2", "min": 0, "min_inklusiv": False},
-    {"name": "h", "label": "Höhe h (beim Dreiecksbinder: Firsthöhe)", "einheit": "m", "standard": "2",
-     "min": 0, "min_inklusiv": False},
-    {"name": "F", "label": "Last je Obergurtknoten F (nach unten +)", "einheit": "kN", "standard": "10"},
-    {"name": "k", "label": "Zusatzlast an Untergurtknoten Nr. k", "art": "ganzzahl", "einheit": "–",
-     "standard": "1", "min": 0},
-    {"name": "Fx", "label": "Zusatzlast Fx (nach rechts +)", "einheit": "kN", "standard": "0"},
-    {"name": "Fz", "label": "Zusatzlast Fz (nach unten +)", "einheit": "kN", "standard": "0"},
+    {"name": "n", "gruppe": "traeger", "label": "Anzahl Felder n (2 bis 8)", "art": "ganzzahl", "einheit": "–",
+     "standard": "4", "min": 2, "max": 8, "regler": (2, 8, 1)},
+    {"name": "a", "gruppe": "traeger", "label": "Feldweite a", "einheit": "m", "standard": "2", "min": 0, "min_inklusiv": False,
+     "regler": (0.5, 6, 0.5)},
+    {"name": "h", "gruppe": "traeger", "label": "Höhe h (beim Dreiecksbinder: Firsthöhe)", "einheit": "m", "standard": "2",
+     "min": 0, "min_inklusiv": False, "regler": (0.5, 6, 0.5)},
+    {"name": "F", "gruppe": "einzellast", "label": "Last je Obergurtknoten F (nach unten +)", "einheit": "kN", "standard": "10", "regler": (-50, 50, 1)},
+    {"name": "k", "gruppe": "streckenlast", "label": "Zusatzlast an Untergurtknoten Nr. k", "art": "ganzzahl", "einheit": "–",
+     "standard": "1", "min": 0, "regler": (0, 8, 1)},
+    {"name": "Fx", "gruppe": "streckenlast", "label": "Zusatzlast Fx (nach rechts +)", "einheit": "kN", "standard": "0",
+     "regler": (-50, 50, 1)},
+    {"name": "Fz", "gruppe": "streckenlast", "label": "Zusatzlast Fz (nach unten +)", "einheit": "kN", "standard": "0",
+     "regler": (-50, 50, 1)},
 ]
 
 ERKLAERUNG = [

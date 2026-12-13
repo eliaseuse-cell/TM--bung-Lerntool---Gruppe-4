@@ -1,0 +1,36 @@
+{# Wird in thema.html eingebunden und bei der Live-Aktualisierung allein zurückgegeben. #}
+<div class="nur-druck">
+  <h3>{{ t("Eingaben") }}</h3>
+  <table class="ergebnis">
+    {% for feld in modul.EINGABEN %}
+      <tr><td>{{ t(feld.label) }}</td><td class="zahl">{% if feld.art == 'auswahl' %}{% for w, txt in feld.optionen if w == formular[feld.name] %}{{ t(txt) }}{% endfor %}{% else %}{{ formular[feld.name] }}{% endif %}</td><td>{{ feld.einheit }}</td></tr>
+    {% endfor %}
+  </table>
+  <h3>{{ t("Ergebnis") }}</h3>
+</div>
+{% if fehler %}
+  <div class="meldung fehler">
+    <strong>{{ t("Bitte die Eingabe prüfen:") }}</strong>
+    <ul>{% for f in fehler %}<li>{{ t(f) }}</li>{% endfor %}</ul>
+  </div>
+{% elif ergebnis %}
+  {% set tabelle = ergebnis.tabelle %}
+  <div class="werte">
+    {% for name, wert, einheit in tabelle[:3] %}
+      <div class="wert{% if loop.index <= 2 %} wichtig{% endif %}"><div class="n">{{ t(name) }}</div><div class="z">{{ wert }} <small>{{ einheit }}</small></div></div>
+    {% endfor %}
+  </div>
+  {% if tabelle|length > 3 %}
+  <table class="ergebnis">
+    {% for name, wert, einheit in tabelle[3:] %}
+      <tr><td class="{{ 'zug' if '(Zug)' in name else ('druck' if '(Druck)' in name else '') }}">{{ t(name) }}</td><td class="zahl">{{ wert }}</td><td>{{ einheit }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+  {% if bild %}<img class="grafik" src="data:image/png;base64,{{ bild }}" alt="{{ t('Grafik zum Ergebnis') }}">{% endif %}
+  {% if rechenweg %}
+  <div class="sprung"><span>{{ t("💡 Wie kommt das Ergebnis zustande?") }}</span><a href="#rechenweg">{{ t("↓ Zum Rechenweg") }} ({{ rechenweg|length }} {{ t("Schritte") }})</a></div>
+  {% endif %}
+{% else %}
+  <p class="hinweis">{{ t("Werte eingeben oder mit dem Schieberegler einstellen. Das Ergebnis erscheint sofort.") }}</p>
+{% endif %}

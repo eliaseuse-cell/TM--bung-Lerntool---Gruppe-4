@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titel %}{{ t("Hilfe-Center") }} · TM-Lerntool{% endblock %}
+{% block inhalt %}
+<h1>{{ t("Hilfe-Center") }}</h1>
+<p class="lead">{{ t("Hier findest du die Anleitung zur Bedienung und Antworten auf häufige Fragen. Etwas fehlt? Schreib uns über das") }} <a href="{{ url_for('feedback', seite='hilfe') }}">{{ t("Feedback-Formular") }}</a>.</p>
+
+<h2 id="anleitung">{{ t("Anleitung zur Bedienung") }}</h2>
+<ol class="schritte">
+  {% for titel, text in anleitung %}<li><strong>{{ t(titel) }}</strong>{{ t(text) }}</li>{% endfor %}
+</ol>
+
+<h2 id="faq">{{ t("Häufig gestellte Fragen") }}</h2>
+<div class="faq">
+  {% for frage, antwort in faq %}
+    <details><summary>{{ t(frage) }}</summary><p>{{ t(antwort) }}</p></details>
+  {% endfor %}
+</div>
+
+<div class="info-band">
+  <p><strong>{{ t("Noch Fragen?") }}</strong> {{ t("Die Suchleiste oben findet Begriffe aus allen Themen.") }}</p>
+  <a class="knopf" href="{{ url_for('feedback', seite='hilfe') }}">{{ t("Feedback geben") }}</a>
+</div>
+{% endblock %}

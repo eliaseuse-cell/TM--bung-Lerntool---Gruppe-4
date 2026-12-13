@@ -1,29 +1,70 @@
 {% extends "base.html" %}
 {% block inhalt %}
 <section class="held">
-  <h1>Technische Mechanik rechnen und üben</h1>
-  <p class="lead">Das TM-Lerntool rechnet Aufgaben aus der Technischen Mechanik, zeigt den Rechenweg Schritt für Schritt
-  und stellt Übungsaufgaben mit sofortiger Rückmeldung. Es richtet sich an Studierende im ersten und zweiten Semester
-  Bauingenieurwesen, die ihre Handrechnung prüfen oder sich auf die Klausur vorbereiten wollen.</p>
-  <a class="knopf gross" href="{{ url_for('uebersicht') }}">Zur Themenübersicht</a>
+  <div>
+    <span class="badge">{{ t("Für das 1. und 2. Semester Bauingenieurwesen") }}</span>
+    <h1>{{ t("Technische Mechanik") }}<br><span>{{ t("rechnen, verstehen, üben.") }}</span></h1>
+    <p class="lead">{{ t("Das TM-Lerntool rechnet Aufgaben aus der Technischen Mechanik, zeigt den Rechenweg Schritt für Schritt und stellt Übungsaufgaben mit sofortiger Rückmeldung. Ideal, um die eigene Handrechnung zu prüfen oder sich auf die Klausur vorzubereiten.") }}</p>
+    <a class="knopf gross" href="{{ url_for('uebersicht') }}">{{ t("Zur Themenübersicht →") }}</a>
+    <a class="knopf gross akzent" href="{{ url_for('einstufung') }}">{{ t("Wissens-Check starten") }}</a>
+  </div>
+  <div class="karte" style="padding:.6rem"><img src="{{ url_for('static', filename='screenshot.png') }}" alt="{{ t('Bildschirmfoto des Kragträger-Rechners') }}"></div>
 </section>
-<section>
-  <h2>Themen</h2>
-  <ul class="themenliste">
-    {% for kurz, m in themen %}
-      <li><strong>{{ m.TITEL }}</strong>{% if kurz == hauptthema %} <span class="marke-klein">Hauptthema</span>{% endif %}: {{ m.KURZ }}</li>
-    {% endfor %}
-  </ul>
-</section>
-<section>
-  <h2>So sieht es aus</h2>
-  <figure>
-    <img class="screenshot" src="{{ url_for('static', filename='screenshot.png') }}" alt="Bildschirmfoto des Kragträger-Rechners">
-    <figcaption>Abb. 1: Kragträger mit Systemskizze, Querkraft- und Momentenverlauf</figcaption>
-  </figure>
-</section>
-<section>
-  <h2>Team</h2>
-  <p>{{ team|join(' und ') }} · Modul M05 Programmieren, Bauingenieurwesen digital, THWS, Wintersemester 2026/27</p>
-</section>
+
+<h2>{{ t("Worum geht es? Kurze Einführung") }}</h2>
+<div class="raster3">
+  <div class="karte"><strong>{{ t("Statik") }}</strong><p style="margin:.4rem 0 0;color:#344054">{{ t("Ein Bauteil ist im Gleichgewicht, wenn sich alle Kräfte und Momente aufheben: ΣF_x = 0, ΣF_z = 0, ΣM = 0. Daraus folgen die Lagerkräfte.") }}</p></div>
+  <div class="karte"><strong>{{ t("Schnittgrößen") }}</strong><p style="margin:.4rem 0 0;color:#344054">{{ t("Schneidet man einen Balken gedanklich auf, wirken innen Querkraft Q und Biegemoment M. Ihre Verläufe zeigen, wo der Balken am stärksten beansprucht ist.") }}</p></div>
+  <div class="karte"><strong>{{ t("Festigkeit") }}</strong><p style="margin:.4rem 0 0;color:#344054">{{ t("Aus dem Moment und dem Querschnitt folgen Biegespannung und Durchbiegung. Damit prüft man, ob ein Bauteil hält und nicht zu stark durchhängt.") }}</p></div>
+</div>
+
+<h2>{{ t("So funktioniert es") }}</h2>
+<div class="raster3">
+  <div class="karte schritt"><span class="nr">1</span><strong>{{ t("Thema wählen") }}</strong><p>{{ t("Kragträger, Fachwerk oder Biegung. Alle Themen sind gleich aufgebaut.") }}</p></div>
+  <div class="karte schritt" style="--c:var(--orange)"><span class="nr">2</span><strong>{{ t("Werte eingeben oder schieben") }}</strong><p>{{ t("Ergebnis und Grafik passen sich bei jeder Änderung sofort an.") }}</p></div>
+  <div class="karte schritt" style="--c:var(--gruen)"><span class="nr">3</span><strong>{{ t("Rechenweg verstehen und üben") }}</strong><p>{{ t("Jeder Schritt mit Formel und Zahlen. Danach Zufallsaufgaben in drei Schwierigkeitsstufen.") }}</p></div>
+</div>
+
+<h2>{{ t("Themen") }}</h2>
+<div class="raster3">
+  {% for kurz, m in themen %}
+  <a class="karte themakarte" href="{{ url_for('thema', kurzname=kurz) }}">
+    {% if kurz == 'kragtraeger' %}
+    <svg viewBox="0 0 120 70" width="110" height="64" aria-hidden="true"><g stroke="#1f5fa8" stroke-width="2"><line x1="14" y1="10" x2="14" y2="62"/><line x1="14" y1="12" x2="6" y2="20"/><line x1="14" y1="28" x2="6" y2="36"/><line x1="14" y1="44" x2="6" y2="52"/></g><rect x="14" y="38" width="94" height="7" fill="#1f5fa8"/><g stroke="#e8890c" stroke-width="2"><line x1="22" y1="20" x2="22" y2="34"/><line x1="37" y1="20" x2="37" y2="34"/><line x1="52" y1="20" x2="52" y2="34"/><line x1="18" y1="20" x2="56" y2="20"/></g><path d="M102 6v28" stroke="#d64545" stroke-width="3"/><path d="M96 27l6 8 6-8" fill="#d64545"/></svg>
+    {% elif kurz == 'fachwerk' %}
+    <svg viewBox="0 0 120 70" width="110" height="64" aria-hidden="true"><g stroke="#0f8b8d" stroke-width="3" fill="none"><path d="M10 55H110M10 55L30 18H90L110 55M30 18L50 55L70 18L90 55"/></g><g fill="#0f8b8d"><circle cx="10" cy="55" r="4"/><circle cx="110" cy="55" r="4"/><circle cx="30" cy="18" r="4"/><circle cx="90" cy="18" r="4"/><circle cx="50" cy="55" r="4"/><circle cx="70" cy="18" r="4"/></g></svg>
+    {% else %}
+    <svg viewBox="0 0 120 70" width="110" height="64" aria-hidden="true"><path d="M10 30H110" stroke="#c4cad4" stroke-width="2" stroke-dasharray="4 3"/><path d="M10 30Q60 54 110 30" stroke="#7b4fc9" stroke-width="7" fill="none"/><path d="M4 44h12l-6-10z M104 44h12l-6-10z" fill="#98a2b3"/><path d="M60 4v24" stroke="#d64545" stroke-width="3"/><path d="M54 21l6 8 6-8" fill="#d64545"/></svg>
+    {% endif %}
+    <div><strong>{{ t(m.TITEL) }}</strong>{% if kurz == hauptthema %} <span class="badge">{{ t("Hauptthema") }}</span>{% endif %}<br><span class="k">{{ t(m.KURZ) }}</span></div>
+  </a>
+  {% endfor %}
+</div>
+
+<h2 id="musterbeispiele">{{ t("Musterbeispiele zum Ausprobieren") }}</h2>
+<p class="hinweis" style="margin-top:0">{{ t("Ein Klick öffnet den Rechner mit fertigen Werten. Danach einfach Werte verändern und zusehen, was passiert.") }}</p>
+<div class="karten">
+  {% set farben = {'kragtraeger': 'var(--blau)', 'fachwerk': 'var(--tuerkis)', 'biegung': 'var(--lila)'} %}
+  {% for b in beispiele %}
+  <a class="karte beispiel" style="--c:{{ farben.get(b.thema, 'var(--blau)') }}" href="{{ url_for('thema', kurzname=b.thema, **b.werte) }}">
+    <span class="thema-name">{% for kurz, m in themen if kurz == b.thema %}{{ t(m.TITEL) }}{% endfor %}</span>
+    <h3>{{ t(b.titel) }}</h3>
+    <p>{{ t(b.text) }}</p>
+    <span class="los">{{ t("Beispiel öffnen →") }}</span>
+  </a>
+  {% endfor %}
+</div>
+
+<h2>{{ t("Üben in drei Stufen") }}</h2>
+<div class="raster3">
+  {% for kurz, name, text in niveaus %}
+  <a class="karte schritt" style="--c:{{ ['var(--gruen)', 'var(--orange)', 'var(--rot)'][loop.index0] }}" href="{{ url_for('uebung', kurzname=hauptthema, niveau=kurz) }}">
+    <span class="nr">{{ loop.index }}</span><strong>{{ t(name) }}</strong><p>{{ t(text) }}</p></a>
+  {% endfor %}
+</div>
+
+<div class="info-band">
+  <p><strong>{{ t("Nicht sicher, wo du anfangen sollst?") }}</strong> {{ t("Der Wissens-Check (5 Fragen, 2 Minuten) empfiehlt dir ein Niveau und einen Lernweg.") }}</p>
+  <a class="knopf akzent" href="{{ url_for('einstufung') }}">{{ t("Zum Wissens-Check") }}</a>
+</div>
 {% endblock %}

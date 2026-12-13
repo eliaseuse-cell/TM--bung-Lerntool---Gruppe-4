@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="{{ sprache }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,17 +8,58 @@
 </head>
 <body>
   <header class="kopf">
-    <a class="marke" href="{{ url_for('landingpage') }}">TM-Lerntool</a>
-    <nav>
-      <a href="{{ url_for('uebersicht') }}">Themenübersicht</a>
-      {% for kurz, m in themen %}
-        <a href="{{ url_for('thema', kurzname=kurz) }}">{{ m.TITEL }}</a>
-      {% endfor %}
+    <a class="marke" href="{{ url_for('landingpage') }}">
+      <span class="logo"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="3" height="16" fill="#1f5fa8"/><rect x="5" y="9" width="15" height="4" fill="#1f5fa8"/><path d="M18 2v6" stroke="#d64545" stroke-width="2.2"/><path d="M15.5 5.5 18 8.5 20.5 5.5" fill="none" stroke="#d64545" stroke-width="2"/></svg></span>
+      TM-Lerntool</a>
+    <nav class="menue">
+      <div class="ausklapp">
+        <button type="button">{{ t("Themen") }}</button>
+        <div class="ausklapp-inhalt">
+          <a href="{{ url_for('uebersicht') }}">{{ t("Themenübersicht") }}<small>{{ t("Alle Themen auf einen Blick") }}</small></a>
+          {% for kurz, m in themen %}
+            <a href="{{ url_for('thema', kurzname=kurz) }}">{{ t(m.TITEL) }}<small>{{ t(m.KURZ) }}</small></a>
+          {% endfor %}
+          <a href="{{ url_for('projekte') }}">💾 {{ t("Meine Projekte") }}<small>{{ t("Gespeicherte Eingaben in Ordnern") }}</small></a>
+        </div>
+      </div>
+      <div class="ausklapp">
+        <button type="button">{{ t("Üben") }}</button>
+        <div class="ausklapp-inhalt">
+          <a href="{{ url_for('einstufung') }}">{{ t("Wissens-Check") }}<small>{{ t("Welches Niveau passt zu mir?") }}</small></a>
+          <a href="{{ url_for('uebung', kurzname=hauptthema, niveau='leicht') }}">{{ t("Übung leicht") }}<small>{{ t("Einzellast am freien Ende") }}</small></a>
+          <a href="{{ url_for('uebung', kurzname=hauptthema, niveau='mittel') }}">{{ t("Übung mittel") }}<small>{{ t("Mit Streckenlast") }}</small></a>
+          <a href="{{ url_for('uebung', kurzname=hauptthema, niveau='schwer') }}">{{ t("Übung schwer") }}<small>{{ t("Teil-Streckenlast und Moment") }}</small></a>
+        </div>
+      </div>
+      <div class="ausklapp">
+        <button type="button">{{ t("Hilfe") }}</button>
+        <div class="ausklapp-inhalt">
+          <a href="{{ url_for('hilfe') }}#anleitung">{{ t("Anleitung") }}<small>{{ t("So bedienst du das Tool") }}</small></a>
+          <a href="{{ url_for('hilfe') }}#faq">{{ t("Häufige Fragen (FAQ)") }}</a>
+          <a href="{{ url_for('feedback') }}">{{ t("Feedback geben") }}<small>{{ t("Fehler melden, Ideen vorschlagen") }}</small></a>
+        </div>
+      </div>
+      {% if niveau %}<span class="niveau-anzeige" title="{{ t('Dein Übungsniveau') }}">{{ t("Niveau") }}: {{ t(niveau|capitalize) }}</span>{% endif %}
     </nav>
+    <form class="suchleiste" action="{{ url_for('suchseite') }}" method="get" role="search">
+      <input name="q" placeholder="{{ t('Suchen, z. B. Querkraft') }}" aria-label="{{ t('Suche') }}" value="{{ anfrage or '' }}">
+      <button type="submit">{{ t("Suchen") }}</button>
+    </form>
+    <div class="sprachwahl" title="{{ t('Sprache') }}">
+      {% for code, name in sprachen %}
+        <a href="{{ url_for('sprache_wechseln', code=code) }}" class="{{ 'aktiv' if code == sprache else '' }}" lang="{{ code }}">{{ code|upper }}</a>
+      {% endfor %}
+    </div>
   </header>
   <main>
     {% block inhalt %}{% endblock %}
   </main>
-  <footer>M05 Programmieren · BD1 · WS 2026/27 · Team: {{ team|join(', ') }}</footer>
+  <footer>
+    M05 Programmieren · BD1 · WS 2026/27 · Team: {{ team|join(', ') }}<br>
+    <a href="{{ url_for('hilfe') }}">{{ t("Hilfe-Center") }}</a> <a href="{{ url_for('feedback') }}">{{ t("Feedback") }}</a>
+    <a href="{{ url_for('projekte') }}">{{ t("Meine Projekte") }}</a> ·
+    {{ t("Sprache") }}: {% for code, name in sprachen %}<a href="{{ url_for('sprache_wechseln', code=code) }}" {% if code == sprache %}style="font-weight:700"{% endif %}>{{ name }}</a>{% endfor %}
+  </footer>
+  {% block skripte %}{% endblock %}
 </body>
 </html>

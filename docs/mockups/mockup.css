@@ -1,0 +1,66 @@
+:root{--blau:#1f5fa8;--blau-d:#174a85;--hell:#eef3fa;--text:#1d2330;--grau:#667085;--linie:#e4e7ec;
+--rot:#d64545;--orange:#e8890c;--lila:#7b4fc9;--gruen:#2e7d32;--tuerkis:#0f8b8d;--gelb:#fff6db;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--text);background:#f4f6fa;line-height:1.5;font-size:16px}
+.kopf{display:flex;align-items:center;gap:2.2rem;padding:.75rem 2.5rem;background:var(--blau);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.marke{font-weight:700;font-size:1.2rem;display:flex;align-items:center;gap:.55rem;color:#fff;text-decoration:none}
+.logo{width:30px;height:30px;border-radius:7px;background:#fff;display:grid;place-items:center}
+.kopf nav{display:flex;gap:.4rem}
+.kopf nav a{color:#fff;text-decoration:none;padding:.35rem .8rem;border-radius:999px;opacity:.92;font-size:.97rem}
+.kopf nav a.aktiv{background:rgba(255,255,255,.2);opacity:1;font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:1.4rem 2.5rem 2.5rem}
+footer{text-align:center;color:var(--grau);font-size:.85rem;padding:1.2rem;border-top:1px solid var(--linie);background:#fff}
+h1{margin:.2rem 0 .3rem;font-size:2rem}
+h2{font-size:1.2rem;margin:0 0 .6rem}
+.lead{font-size:1.1rem;color:#344054;max-width:52em;margin:.2rem 0 1rem}
+.pfad{font-size:.92rem;color:var(--grau);margin:.2rem 0 .6rem}.pfad a{color:var(--blau);text-decoration:none;font-weight:600}
+.knopf{display:inline-flex;align-items:center;gap:.45rem;background:var(--blau);color:#fff;border:0;border-radius:8px;padding:.6rem 1.2rem;font-size:1rem;font-weight:600;text-decoration:none;cursor:pointer;font-family:inherit}
+.knopf.gross{font-size:1.15rem;padding:.85rem 1.7rem}
+.knopf.akzent{background:var(--orange)}
+.knopf.hell{background:#fff;color:var(--blau);border:1.5px solid var(--blau)}
+.knopf.leise{background:transparent;color:var(--grau);border:1.5px solid #c4cad4}
+.knopf.voll{width:100%;justify-content:center}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;padding:.1rem .55rem;border-radius:999px;background:var(--gelb);color:#8a5a00;border:1px solid #f0c36b}
+.karte{background:#fff;border:1px solid var(--linie);border-radius:14px;padding:1.2rem 1.4rem;box-shadow:0 1px 3px rgba(16,24,40,.05)}
+.nr{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blau);color:#fff;font-weight:700;font-size:.95rem;margin-right:.5rem}
+.kopfzeile{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+/* Eingabe */
+.spalten{display:grid;grid-template-columns:370px 1fr;gap:1.6rem;align-items:start}
+fieldset{border:0;border-left:4px solid var(--c,#c4cad4);background:color-mix(in srgb,var(--c,#c4cad4) 6%,white);border-radius:8px;padding:.5rem .8rem .7rem;margin:0 0 .7rem}
+legend{font-weight:700;font-size:.9rem;color:var(--c,#344054);padding:0;float:left;width:100%;margin-bottom:.1rem}
+.zeile{display:grid;grid-template-columns:1fr 115px 44px;align-items:center;gap:.4rem;margin-top:.3rem;clear:both}
+.zeile label{font-size:.9rem;color:#344054}
+input{width:100%;padding:.42rem .55rem;font-size:1rem;border:1.5px solid #c4cad4;border-radius:6px;text-align:right;font-family:inherit;background:#fff}
+input.fokus{border-color:var(--blau);box-shadow:0 0 0 3px rgba(31,95,168,.18)}
+input.falsch{border-color:var(--rot);box-shadow:0 0 0 3px rgba(214,69,69,.15)}
+.einheit{color:var(--grau);font-size:.88rem}
+.tipp{font-size:.82rem;color:var(--grau);margin:.4rem 0 0}
+/* Ergebnis */
+.werte{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-bottom:1rem}
+.wert{border-radius:10px;padding:.7rem .9rem;background:var(--hell);border:1px solid #cfdcef}
+.wert .n{font-size:.85rem;color:#344054}.wert .z{font-size:1.55rem;font-weight:700;color:var(--blau);font-variant-numeric:tabular-nums}
+.wert .z small{font-size:.9rem;font-weight:600;color:var(--grau)}
+.wert.wichtig{background:#fff;border:2px solid var(--blau)}
+.grafiken{display:grid;grid-template-columns:1fr;gap:.6rem}
+.grafik{border:1px solid var(--linie);border-radius:10px;background:#fff;padding:.4rem .6rem}
+.grafik .t{font-size:.85rem;font-weight:700;color:#344054}
+.legende{display:flex;gap:1rem;font-size:.82rem;color:#344054;margin:.2rem 0 .4rem}
+.legende span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--c);margin-right:.35rem}
+.sprung{display:flex;align-items:center;justify-content:space-between;background:var(--gelb);border:1px solid #f0c36b;border-radius:10px;padding:.6rem 1rem;margin-top:1rem;font-size:.95rem}
+.sprung a{color:#8a5a00;font-weight:700;text-decoration:none}
+/* Rechenweg */
+.weg{list-style:none;padding:0;margin:0;counter-reset:s;display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.weg li{counter-increment:s;background:#fff;border:1px solid var(--linie);border-left:4px solid var(--c,var(--blau));border-radius:10px;padding:.7rem 1rem .7rem 3.1rem;position:relative}
+.weg li::before{content:counter(s);position:absolute;left:.8rem;top:.75rem;width:26px;height:26px;border-radius:50%;background:var(--c,var(--blau));color:#fff;font-weight:700;display:grid;place-items:center;font-size:.85rem}
+.weg h3{margin:0 0 .2rem;font-size:1rem}
+.formel{font-family:"Cambria Math",Georgia,serif;font-size:1.05rem}
+.eingesetzt{font-family:ui-monospace,Consolas,monospace;font-size:.88rem;color:#475467}
+.zwischen{font-weight:700;color:var(--c,var(--blau));margin-top:.15rem}
+details{margin-top:1.4rem}
+.erklaer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem 1.4rem;margin-top:.6rem}
+.erklaer dt{font-weight:700;color:var(--blau)}.erklaer dd{margin:0;font-size:.92rem;color:#344054}
+.quelle{color:var(--grau);font-size:.82rem;margin:.8rem 0 0}
+.meldung{border-radius:10px;padding:.9rem 1.1rem;margin:1rem 0;display:flex;gap:.8rem;align-items:flex-start}
+.meldung .icon{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700}
+.meldung.fehler{background:#fdecea;border:1.5px solid var(--rot)}.meldung.fehler .icon{background:var(--rot)}
+.meldung.richtig{background:#e8f5e9;border:1.5px solid var(--gruen)}.meldung.richtig .icon{background:var(--gruen)}

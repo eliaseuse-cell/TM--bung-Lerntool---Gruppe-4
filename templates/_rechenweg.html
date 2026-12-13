@@ -1,0 +1,15 @@
+{% if rechenweg %}
+<section id="rechenweg">
+  <h2 style="font-size:1.4rem"><span class="nr">3</span>{{ t("Rechenweg") }} <span style="font-weight:400;font-size:.95rem;color:var(--grau)">{{ t("· Formel · eingesetzte Zahlen · Zwischenergebnis") }}</span></h2>
+  <ol class="weg">
+    {% for s in rechenweg %}
+      <li>
+        <h3>{{ t(s.titel) }}</h3>
+        <div class="formel">{{ t(s.formel) }}</div>
+        <div class="eingesetzt">{{ t(s.eingesetzt) }}</div>
+        <div class="zwischen">{{ t(s.ergebnis) }}</div>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}

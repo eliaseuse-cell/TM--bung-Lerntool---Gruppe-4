@@ -41,6 +41,21 @@ Voraussetzung: Python 3.11 oder neuer.
 5. Im Browser öffnen: <http://127.0.0.1:5000>
 
 Tests ohne Oberfläche: `python -m unittest test_themen.py -v`
+Tests der Weboberfläche: `python -m unittest test_app.py -v`
+
+## Funktionen der Oberfläche
+
+- Farben und Hover-Effekte nach den Mockups (`docs/mockups`)
+- Schieberegler unter jedem Zahlenfeld; Ergebnis, Grafik und Rechenweg passen sich bei jeder Änderung sofort an (`static/live.js`)
+- Startseite mit Einführung, Musterbeispielen (Showroom) und den drei Übungsstufen
+- Dropdown-Menü (Themen, Üben, Hilfe) und Suchleiste (`suche.py`)
+- Wissens-Check mit Empfehlung für das Übungsniveau (`/einstufung`)
+- Übungsaufgaben in drei Schwierigkeitsstufen; nach drei richtigen Antworten in Folge wird die nächste Stufe vorgeschlagen; Tages-Serie im Browser
+- Hilfe-Center mit Anleitung und FAQ (`/hilfe`), Texte in `inhalte.py`
+- „Als PDF speichern“ über den Druckdialog des Browsers
+- Feedback-Formular (`/feedback`), gespeichert in `daten/feedback.csv`
+- Projekte speichern: Eingaben mit Name und Ordner im Browser ablegen, unter „Meine Projekte“ öffnen, umbenennen, verschieben, löschen und als Datei sichern/laden (`static/projekte.js`, `/projekte`)
+- Sprache Deutsch/Englisch (Umschalter oben rechts und unten auf jeder Seite). Alle Texte stehen auf Deutsch im Programm; die englischen Übersetzungen stehen in `sprachen.py`
 
 ## Verwendete Bibliotheken
 
@@ -66,13 +81,17 @@ app.py              Start, Routen der Weboberfläche (Flask)
 themen_register.py  Die eine Stelle, an der alle Themen eingetragen sind
 eingabe.py          Einlesen und Prüfen der Eingaben (Komma/Punkt, leer, keine Zahl, Grenzen)
 grafik.py           Grafiken mit Matplotlib (Oberfläche)
+inhalte.py          Texte: FAQ, Anleitung, Musterbeispiele, Wissens-Check
+suche.py            Suche über Themen, Begriffe, FAQ und Hilfeseiten
+sprachen.py         Englische Übersetzungen (Wörterbuch Deutsch → Englisch)
 themen/             Rechenlogik, ein Modul je Thema, ohne Oberflächencode
   kragtraeger.py    Thema 4 (Hauptthema, zusätzlich erzeuge_uebung)
   fachwerk.py       Thema 5
   biegung.py        Thema 9
 templates/          HTML-Vorlagen (eine gemeinsame Vorlage thema.html für alle Themen)
-static/             CSS und Bildschirmfoto
+static/             CSS, live.js (Schieberegler, Live-Grafik), projekte.js (Projekte speichern) und Bildschirmfoto
 test_themen.py      Testfälle zur Validierung
+test_app.py         Tests der Weboberfläche
 docs/               Dokumentation, Wireframes
 ```
 
@@ -81,12 +100,12 @@ Jedes Themenmodul hat denselben Aufbau:
 | Name | Aufgabe |
 |------|---------|
 | `TITEL`, `KURZ` | Name und Kurzbeschreibung für Übersicht und Navigation |
-| `EINGABEN` | Liste der Eingabefelder (Name, Beschriftung, Einheit, Standardwert, Grenzen) |
+| `EINGABEN` | Liste der Eingabefelder (Name, Beschriftung, Einheit, Standardwert, Grenzen; optional `regler` = (min, max, Schritt) für den Schieberegler und `gruppe` für die Farbe) |
 | `ERKLAERUNG`, `QUELLE` | Begriffe und Formeln mit Quelle |
 | `pruefe_werte(werte)` | fachliche Prüfung, gibt Liste von Fehlermeldungen zurück |
 | `ermittle_ergebnis_bd1(werte)` | Berechnung, gibt Dictionary mit Ergebnissen zurück |
 | `ermittle_rechenweg(werte)` | Rechenweg als Liste von Schritten (Formel, eingesetzt, Ergebnis) |
-| `erzeuge_uebung()` | nur Hauptthema: Übungsaufgabe mit Zufallswerten |
+| `erzeuge_uebung(zufall, niveau)` | nur Hauptthema: Übungsaufgabe mit Zufallswerten, Niveau leicht/mittel/schwer |
 
 ## Weiteres Thema ergänzen
 
@@ -98,5 +117,7 @@ Jedes Themenmodul hat denselben Aufbau:
 3. In `themen_register.py` eine Zeile im Dictionary `THEMEN` ergänzen:
    `"schwerpunkt": "themen.schwerpunkt",`
 4. Testfälle in `test_themen.py` ergänzen und `python -m unittest test_themen.py` ausführen.
-5. App neu starten. Das Thema erscheint automatisch in der Themenübersicht und in der Navigation.
+5. Für die englische Version die neuen Texte (Titel, Beschriftungen, Erklärungen) in `sprachen.py` ergänzen.
+   Der Test `test_app.py` meldet fehlende Übersetzungen.
+6. App neu starten. Das Thema erscheint automatisch in der Themenübersicht und in der Navigation.
    Die vorhandenen Themenmodule bleiben unverändert.

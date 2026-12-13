@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titel %}{{ t("Wissens-Check") }} · TM-Lerntool{% endblock %}
+{% block inhalt %}
+<h1>{{ t("Wissens-Check") }}</h1>
+<p class="lead">{{ t("Fünf kurze Fragen. Danach empfiehlt dir das Tool ein Übungsniveau und einen Lernweg. Nichts wird gespeichert außer dem Niveau für diese Sitzung.") }}</p>
+
+{% if auswertung %}
+  <div class="meldung {{ 'richtig' if auswertung.punkte >= 3 else 'info' }}">
+    <strong>{{ auswertung.punkte }} {{ t("von") }} {{ auswertung.von }} {{ t("richtig.") }}</strong>
+    {{ t("Empfohlenes Niveau:") }} <strong>{{ t(auswertung.niveau|capitalize) }}</strong>.
+    {% if auswertung.zweck %}<br>{{ t(auswertung.zweck[2]) }}{% endif %}
+  </div>
+  <ul>
+    {% for d in auswertung.details %}
+      <li>{{ '✓' if d.ok else '✗' }} {{ t(d.frage) }}{% if not d.ok %} <em>{{ t('Richtig wäre:') }} {{ t(d.loesung) }}</em>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <a class="knopf akzent gross" href="{{ url_for('uebung', kurzname=hauptthema, niveau=auswertung.niveau) }}">{{ t("Jetzt üben") }} ({{ t(auswertung.niveau|capitalize) }})</a>
+  <a class="knopf hell" href="{{ url_for('landingpage') }}#musterbeispiele">{{ t("Musterbeispiele ansehen") }}</a>
+  <a class="knopf leise" href="{{ url_for('einstufung') }}">{{ t("Check wiederholen") }}</a>
+{% else %}
+<form method="post">
+  <div class="quizfrage">
+    <p>{{ t("Wofür möchtest du das Tool hauptsächlich nutzen?") }}</p>
+    {% for kurz, name, text in zwecke %}
+      <label class="wahl"><input type="radio" name="zweck" value="{{ kurz }}" {% if loop.first %}checked{% endif %}> {{ t(name) }}</label>
+    {% endfor %}
+  </div>
+  {% for frage, antworten, richtig in fragen %}
+    {% set i = loop.index0 %}
+    <div class="quizfrage">
+      <p>{{ loop.index }}. {{ t(frage) }}</p>
+      {% for a in antworten %}
+        <label class="wahl"><input type="radio" name="frage{{ i }}" value="{{ loop.index0 }}"> {{ t(a) }}</label>
+      {% endfor %}
+    </div>
+  {% endfor %}
+  <button class="knopf gross" type="submit">{{ t("Auswerten") }}</button>
+</form>
+{% endif %}
+{% endblock %}

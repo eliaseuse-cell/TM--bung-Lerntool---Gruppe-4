@@ -1,79 +1,93 @@
 {% extends "base.html" %}
-{% block titel %}{{ modul.TITEL }} · TM-Lerntool{% endblock %}
+{% block titel %}{{ t(modul.TITEL) }} · TM-Lerntool{% endblock %}
 {% block inhalt %}
-<p class="zurueck"><a href="{{ url_for('uebersicht') }}">← Zurück zur Themenübersicht</a></p>
-<h1>{{ modul.TITEL }}</h1>
-<p class="lead">{{ modul.KURZ }}</p>
-{% if modul.erzeuge_uebung is defined %}
-  <p><a class="knopf hell" href="{{ url_for('uebung', kurzname=kurzname) }}">Übungsaufgabe starten</a></p>
-{% endif %}
+<p class="pfad"><a href="{{ url_for('uebersicht') }}">{{ t("← Zurück zur Themenübersicht") }}</a></p>
+<div class="kopfzeile">
+  <div>
+    <h1>{{ t(modul.TITEL) }}{% if kurzname == hauptthema %} <span class="badge" style="vertical-align:middle">{{ t("★ Hauptthema") }}</span>{% endif %}</h1>
+    <p class="lead" style="margin:0 0 1rem">{{ t(modul.KURZ) }}</p>
+  </div>
+  <div>
+    <button class="knopf hell" type="button" onclick="window.print()">{{ t("⤓ Als PDF speichern") }}</button>
+    {% if modul.erzeuge_uebung is defined %}
+      <a class="knopf akzent" href="{{ url_for('uebung', kurzname=kurzname) }}">{{ t("✎ Übungsaufgabe starten") }}</a>
+    {% endif %}
+  </div>
+</div>
 
 <div class="spalten">
-  <section class="eingabe">
-    <h2>1. Eingabe</h2>
-    <form method="post">
+  <section class="karte eingabe">
+    <h2 style="margin-top:0"><span class="nr">1</span>{{ t("Eingabe") }}</h2>
+    <form method="post" id="eingabeformular">
       {% for feld in modul.EINGABEN %}
-        <label for="{{ feld.name }}">{{ feld.label }}</label>
-        <div class="feld">
-          {% if feld.art == 'auswahl' %}
-            <select id="{{ feld.name }}" name="{{ feld.name }}">
-              {% for wert, text in feld.optionen %}
-                <option value="{{ wert }}" {% if formular[feld.name] == wert %}selected{% endif %}>{{ text }}</option>
-              {% endfor %}
-            </select>
-          {% else %}
-            <input id="{{ feld.name }}" name="{{ feld.name }}" value="{{ formular[feld.name] }}" inputmode="decimal">
-            <span class="einheit">{{ feld.einheit }}</span>
+        {% set naechste = modul.EINGABEN[loop.index] if not loop.last else none %}
+        <div class="zeile g-{{ feld.gruppe or 'keine' }}{% if loop.first or loop.previtem.gruppe != feld.gruppe %} erste{% endif %}{% if not naechste or naechste.gruppe != feld.gruppe %} letzte{% endif %}">
+          <label for="{{ feld.name }}">{{ t(feld.label) }}</label>
+          <div class="feld">
+            {% if feld.art == 'auswahl' %}
+              <select id="{{ feld.name }}" name="{{ feld.name }}">
+                {% for wert, text in feld.optionen %}
+                  <option value="{{ wert }}" {% if formular[feld.name] == wert %}selected{% endif %}>{{ t(text) }}</option>
+                {% endfor %}
+              </select>
+            {% else %}
+              <input id="{{ feld.name }}" name="{{ feld.name }}" value="{{ formular[feld.name] }}" inputmode="decimal" autocomplete="off">
+              <span class="einheit">{{ feld.einheit }}</span>
+            {% endif %}
+          </div>
+          {% if feld.regler %}
+            <input class="regler" type="range" data-fuer="{{ feld.name }}" min="{{ feld.regler[0] }}" max="{{ feld.regler[1] }}"
+                   step="{{ feld.regler[2] }}" value="{{ formular[feld.name]|replace(',', '.') }}" aria-label="{{ t('Schieberegler') }} {{ t(feld.label) }}">
           {% endif %}
         </div>
       {% endfor %}
-      <button class="knopf" type="submit">Berechnen</button>
+      <button class="knopf gross voll" type="submit">{{ t("Berechnen") }}</button>
+      <p class="tipp">{{ t("Tipp: Tippen oder schieben, das Ergebnis passt sich sofort an. Komma oder Punkt sind erlaubt. Last nicht vorhanden? Einfach 0 eintragen.") }}</p>
     </form>
+
+    <details class="projekt-speichern kein-druck" id="projektspeichern" data-thema="{{ kurzname }}"
+             data-titel="{{ t(modul.TITEL) }}" data-ok="{{ t('Gespeichert! Zu finden unter „Meine Projekte“.') }}"
+             data-leer="{{ t('Bitte einen Projektnamen eingeben.') }}">
+      <summary>{{ t("💾 Als Projekt speichern") }}</summary>
+      <label for="projektname">{{ t("Projektname") }}</label>
+      <input id="projektname" maxlength="80" placeholder="{{ t('z. B. Hausaufgabe 3') }}">
+      <label for="projektordner">{{ t("Ordner") }}</label>
+      <input id="projektordner" maxlength="60" list="ordnerliste" placeholder="{{ t('z. B. Klausur') }}">
+      <datalist id="ordnerliste"></datalist>
+      <button class="knopf" type="button" id="projektknopf">{{ t("Speichern") }}</button>
+      <a href="{{ url_for('projekte') }}" style="font-size:.9rem;margin-left:.4rem">{{ t("Meine Projekte") }} →</a>
+      <p class="tipp" id="projektmeldung" role="status"></p>
+    </details>
   </section>
 
-  <section class="ausgabe">
-    <h2>2. Ergebnis</h2>
-    {% if fehler %}
-      <div class="meldung fehler">
-        <strong>Bitte die Eingabe prüfen:</strong>
-        <ul>{% for f in fehler %}<li>{{ f }}</li>{% endfor %}</ul>
-      </div>
-    {% elif ergebnis %}
-      <table class="ergebnis">
-        {% for name, wert, einheit in ergebnis.tabelle %}
-          <tr><td>{{ name }}</td><td class="zahl">{{ wert }}</td><td>{{ einheit }}</td></tr>
-        {% endfor %}
-      </table>
-      {% if bild %}<img class="grafik" src="data:image/png;base64,{{ bild }}" alt="Grafik zum Ergebnis">{% endif %}
-    {% else %}
-      <p class="hinweis">Werte eingeben und auf „Berechnen“ klicken. Dezimalzahlen mit Punkt oder Komma.</p>
-    {% endif %}
+  <section class="karte ausgabe">
+    <div class="kopfzeile">
+      <h2 style="margin:0"><span class="nr">2</span>{{ t("Ergebnis") }}</h2>
+      <span class="live-status" id="livestatus" data-laedt="{{ t('rechnet …') }}" data-ok="{{ t('✓ berechnet mit den Werten links') }}"
+            data-falsch="{{ t('✗ Eingabe prüfen') }}" data-fehler="{{ t('Live-Rechnung nicht möglich, bitte „Berechnen“ klicken') }}"></span>
+    </div>
+    <div id="ergebnisbereich">
+      {% include "_ergebnis.html" %}
+    </div>
   </section>
 </div>
 
-{% if rechenweg %}
-<section>
-  <h2>3. Rechenweg</h2>
-  <ol class="rechenweg">
-    {% for s in rechenweg %}
-      <li>
-        <h3>{{ s.titel }}</h3>
-        <div class="formel">{{ s.formel }}</div>
-        <div class="eingesetzt">{{ s.eingesetzt }}</div>
-        <div class="zwischen">{{ s.ergebnis }}</div>
-      </li>
-    {% endfor %}
-  </ol>
-</section>
-{% endif %}
+<div id="rechenwegbereich">
+  {% include "_rechenweg.html" %}
+</div>
 
 {% if modul.ERKLAERUNG is defined %}
-<details class="erklaerung" {% if kurzname == hauptthema %}open{% endif %}>
-  <summary>Begriffe und Formeln</summary>
-  <dl>
-    {% for begriff, text in modul.ERKLAERUNG %}<dt>{{ begriff }}</dt><dd>{{ text }}</dd>{% endfor %}
+<details class="karte erklaerung" id="begriffe" {% if kurzname == hauptthema %}open{% endif %}>
+  <summary>{{ t("📖 Begriffe und Formeln") }}</summary>
+  <dl class="erklaer">
+    {% for begriff, text in modul.ERKLAERUNG %}<div><dt>{{ t(begriff) }}</dt><dd>{{ t(text) }}</dd></div>{% endfor %}
   </dl>
-  <p class="quelle">Quelle: {{ modul.QUELLE }}</p>
+  <p class="quelle">{{ t("Quelle") }}: {{ modul.QUELLE }}</p>
 </details>
 {% endif %}
+{% endblock %}
+
+{% block skripte %}
+<script src="{{ url_for('static', filename='live.js') }}"></script>
+<script src="{{ url_for('static', filename='projekte.js') }}"></script>
 {% endblock %}

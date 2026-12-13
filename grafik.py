@@ -9,12 +9,16 @@ import io
 
 import matplotlib
 
+from sprachen import uebersetze
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Polygon, FancyArrowPatch, Arc  # noqa: E402
 
 BLAU = "#1f5fa8"
-ROT = "#c0392b"
+ROT = "#d64545"
+ORANGE = "#e8890c"  # Streckenlast (wie in den Mockups)
+TUERKIS = "#0f8b8d"  # Momentenverlauf
 GRAU = "#888888"
 DUNKEL = "#222222"
 
@@ -26,8 +30,17 @@ def _als_base64(fig):
     return base64.b64encode(puffer.getvalue()).decode("ascii")
 
 
-def zeichne(grafik):
+_SPRACHE = {"aktuell": "de"}
+
+
+def _t(text):
+    """Beschriftung in der gewählten Sprache."""
+    return uebersetze(text, _SPRACHE["aktuell"])
+
+
+def zeichne(grafik, sprache="de"):
     """Wählt die passende Zeichenfunktion. Gibt Base64-PNG oder None zurück."""
+    _SPRACHE["aktuell"] = sprache
     if not grafik:
         return None
     funktionen = {"kragtraeger": zeichne_kragtraeger, "fachwerk": zeichne_fachwerk}
@@ -50,7 +63,7 @@ def zeichne_kragtraeger(grafik):
     fig, (ax0, ax1, ax2) = plt.subplots(3, 1, figsize=(8, 7.5), sharex=True,
                                         gridspec_kw={"height_ratios": [1.2, 1, 1]})
     # --- Systemskizze ---
-    ax0.set_title("Systemskizze", loc="left", fontsize=11)
+    ax0.set_title(_t("Systemskizze"), loc="left", fontsize=11)
     ax0.plot([0, L], [0, 0], color=DUNKEL, lw=4, solid_capstyle="butt")
     wand = L * 0.04
     ax0.add_patch(Polygon([[-wand, -0.6], [0, -0.6], [0, 0.6], [-wand, 0.6]], closed=True,
@@ -64,13 +77,13 @@ def zeichne_kragtraeger(grafik):
     if w["q"] != 0:
         x1, x2 = w["x1"], w["x2"]
         ax0.add_patch(Polygon([[x1, 0.05], [x2, 0.05], [x2, 0.55], [x1, 0.55]], closed=True,
-                              color=BLAU, alpha=0.2))
+                              color=ORANGE, alpha=0.2))
         anzahl = max(2, int((x2 - x1) / L * 12) + 1)
         for i in range(anzahl):
             x = x1 + (x2 - x1) * i / (anzahl - 1)
             ax0.add_patch(FancyArrowPatch((x, 0.55), (x, 0.06), arrowstyle="-|>",
-                                          mutation_scale=8, color=BLAU, lw=1))
-        ax0.text((x1 + x2) / 2, 0.62, f"q = {_zahl(w['q'])} kN/m", ha="center", va="bottom", color=BLAU)
+                                          mutation_scale=8, color=ORANGE, lw=1))
+        ax0.text((x1 + x2) / 2, 0.62, f"q = {_zahl(w['q'])} kN/m", ha="center", va="bottom", color=ORANGE)
     if w["M0"] != 0:
         r = 0.35
         ax0.add_patch(Arc((w["xm"], 0), 2 * r * L / 4, 2 * r, theta1=200, theta2=340, color="#7d3c98", lw=2))
@@ -85,7 +98,7 @@ def zeichne_kragtraeger(grafik):
     ax0.tick_params(axis="x", length=0)
 
     # --- Querkraft ---
-    ax1.set_title("Querkraftverlauf Q(x) in kN", loc="left", fontsize=11)
+    ax1.set_title(_t("Querkraftverlauf Q(x) in kN"), loc="left", fontsize=11)
     ax1.fill_between(xs, Qs, 0, color=BLAU, alpha=0.25, step=None)
     ax1.plot(xs, Qs, color=BLAU, lw=2)
     ax1.axhline(0, color=DUNKEL, lw=1)
@@ -93,15 +106,15 @@ def zeichne_kragtraeger(grafik):
     ax1.grid(alpha=0.3)
 
     # --- Moment ---
-    ax2.set_title("Momentenverlauf M(x) in kNm (positiv nach unten aufgetragen)", loc="left", fontsize=11)
-    ax2.fill_between(xs, Ms, 0, color=ROT, alpha=0.25)
-    ax2.plot(xs, Ms, color=ROT, lw=2)
+    ax2.set_title(_t("Momentenverlauf M(x) in kNm (positiv nach unten aufgetragen)"), loc="left", fontsize=11)
+    ax2.fill_between(xs, Ms, 0, color=TUERKIS, alpha=0.25)
+    ax2.plot(xs, Ms, color=TUERKIS, lw=2)
     ax2.axhline(0, color=DUNKEL, lw=1)
     ax2.invert_yaxis()
     i_max = max(range(len(Ms)), key=lambda i: abs(Ms[i]))
-    ax2.plot([xs[i_max]], [Ms[i_max]], "o", color=ROT)
+    ax2.plot([xs[i_max]], [Ms[i_max]], "o", color=TUERKIS)
     ax2.annotate(f"M_max = {_zahl(Ms[i_max])}", (xs[i_max], Ms[i_max]), textcoords="offset points",
-                 xytext=(10, 12), color=ROT)
+                 xytext=(10, -16), color=TUERKIS)
     ax2.set_xlabel("x in m")
     ax2.grid(alpha=0.3)
     ax2.set_xlim(-L * 0.06, L * 1.05)
@@ -149,11 +162,11 @@ def zeichne_fachwerk(grafik):
         if fx != 0:
             von = x - pfeil if fx > 0 else x + pfeil
             ax.add_patch(FancyArrowPatch((von, z), (x, z), arrowstyle="-|>", mutation_scale=14, color="#2e7d32"))
-    ax.plot([], [], color=BLAU, lw=3, label="Zug")
-    ax.plot([], [], color=ROT, lw=3, label="Druck")
-    ax.plot([], [], color=GRAU, lw=3, ls="--", label="Nullstab")
+    ax.plot([], [], color=BLAU, lw=3, label=_t("Zug"))
+    ax.plot([], [], color=ROT, lw=3, label=_t("Druck"))
+    ax.plot([], [], color=GRAU, lw=3, ls="--", label=_t("Nullstab"))
     ax.legend(loc="upper right", fontsize=9)
     ax.set_aspect("equal")
     ax.axis("off")
-    ax.set_title("Stabkräfte in kN (Zug +, Druck −)", loc="left")
+    ax.set_title(_t("Stabkräfte in kN (Zug +, Druck −)"), loc="left")
     return _als_base64(fig)

@@ -20,14 +20,19 @@ TITEL = "Kragträger"
 KURZ = "Einspannkraft, Einspannmoment, Querkraft- und Momentenverlauf"
 
 EINGABEN = [
-    {"name": "L", "label": "Länge L", "einheit": "m", "standard": "4", "min": 0, "min_inklusiv": False},
-    {"name": "F", "label": "Einzellast F (nach unten +)", "einheit": "kN", "standard": "10"},
-    {"name": "a", "label": "Lage der Einzellast a", "einheit": "m", "standard": "4", "min": 0},
-    {"name": "q", "label": "Streckenlast q (nach unten +)", "einheit": "kN/m", "standard": "5"},
-    {"name": "x1", "label": "Streckenlast von x1", "einheit": "m", "standard": "0", "min": 0},
-    {"name": "x2", "label": "Streckenlast bis x2", "einheit": "m", "standard": "2", "min": 0},
-    {"name": "M0", "label": "Einzelmoment M0 (linksdrehend +)", "einheit": "kNm", "standard": "0"},
-    {"name": "xm", "label": "Lage des Einzelmoments xm", "einheit": "m", "standard": "4", "min": 0},
+    {"name": "L", "gruppe": "traeger", "label": "Länge L", "einheit": "m", "standard": "4", "min": 0, "min_inklusiv": False,
+     "regler": (0.5, 10, 0.5)},
+    {"name": "F", "gruppe": "einzellast", "label": "Einzellast F (nach unten +)", "einheit": "kN", "standard": "10", "regler": (-50, 50, 1)},
+    {"name": "a", "gruppe": "einzellast", "label": "Lage der Einzellast a", "einheit": "m", "standard": "4", "min": 0,
+     "regler": (0, 10, 0.1)},
+    {"name": "q", "gruppe": "streckenlast", "label": "Streckenlast q (nach unten +)", "einheit": "kN/m", "standard": "5", "regler": (-20, 20, 0.5)},
+    {"name": "x1", "gruppe": "streckenlast", "label": "Streckenlast von x1", "einheit": "m", "standard": "0", "min": 0,
+     "regler": (0, 10, 0.1)},
+    {"name": "x2", "gruppe": "streckenlast", "label": "Streckenlast bis x2", "einheit": "m", "standard": "2", "min": 0,
+     "regler": (0, 10, 0.1)},
+    {"name": "M0", "gruppe": "moment", "label": "Einzelmoment M0 (linksdrehend +)", "einheit": "kNm", "standard": "0", "regler": (-50, 50, 1)},
+    {"name": "xm", "gruppe": "moment", "label": "Lage des Einzelmoments xm", "einheit": "m", "standard": "4", "min": 0,
+     "regler": (0, 10, 0.1)},
 ]
 
 ERKLAERUNG = [
@@ -253,23 +258,44 @@ def ermittle_rechenweg(werte):
 # ---------------------------------------------------------------------------
 # Übungsmodus (nur im Hauptthema)
 # ---------------------------------------------------------------------------
-def erzeuge_uebung(zufall=None):
-    """Erzeugt eine Übungsaufgabe mit zufälligen, sinnvollen Werten."""
+NIVEAUS = [
+    ("leicht", "Leicht", "Nur eine Einzellast am freien Ende. Gesucht ist die Einspannkraft oder das Moment."),
+    ("mittel", "Mittel", "Einzellast an beliebiger Stelle, oft zusätzlich eine Streckenlast über die ganze Länge."),
+    ("schwer", "Schwer", "Einzellast, Streckenlast auf einem Teilstück und ein Einzelmoment."),
+]
+
+
+def erzeuge_uebung(zufall=None, niveau="mittel"):
+    """Erzeugt eine Übungsaufgabe mit zufälligen, sinnvollen Werten.
+    niveau: "leicht", "mittel" (Standard) oder "schwer"."""
     zufall = zufall or random.Random()
     L = zufall.choice([2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 6.0])
     F = float(zufall.randrange(5, 41, 5))
-    a = zufall.choice([L / 2, L])
-    if zufall.random() < 0.5:
-        q, x1, x2 = float(zufall.randrange(2, 13, 2)), 0.0, L
+    q, x1, x2, M0 = 0.0, 0.0, 0.0, 0.0
+    if niveau == "leicht":
+        a = L
+    elif niveau == "schwer":
+        L = zufall.choice([2.0, 3.0, 4.0, 5.0, 6.0])  # Viertelpunkte bleiben runde Zahlen
+        a = zufall.choice([L / 4, L / 2, 3 * L / 4, L])
+        q = float(zufall.randrange(2, 13, 2))
+        x1 = zufall.choice([0.0, L / 4, L / 2])
+        x2 = zufall.choice([v for v in (L / 2, 3 * L / 4, L) if v > x1])
+        M0 = float(zufall.randrange(2, 11, 2))
     else:
-        q, x1, x2 = 0.0, 0.0, 0.0
-    werte = {"L": L, "F": F, "a": a, "q": q, "x1": x1, "x2": x2, "M0": 0.0, "xm": L}
-    gesucht = zufall.choice(["A_v", "M_A"])
+        a = zufall.choice([L / 2, L])
+        if zufall.random() < 0.5:
+            q, x1, x2 = float(zufall.randrange(2, 13, 2)), 0.0, L
+    werte = {"L": L, "F": F, "a": a, "q": q, "x1": x1, "x2": x2, "M0": M0, "xm": L}
+    gesucht = "M_A" if niveau == "schwer" else zufall.choice(["A_v", "M_A"])
     f = formatiere
     text = f"Ein Kragträger der Länge L = {f(L)} m ist links eingespannt. "
     text += f"Eine Einzellast F = {f(F)} kN wirkt bei a = {f(a)} m nach unten. "
-    if q:
+    if q and x1 == 0 and x2 == L:
         text += f"Zusätzlich wirkt über die ganze Länge eine Streckenlast q = {f(q)} kN/m. "
+    elif q:
+        text += f"Zusätzlich wirkt von x1 = {f(x1)} m bis x2 = {f(x2)} m eine Streckenlast q = {f(q)} kN/m. "
+    if M0:
+        text += f"Am freien Ende greift ein linksdrehendes Einzelmoment M0 = {f(M0)} kNm an. "
     if gesucht == "A_v":
         frage, einheit = "Wie groß ist die vertikale Einspannkraft A_v?", "kN"
     else:
@@ -280,6 +306,7 @@ def erzeuge_uebung(zufall=None):
         "frage": frage,
         "gesucht": gesucht,
         "einheit": einheit,
+        "niveau": niveau,
         "loesung": abs(loesung),
         "toleranz": 0.02,
         "tipp": ("Tipp: Stellen Sie das Gleichgewicht um die Einspannung auf und ersetzen Sie "

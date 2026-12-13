@@ -1,36 +1,83 @@
 {% extends "base.html" %}
-{% block titel %}Übung {{ modul.TITEL }} · TM-Lerntool{% endblock %}
+{% block titel %}{{ t("Übungsaufgabe") }} {{ t(modul.TITEL) }} · TM-Lerntool{% endblock %}
 {% block inhalt %}
-<p class="zurueck"><a href="{{ url_for('thema', kurzname=kurzname) }}">← Zurück zum Rechner</a> ·
-  <a href="{{ url_for('uebersicht') }}">Themenübersicht</a></p>
-<h1>Übungsaufgabe: {{ modul.TITEL }}</h1>
-<section class="aufgabe">
-  <p>{{ aufgabe.text }}</p>
-  <p><strong>{{ aufgabe.frage }}</strong></p>
+<p class="pfad"><a href="{{ url_for('thema', kurzname=kurzname) }}">{{ t("← Zurück zum Rechner") }}</a> ·
+  <a href="{{ url_for('uebersicht') }}">{{ t("Themenübersicht") }}</a></p>
+<div class="kopfzeile">
+  <h1>{{ t("Übungsaufgabe") }}: {{ t(modul.TITEL) }}</h1>
+  <div class="fortschritt">
+    <span>{{ t("Serie") }}: <span class="punkte">{% for i in range(3) %}<i class="{{ '' if i < serie else 'leer' }}"></i>{% endfor %}</span></span>
+    <span>{{ fortschritt.richtig }} {{ t("von") }} {{ fortschritt.versuche }} {{ t("richtig") }}</span>
+    {% if fortschritt.versuche %}<span class="balken" title="{{ t('Trefferquote') }}"><div style="width:{{ (100 * fortschritt.richtig / fortschritt.versuche)|round|int }}%"></div></span>{% endif %}
+    <span id="tagesserie" class="kein-druck" data-tag="{{ t('Tag in Folge') }}" data-tage="{{ t('Tage in Folge') }}"></span>
+  </div>
+</div>
+
+<div class="niveauwahl">
+  <strong style="align-self:center;margin-right:.3rem">{{ t("Schwierigkeit:") }}</strong>
+  {% for kurz, name, text in niveaus %}
+    <a href="{{ url_for('uebung', kurzname=kurzname, niveau=kurz) }}" class="{{ 'aktiv' if kurz == niveau else '' }}" title="{{ t(text) }}">{{ t(name) }}</a>
+  {% endfor %}
+</div>
+
+<section class="karte aufgabe">
+  <span class="badge">{{ t("Niveau") }}: {{ t(niveau|capitalize) }}</span>
+  <p style="font-size:1.05rem;margin:.7rem 0">{{ t(aufgabe.text) }}</p>
+  <p class="frage"><strong>{{ t(aufgabe.frage) }}</strong></p>
   <form method="post">
-    <label for="antwort">Ihr Ergebnis</label>
-    <div class="feld">
-      <input id="antwort" name="antwort" value="{{ antwort }}" inputmode="decimal" autofocus>
-      <span class="einheit">{{ aufgabe.einheit }}</span>
+    <label for="antwort" style="font-weight:600">{{ t("Ihr Ergebnis") }}</label>
+    <div class="antwortfeld">
+      <input id="antwort" name="antwort" value="{{ antwort }}" inputmode="decimal" autocomplete="off" autofocus
+             class="{{ 'falsch' if rueckmeldung and not rueckmeldung.richtig else '' }}" style="font-size:1.2rem;text-align:right">
+      <span class="einheit" style="font-size:1rem">{{ aufgabe.einheit }}</span>
     </div>
-    <button class="knopf" type="submit" name="pruefen">Prüfen</button>
-    <button class="knopf hell" type="submit" name="loesung">Lösungsweg zeigen</button>
-    <button class="knopf hell" type="submit" name="neu">Neue Aufgabe</button>
+    <p class="tipp" style="margin-top:0">{{ t("Toleranz") }}: ± {{ (aufgabe.toleranz * 100)|round|int }} %. {{ t("Komma oder Punkt sind erlaubt.") }}</p>
+    <button class="knopf" type="submit" name="pruefen">{{ t("✓ Prüfen") }}</button>
+    <button class="knopf hell" type="submit" name="loesung">{{ t("Lösungsweg zeigen") }}</button>
+    <button class="knopf leise" type="submit" name="neu">{{ t("↻ Neue Aufgabe") }}</button>
+    <button class="knopf leise" type="button" onclick="window.print()">{{ t("⤓ Als PDF speichern") }}</button>
   </form>
-  <p class="hinweis">Toleranz: ± {{ (aufgabe.toleranz * 100)|round|int }} %</p>
+  {% if rueckmeldung %}
+    <div class="meldung {{ 'richtig' if rueckmeldung.richtig else 'fehler' }}" {% if rueckmeldung.richtig %}data-richtig="1"{% endif %}>{{ t(rueckmeldung.text) }}</div>
+  {% endif %}
+  {% if aufstieg %}
+    <div class="meldung info kein-druck">
+      <strong>{{ t("Stark,") }} {{ serie }} {{ t("richtige Antworten in Folge!") }}</strong> {{ t("Bereit für die nächste Stufe?") }}
+      <a class="knopf akzent" href="{{ url_for('uebung', kurzname=kurzname, niveau=aufstieg) }}">{{ t("Weiter mit") }} „{{ t(aufstieg|capitalize) }}“</a>
+    </div>
+  {% endif %}
 </section>
-{% if rueckmeldung %}
-  <div class="meldung {{ 'richtig' if rueckmeldung.richtig else 'fehler' }}">{{ rueckmeldung.text }}</div>
-{% endif %}
+
 {% if rechenweg %}
-<section>
-  <h2>Lösungsweg</h2>
-  <ol class="rechenweg">
+<section id="rechenweg">
+  <h2>{{ t("Lösungsweg") }}</h2>
+  <ol class="weg">
     {% for s in rechenweg %}
-      <li><h3>{{ s.titel }}</h3><div class="formel">{{ s.formel }}</div>
-        <div class="eingesetzt">{{ s.eingesetzt }}</div><div class="zwischen">{{ s.ergebnis }}</div></li>
+      <li><h3>{{ t(s.titel) }}</h3><div class="formel">{{ t(s.formel) }}</div>
+        <div class="eingesetzt">{{ t(s.eingesetzt) }}</div><div class="zwischen">{{ t(s.ergebnis) }}</div></li>
     {% endfor %}
   </ol>
 </section>
 {% endif %}
+{% endblock %}
+
+{% block skripte %}
+<script>
+// Tages-Serie wie bei Lern-Apps: wird nur in diesem Browser gespeichert (kein Konto nötig).
+(function () {
+  const heute = new Date().toISOString().slice(0, 10);
+  const gestern = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  let daten = JSON.parse(localStorage.getItem("tm-serie") || '{"tage":0,"letzter":""}');
+  if (document.querySelector("[data-richtig]") && daten.letzter !== heute) {
+    daten.tage = daten.letzter === gestern ? daten.tage + 1 : 1;
+    daten.letzter = heute;
+    localStorage.setItem("tm-serie", JSON.stringify(daten));
+  }
+  const aktiv = daten.letzter === heute || daten.letzter === gestern;
+  if (aktiv && daten.tage > 0) {
+    const feld = document.getElementById("tagesserie");
+    feld.textContent = "🔥 " + daten.tage + " " + (daten.tage === 1 ? feld.dataset.tag : feld.dataset.tage);
+  }
+})();
+</script>
 {% endblock %}

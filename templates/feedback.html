@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titel %}{{ t("Feedback") }} · TM-Lerntool{% endblock %}
+{% block inhalt %}
+<h1>{{ t("Feedback geben") }}</h1>
+<p class="lead">{{ t("Was gefällt dir, was fehlt, wo hakt es? Deine Rückmeldung hilft uns, das Tool zu verbessern.") }}</p>
+{% if danke %}
+  <div class="meldung richtig"><strong>{{ t("Danke für dein Feedback!") }}</strong> {{ t("Es wurde gespeichert.") }}</div>
+  <a class="knopf" href="{{ url_for('landingpage') }}">{{ t("Zur Startseite") }}</a>
+{% else %}
+  {% if fehler %}
+    <div class="meldung fehler"><strong>{{ t("Bitte prüfen:") }}</strong><ul>{% for f in fehler %}<li>{{ t(f) }}</li>{% endfor %}</ul></div>
+  {% endif %}
+  <form method="post" class="karte formular" style="max-width:640px">
+    <label class="titel" for="seite">{{ t("Worum geht es?") }}</label>
+    <select id="seite" name="seite">
+      {% for wert, text in seiten %}<option value="{{ wert }}" {% if eingabe.seite == wert %}selected{% endif %}>{{ t(text) }}</option>{% endfor %}
+    </select>
+    <label class="titel">{{ t("Wie zufrieden bist du?") }}</label>
+    <div class="sterne">
+      {% for n in [5, 4, 3, 2, 1] %}
+        <input type="radio" id="stern{{ n }}" name="bewertung" value="{{ n }}" {% if eingabe.bewertung == n|string %}checked{% endif %}>
+        <label for="stern{{ n }}" title="{{ n }} {{ t('von') }} 5">★</label>
+      {% endfor %}
+    </div>
+    <label class="titel" for="text">{{ t("Dein Feedback") }}</label>
+    <textarea id="text" name="text" rows="6" maxlength="2000" placeholder="{{ t('Was sollen wir verbessern?') }}">{{ eingabe.text }}</textarea>
+    <label class="titel" for="name">{{ t("Name (freiwillig)") }}</label>
+    <input id="name" name="name" value="{{ eingabe.name }}" maxlength="80">
+    <button class="knopf gross" type="submit" style="margin-top:1rem">{{ t("Absenden") }}</button>
+    <p class="tipp">{{ t("Das Feedback wird lokal in der Datei daten/feedback.csv gespeichert und nicht ins Internet gesendet.") }}</p>
+  </form>
+{% endif %}
+{% endblock %}

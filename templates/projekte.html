@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titel %}{{ t("Meine Projekte") }} · TM-Lerntool{% endblock %}
+{% block inhalt %}
+<div class="kopfzeile">
+  <h1>💾 {{ t("Meine Projekte") }}</h1>
+  <div>
+    <button class="knopf hell" type="button" id="projektexport">{{ t("⤓ Alle als Datei sichern") }}</button>
+    <label class="knopf leise" style="margin-top:.4rem">{{ t("⤒ Datei laden") }}
+      <input type="file" id="projektimport" accept=".json,application/json" hidden></label>
+  </div>
+</div>
+<p class="lead">{{ t("Hier liegen deine gespeicherten Eingaben, sortiert nach Ordnern. Sie werden nur in diesem Browser gespeichert (kein Konto nötig).") }}</p>
+{% set titel = {} %}{% for kurz, m in themen %}{% set _ = titel.update({kurz: t(m.TITEL)}) %}{% endfor %}
+{% set texte = {
+  "titel": titel,
+  "leer": t("Noch keine Projekte gespeichert. Öffne ein Thema, gib Werte ein und klicke auf „Als Projekt speichern“."),
+  "ohneOrdner": t("Ohne Ordner"), "gespeichert": t("gespeichert am"), "oeffnen": t("Öffnen"),
+  "umbenennen": t("Umbenennen"), "verschieben": t("Verschieben"), "loeschen": t("Löschen"),
+  "neuerName": t("Neuer Name:"), "neuerOrdner": t("Neuer Ordner:"), "wirklich": t("Projekt wirklich löschen?"),
+  "geladen": t("Projekte geladen."), "dateifehler": t("Die Datei konnte nicht gelesen werden.")} %}
+<div id="projektablage" data-texte="{{ texte|tojson|forceescape }}"
+     data-basis="{{ url_for('thema', kurzname='THEMA') }}"></div>
+{% endblock %}
+{% block skripte %}
+<script src="{{ url_for('static', filename='projekte.js') }}"></script>
+{% endblock %}

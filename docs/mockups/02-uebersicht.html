@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Themenübersicht · TM-Lerntool</title>
+<link rel="stylesheet" href="mockup.css"></head><body>
+<header class="kopf"><a class="marke" href="#"><span class="logo"><svg width="22" height="22" viewBox="0 0 22 22"><rect x="2" y="3" width="3" height="16" fill="#1f5fa8"/><rect x="5" y="9" width="15" height="4" fill="#1f5fa8"/><path d="M18 2v6" stroke="#d64545" stroke-width="2.2"/><path d="M15.5 5.5 18 8.5 20.5 5.5" fill="none" stroke="#d64545" stroke-width="2"/></svg></span>TM-Lerntool</a><nav><a class="aktiv" href="#">Themenübersicht</a><a class="" href="#">Kragträger</a><a class="" href="#">Fachwerk</a><a class="" href="#">Biegung</a></nav></header>
+<main>
+<p class="pfad"><a href="#">Start</a> › Themenübersicht</p>
+<h1>Themenübersicht</h1>
+<p class="lead">Wählen Sie ein Thema. Jede Seite ist gleich aufgebaut: <b>1. Eingabe</b> links, <b>2. Ergebnis</b> mit Grafik rechts, <b>3. Rechenweg</b> darunter.</p>
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:1rem">
+<div class="karte" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
+ <div style="background:color-mix(in srgb,var(--blau) 10%,white);border-bottom:3px solid var(--blau);padding:1rem 1.4rem;display:flex;justify-content:space-between;align-items:center"><svg viewBox="0 0 120 70" width="120" height="70"><g stroke="#1f5fa8" stroke-width="2">
+<line x1="14" y1="10" x2="14" y2="62"/><line x1="14" y1="12" x2="6" y2="20"/><line x1="14" y1="20" x2="6" y2="28"/><line x1="14" y1="28" x2="6" y2="36"/><line x1="14" y1="36" x2="6" y2="44"/><line x1="14" y1="44" x2="6" y2="52"/><line x1="14" y1="52" x2="6" y2="60"/></g>
+<rect x="14" y="38" width="94" height="7" fill="#1f5fa8"/>
+<g stroke="#e8890c" stroke-width="2"><line x1="22" y1="20" x2="22" y2="34"/><line x1="32" y1="20" x2="32" y2="34"/><line x1="42" y1="20" x2="42" y2="34"/><line x1="52" y1="20" x2="52" y2="34"/><line x1="62" y1="20" x2="62" y2="34"/><line x1="18" y1="20" x2="64" y2="20"/></g>
+<path d="M102 6v28" stroke="#d64545" stroke-width="3"/><path d="M96 27l6 8 6-8" fill="#d64545"/></svg><span class="badge">★ Hauptthema</span></div>
+ <div style="padding:1rem 1.4rem 1.3rem;display:flex;flex-direction:column;flex:1">
+  <h2 style="color:var(--blau);font-size:1.35rem;margin:0 0 .2rem">Kragträger</h2>
+  <p style="margin:0 0 .6rem;color:#344054">Einspannkraft, Einspannmoment, Querkraft- und Momentenverlauf</p>
+  <ul style="margin:0 0 1rem;padding-left:1.1rem;color:#475467;font-size:.93rem;flex:1"><li>Einzellast, Streckenlast und Einzelmoment</li><li>Systemskizze, Q- und M-Verlauf</li><li>Übungsmodus mit Zufallsaufgaben</li></ul>
+  <div><a class="knopf" href="#">Rechner öffnen</a> <a class="knopf akzent" href="#">Üben</a></div></div></div>
+<div class="karte" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
+ <div style="background:color-mix(in srgb,var(--tuerkis) 10%,white);border-bottom:3px solid var(--tuerkis);padding:1rem 1.4rem;display:flex;justify-content:space-between;align-items:center"><svg viewBox="0 0 120 70" width="120" height="70"><g stroke="#0f8b8d" stroke-width="3" fill="none">
+<path d="M10 55H110M10 55L30 18H90L110 55M30 18L50 55L70 18L90 55"/></g>
+<g fill="#0f8b8d"><circle cx="10" cy="55" r="4"/><circle cx="110" cy="55" r="4"/><circle cx="30" cy="18" r="4"/><circle cx="90" cy="18" r="4"/><circle cx="50" cy="55" r="4"/><circle cx="70" cy="18" r="4"/></g>
+<path d="M4 66h12l-6-9z M104 66h12l-6-9z" fill="#98a2b3"/></svg></div>
+ <div style="padding:1rem 1.4rem 1.3rem;display:flex;flex-direction:column;flex:1">
+  <h2 style="color:var(--tuerkis);font-size:1.35rem;margin:0 0 .2rem">Ebenes Fachwerk</h2>
+  <p style="margin:0 0 .6rem;color:#344054">Stabkräfte nach dem Knotenpunktverfahren, Zug-, Druck- und Nullstäbe</p>
+  <ul style="margin:0 0 1rem;padding-left:1.1rem;color:#475467;font-size:.93rem;flex:1"><li>Parallelträger und Dreiecksbinder</li><li>Zug blau, Druck rot in der Grafik</li><li>Nullstäbe werden markiert</li></ul>
+  <div><a class="knopf" style="background:var(--tuerkis)" href="#">Rechner öffnen</a></div></div></div>
+<div class="karte" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
+ <div style="background:color-mix(in srgb,var(--lila) 10%,white);border-bottom:3px solid var(--lila);padding:1rem 1.4rem;display:flex;justify-content:space-between;align-items:center"><svg viewBox="0 0 120 70" width="120" height="70"><path d="M10 30H110" stroke="#c4cad4" stroke-width="2" stroke-dasharray="4 3"/>
+<path d="M10 30Q60 54 110 30" stroke="#7b4fc9" stroke-width="7" fill="none"/>
+<path d="M4 44h12l-6-10z M104 44h12l-6-10z" fill="#98a2b3"/>
+<path d="M60 4v24" stroke="#d64545" stroke-width="3"/><path d="M54 21l6 8 6-8" fill="#d64545"/>
+<text x="64" y="64" font-size="11" fill="#7b4fc9" font-weight="700">w_max</text></svg></div>
+ <div style="padding:1rem 1.4rem 1.3rem;display:flex;flex-direction:column;flex:1">
+  <h2 style="color:var(--lila);font-size:1.35rem;margin:0 0 .2rem">Biegung</h2>
+  <p style="margin:0 0 .6rem;color:#344054">Größte Biegespannung und größte Durchbiegung am Einfeld- und Kragträger</p>
+  <ul style="margin:0 0 1rem;padding-left:1.1rem;color:#475467;font-size:.93rem;flex:1"><li>Rechteckquerschnitt b × h</li><li>σ_max und w_max</li><li>Einzellast und Gleichstreckenlast</li></ul>
+  <div><a class="knopf" style="background:var(--lila)" href="#">Rechner öffnen</a></div></div></div>
+</div>
+<div class="karte" style="margin-top:1.4rem;display:flex;gap:1rem;align-items:center;background:var(--hell);border-color:#cfdcef">
+ <span class="nr" style="width:34px;height:34px;flex:none">?</span>
+ <div><strong>Neu hier?</strong> Starten Sie mit dem Kragträger. Die Startwerte sind schon eingetragen, Sie müssen nur auf <b>Berechnen</b> klicken.</div>
+</div>
+</main>
+<footer>M05 Programmieren · BD1 · WS 2026/27 · Team: Elias Eusemann, Teammitglied 2</footer></body></html>

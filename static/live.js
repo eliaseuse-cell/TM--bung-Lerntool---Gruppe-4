@@ -1,0 +1,68 @@
+// Live-Aktualisierung und Schieberegler für die Themenseiten.
+// Ohne JavaScript funktioniert die Seite weiter über den Knopf „Berechnen“.
+(function () {
+  const formular = document.getElementById("eingabeformular");
+  if (!formular) return;
+  const ergebnis = document.getElementById("ergebnisbereich");
+  const rechenweg = document.getElementById("rechenwegbereich");
+  const status = document.getElementById("livestatus");
+  let zeitgeber = null;
+  let anfrageNr = 0;
+
+  // Schieberegler → Textfeld (mit Komma, wie in Deutschland üblich)
+  formular.querySelectorAll("input.regler").forEach(function (regler) {
+    const feld = document.getElementById(regler.dataset.fuer);
+    regler.addEventListener("input", function () {
+      feld.value = String(regler.value).replace(".", ",");
+      planeBerechnung();
+    });
+    // Textfeld → Schieberegler
+    feld.addEventListener("input", function () {
+      const zahl = parseFloat(feld.value.replace(",", "."));
+      if (!isNaN(zahl)) regler.value = zahl;
+    });
+  });
+
+  formular.querySelectorAll("input:not(.regler), select").forEach(function (el) {
+    el.addEventListener("input", planeBerechnung);
+    el.addEventListener("change", planeBerechnung);
+  });
+
+  function planeBerechnung() {
+    clearTimeout(zeitgeber);
+    status.textContent = status.dataset.laedt;
+    status.classList.add("laedt");
+    zeitgeber = setTimeout(berechne, 300);
+  }
+
+  function berechne() {
+    const nr = ++anfrageNr;
+    ergebnis.classList.add("laedt");
+    fetch(window.location.pathname, {
+      method: "POST",
+      body: new FormData(formular),
+      headers: { "X-Live": "1" },
+    })
+      .then(function (antwort) { return antwort.json(); })
+      .then(function (daten) {
+        if (nr !== anfrageNr) return; // eine neuere Anfrage ist schon unterwegs
+        ergebnis.innerHTML = daten.ergebnis;
+        rechenweg.innerHTML = daten.rechenweg;
+        formular.querySelectorAll("input:not(.regler)").forEach(function (el) {
+          el.classList.toggle("falsch", daten.fehlerfelder.indexOf(el.name) >= 0);
+        });
+        ergebnis.classList.remove("laedt");
+        status.classList.remove("laedt");
+        const falsch = daten.fehlerfelder.length > 0 || ergebnis.querySelector(".meldung.fehler") !== null;
+        status.textContent = falsch ? status.dataset.falsch : status.dataset.ok;
+        status.style.color = falsch ? "var(--rot)" : "";
+      })
+      .catch(function () {
+        ergebnis.classList.remove("laedt");
+        status.textContent = status.dataset.fehler;
+      });
+  }
+
+  // Beim ersten Öffnen gleich rechnen, wenn noch kein Ergebnis da ist
+  if (!ergebnis.querySelector(".werte, .meldung")) berechne();
+})();

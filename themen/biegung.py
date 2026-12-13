@@ -14,19 +14,24 @@ TITEL = "Biegespannung und Durchbiegung"
 KURZ = "Größte Biegespannung und größte Durchbiegung am Einfeld- und Kragträger"
 
 EINGABEN = [
-    {"name": "system", "label": "System", "art": "auswahl", "standard": "einfeld",
+    {"name": "system", "gruppe": "traeger", "label": "System", "art": "auswahl", "standard": "einfeld",
      "optionen": [("einfeld", "Einfeldträger"), ("krag", "Kragträger")]},
-    {"name": "lastfall", "label": "Lastfall", "art": "auswahl", "standard": "einzellast",
+    {"name": "lastfall", "gruppe": "traeger", "label": "Lastfall", "art": "auswahl", "standard": "einzellast",
      "optionen": [("einzellast", "Einzellast F"), ("strecke", "Gleichstreckenlast q")]},
-    {"name": "L", "label": "Länge L", "einheit": "m", "standard": "4", "min": 0, "min_inklusiv": False},
-    {"name": "F", "label": "Einzellast F", "einheit": "kN", "standard": "10", "min": 0},
-    {"name": "a", "label": "Lage der Einzellast a (vom linken Auflager bzw. von der Einspannung)",
-     "einheit": "m", "standard": "2", "min": 0, "min_inklusiv": False},
-    {"name": "q", "label": "Streckenlast q", "einheit": "kN/m", "standard": "5", "min": 0},
-    {"name": "b", "label": "Breite b", "einheit": "cm", "standard": "10", "min": 0, "min_inklusiv": False},
-    {"name": "h", "label": "Höhe h", "einheit": "cm", "standard": "20", "min": 0, "min_inklusiv": False},
-    {"name": "E", "label": "Elastizitätsmodul E (Stahl 210000, Nadelholz 11000)", "einheit": "N/mm²",
-     "standard": "11000", "min": 0, "min_inklusiv": False},
+    {"name": "L", "gruppe": "traeger", "label": "Länge L", "einheit": "m", "standard": "4", "min": 0, "min_inklusiv": False,
+     "regler": (0.5, 12, 0.5)},
+    {"name": "F", "gruppe": "einzellast", "label": "Einzellast F", "einheit": "kN", "standard": "10", "min": 0, "regler": (0, 100, 1)},
+    {"name": "a", "gruppe": "einzellast", "label": "Lage der Einzellast a (vom linken Auflager bzw. von der Einspannung)",
+     "einheit": "m", "standard": "2", "min": 0, "min_inklusiv": False,
+     "regler": (0.1, 12, 0.1)},
+    {"name": "q", "gruppe": "streckenlast", "label": "Streckenlast q", "einheit": "kN/m", "standard": "5", "min": 0, "regler": (0, 50, 0.5)},
+    {"name": "b", "gruppe": "moment", "label": "Breite b", "einheit": "cm", "standard": "10", "min": 0, "min_inklusiv": False,
+     "regler": (1, 60, 1)},
+    {"name": "h", "gruppe": "moment", "label": "Höhe h", "einheit": "cm", "standard": "20", "min": 0, "min_inklusiv": False,
+     "regler": (1, 100, 1)},
+    {"name": "E", "gruppe": "moment", "label": "Elastizitätsmodul E (Stahl 210000, Nadelholz 11000)", "einheit": "N/mm²",
+     "standard": "11000", "min": 0, "min_inklusiv": False,
+     "regler": (1000, 220000, 1000)},
 ]
 
 ERKLAERUNG = [

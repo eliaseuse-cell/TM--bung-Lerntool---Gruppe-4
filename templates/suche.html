@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titel %}{{ t("Suche") }} · TM-Lerntool{% endblock %}
+{% block inhalt %}
+<h1>{{ t("Suche") }}</h1>
+<form action="{{ url_for('suchseite') }}" method="get" style="display:flex;gap:.5rem;max-width:520px">
+  <input name="q" value="{{ anfrage }}" placeholder="{{ t('z. B. Querkraft, Nullstab, Vorzeichen') }}" autofocus>
+  <button class="knopf" type="submit" style="margin:0">{{ t("Suchen") }}</button>
+</form>
+{% if anfrage %}
+  <p class="hinweis">{{ treffer|length }} {{ t("Treffer für") }} „{{ anfrage }}“</p>
+  {% if treffer %}
+  <ul class="treffer">
+    {% for e in treffer %}
+      <li><a class="karte" href="{{ url_for(e.ziel, **e.args) }}{% if e.anker %}#{{ e.anker }}{% endif %}">
+        <span class="art">{{ t(e.art) }}</span>
+        <strong style="display:block">{{ t(e.titel) }}</strong>
+        <p>{{ t(e.text) }}</p>
+      </a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+    <div class="meldung info">{{ t("Nichts gefunden. Versuche ein anderes Wort, z. B. „Moment“, „Fachwerk“ oder „PDF“, oder schau ins") }} <a href="{{ url_for('hilfe') }}">{{ t("Hilfe-Center") }}</a>.</div>
+  {% endif %}
+{% endif %}
+{% endblock %}
