@@ -74,6 +74,10 @@
   </section>
 </div>
 
+{% if kurzname in ['kragtraeger', 'biegung'] %}
+{% set werte3d = none %}{% include "_ansicht3d.html" %}
+{% endif %}
+
 <div id="rechenwegbereich">
   {% include "_rechenweg.html" %}
 </div>
@@ -92,4 +96,5 @@
 {% block skripte %}
 <script src="{{ url_for('static', filename='live.js') }}"></script>
 <script src="{{ url_for('static', filename='projekte.js') }}"></script>
+<script src="{{ url_for('static', filename='ansicht3d.js') }}"></script>
 {% endblock %}

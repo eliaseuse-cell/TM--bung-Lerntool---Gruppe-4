@@ -49,6 +49,8 @@
   {% endif %}
 </section>
 
+{% set werte3d = aufgabe.werte %}{% include "_ansicht3d.html" %}
+
 {% if rechenweg %}
 <section id="rechenweg">
   <h2>{{ t("Lösungsweg") }}</h2>
@@ -60,4 +62,8 @@
   </ol>
 </section>
 {% endif %}
+{% endblock %}
+
+{% block skripte %}
+<script src="{{ url_for('static', filename='ansicht3d.js') }}"></script>
 {% endblock %}

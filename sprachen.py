@@ -491,6 +491,35 @@ EN = {
     "Meister": "Master",
     "Gesamtfortschritt": "Overall progress",
     "Rekord": "Record",
+
+    # ---------------- 3D-Ansicht ----------------
+    "3D-Ansicht": "3D view",
+    "Drehen, zoomen, Lasten ein- und ausschalten": "Rotate, zoom, switch loads on and off",
+    "3D-Ansicht des Trägers. Pfeiltasten drehen, Plus und Minus zoomen.":
+        "3D view of the beam. Arrow keys rotate, plus and minus zoom.",
+    "Schräg": "Angled",
+    "Von vorne": "Front",
+    "Von oben": "Top",
+    "Moment M0": "Moment M0",
+    "Auflager": "Supports",
+    "Maße": "Dimensions",
+    "Ziehen zum Drehen, Mausrad zum Zoomen, Rechtsklick zum Verschieben. Klick auf ein Teil zeigt, was es ist.":
+        "Drag to rotate, scroll to zoom, right-click to pan. Click a part to see what it is.",
+    "Träger mit der Länge L = {L} m.": "Beam with length L = {L} m.",
+    "Einspannung: hält den Träger fest. Sie nimmt senkrechte und waagerechte Kräfte und ein Moment auf.":
+        "Fixed support: holds the beam. It takes vertical and horizontal forces and a moment.",
+    "Festlager: nimmt senkrechte und waagerechte Kräfte auf, aber kein Moment.":
+        "Pinned support: takes vertical and horizontal forces, but no moment.",
+    "Loslager: kann seitlich rollen und nimmt deshalb nur senkrechte Kräfte auf.":
+        "Roller support: can roll sideways and therefore only takes vertical forces.",
+    "Einzellast F = {wert} kN bei x = {x} m, wirkt {richtung}.": "Point load F = {wert} kN at x = {x} m, acting {richtung}.",
+    "Streckenlast q = {wert} kN/m von x = {x1} m bis x = {x2} m, wirkt {richtung}. Resultierende R = {R} kN.":
+        "Distributed load q = {wert} kN/m from x = {x1} m to x = {x2} m, acting {richtung}. Resultant R = {R} kN.",
+    "Einzelmoment M0 = {wert} kNm bei x = {x} m, dreht {drehsinn}.": "Point moment M0 = {wert} kNm at x = {x} m, turning {drehsinn}.",
+    "nach unten": "downwards",
+    "nach oben": "upwards",
+    "linksherum (gegen den Uhrzeigersinn)": "anticlockwise",
+    "rechtsherum (im Uhrzeigersinn)": "clockwise",
 }
 
 # Texte mit Zahlen oder Namen darin: (Muster, Ersatz)

@@ -1,0 +1,24 @@
+{# 3D-Ansicht des Trägers (static/ansicht3d.js). Erwartet: kurzname; optional werte3d (feste Werte, z. B. Übung). #}
+<details class="karte ansicht3d-karte kein-druck" open>
+  <summary>🧊 {{ t("3D-Ansicht") }} <span class="summary-hinweis">{{ t("Drehen, zoomen, Lasten ein- und ausschalten") }}</span></summary>
+  <div class="ansicht3d" data-thema="{{ kurzname }}"
+       {% if werte3d %}data-werte='{{ werte3d|tojson }}'{% else %}data-quelle="eingabeformular"{% endif %}>
+    <div class="ansicht3d-leiste"></div>
+    <canvas tabindex="0" aria-label="{{ t('3D-Ansicht des Trägers. Pfeiltasten drehen, Plus und Minus zoomen.') }}"></canvas>
+    <p class="ansicht3d-info" aria-live="polite"></p>
+    <script class="ansicht3d-texte" type="application/json">{{ {
+      "schraeg": t("Schräg"), "vorne": t("Von vorne"), "oben": t("Von oben"),
+      "F": t("Einzellast F"), "q": t("Streckenlast q"), "M": t("Moment M0"), "lager": t("Auflager"), "masse": t("Maße"),
+      "hinweis": t("Ziehen zum Drehen, Mausrad zum Zoomen, Rechtsklick zum Verschieben. Klick auf ein Teil zeigt, was es ist."),
+      "i_traeger": t("Träger mit der Länge L = {L} m."),
+      "i_einspannung": t("Einspannung: hält den Träger fest. Sie nimmt senkrechte und waagerechte Kräfte und ein Moment auf."),
+      "i_festlager": t("Festlager: nimmt senkrechte und waagerechte Kräfte auf, aber kein Moment."),
+      "i_loslager": t("Loslager: kann seitlich rollen und nimmt deshalb nur senkrechte Kräfte auf."),
+      "i_F": t("Einzellast F = {wert} kN bei x = {x} m, wirkt {richtung}."),
+      "i_q": t("Streckenlast q = {wert} kN/m von x = {x1} m bis x = {x2} m, wirkt {richtung}. Resultierende R = {R} kN."),
+      "i_M": t("Einzelmoment M0 = {wert} kNm bei x = {x} m, dreht {drehsinn}."),
+      "unten": t("nach unten"), "oben_r": t("nach oben"),
+      "links": t("linksherum (gegen den Uhrzeigersinn)"), "rechts": t("rechtsherum (im Uhrzeigersinn)")
+    }|tojson }}</script>
+  </div>
+</details>

@@ -411,3 +411,25 @@ details summary:hover { color: var(--blau-text); }
   font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) { .lernstand { grid-template-columns: 1fr; } }
 @media print { .serie-anzeige, .erinnerung, .toast, .thema-schalter, .lernstand, .lernbalken { display: none !important; } }
+/* ---------- 3D-Ansicht ---------- */
+.ansicht3d-karte { margin-top: 1.4rem; }
+.ansicht3d-karte summary { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.summary-hinweis { font-weight: 400; font-size: .88rem; color: var(--grau); }
+.ansicht3d { margin-top: .8rem; }
+.ansicht3d-leiste { display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin-bottom: .6rem; }
+.ansicht3d-gruppe { display: flex; gap: .35rem; flex-wrap: wrap; }
+.chip { font: inherit; font-size: .85rem; font-weight: 600; padding: .3rem .75rem; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--rahmen); background: var(--flaeche); color: var(--text-2); display: inline-flex; align-items: center; gap: .3rem;
+  transition: border-color .15s, background-color .15s, color .15s, transform .15s; user-select: none; }
+.chip:hover { border-color: var(--blau); color: var(--blau-text); background: var(--hell); transform: translateY(-1px) scale(1.04); }
+.schalter-chip input { width: auto; accent-color: var(--c, var(--blau)); margin: 0; }
+.schalter-chip input:hover, .schalter-chip input:focus { transform: none; box-shadow: none; }
+.schalter-chip:has(input:checked) { border-color: var(--c, var(--blau)); color: var(--text); }
+.schalter-chip:has(input:not(:checked)) { opacity: .6; text-decoration: line-through; }
+.ansicht3d canvas { display: block; width: 100%; height: 420px; border-radius: 12px; border: 1px solid var(--linie);
+  cursor: grab; touch-action: none; outline: none; }
+.ansicht3d canvas:focus-visible { box-shadow: 0 0 0 3px var(--orange); }
+.ansicht3d canvas.zieht { cursor: grabbing; }
+.ansicht3d-info { margin: .6rem 0 0; font-size: .92rem; color: var(--grau); min-height: 1.4em; transition: color .15s; }
+.ansicht3d-info.aktiv { color: var(--text); background: var(--gelb); border: 1px solid var(--gelb-rand); border-radius: 8px; padding: .45rem .75rem; }
+@media (max-width: 900px) { .ansicht3d canvas { height: 300px; } }
