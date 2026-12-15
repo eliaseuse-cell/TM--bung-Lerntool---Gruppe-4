@@ -1,11 +1,13 @@
 {% extends "base.html" %}
+{% block fokus %}1{% endblock %}
 {% block titel %}{{ t(modul.TITEL) }} · TM-Lerntool{% endblock %}
 {% block inhalt %}
 <p class="pfad"><a href="{{ url_for('uebersicht') }}">{{ t("← Zurück zur Themenübersicht") }}</a></p>
 <div class="kopfzeile">
   <div>
     <h1>{{ t(modul.TITEL) }}{% if kurzname == hauptthema %} <span class="badge" style="vertical-align:middle">{{ t("★ Hauptthema") }}</span>{% endif %}</h1>
-    <p class="lead" style="margin:0 0 1rem">{{ t(modul.KURZ) }}</p>
+    <p class="lead" style="margin:0 0 .6rem">{{ t(modul.KURZ) }}</p>
+    <div class="lernbalken kein-druck" data-thema="{{ kurzname }}" data-uebung="{{ 1 if modul.erzeuge_uebung is defined else 0 }}"></div>
   </div>
   <div>
     <button class="knopf hell" type="button" onclick="window.print()">{{ t("⤓ Als PDF speichern") }}</button>
@@ -18,7 +20,7 @@
 <div class="spalten">
   <section class="karte eingabe">
     <h2 style="margin-top:0"><span class="nr">1</span>{{ t("Eingabe") }}</h2>
-    <form method="post" id="eingabeformular">
+    <form method="post" id="eingabeformular" data-thema="{{ kurzname }}">
       {% for feld in modul.EINGABEN %}
         {% set naechste = modul.EINGABEN[loop.index] if not loop.last else none %}
         <div class="zeile g-{{ feld.gruppe or 'keine' }}{% if loop.first or loop.previtem.gruppe != feld.gruppe %} erste{% endif %}{% if not naechste or naechste.gruppe != feld.gruppe %} letzte{% endif %}">

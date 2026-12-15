@@ -145,7 +145,7 @@ def uebung(kurzname):
     niveau = session.get("niveau") if session.get("niveau") in erlaubt else "mittel"
     fortschritt = session.setdefault("fortschritt", {"richtig": 0, "versuche": 0})
     daten = dict(kurzname=kurzname, modul=modul, niveaus=niveaus, niveau=niveau,
-                 rueckmeldung=None, rechenweg=None, antwort="", aufstieg=None)
+                 rueckmeldung=None, rechenweg=None, antwort="", aufstieg=None, gezaehlt=False)
 
     if request.method == "GET" or "neu" in request.form or "aufgabe" not in session \
             or session["aufgabe"].get("niveau") != niveau:
@@ -172,6 +172,7 @@ def uebung(kurzname):
                 fortschritt["versuche"] += 1
                 session["serie"] = session.get("serie", 0) + 1
                 session["geloest"] = True
+                daten["gezaehlt"] = True  # zählt für den Lernfortschritt (static/lernstand.js)
             if session.get("serie", 0) >= SERIE_FUER_AUFSTIEG:
                 daten["aufstieg"] = _naechstes_niveau(niveau, niveaus)
         else:

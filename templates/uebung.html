@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block fokus %}1{% endblock %}
 {% block titel %}{{ t("Übungsaufgabe") }} {{ t(modul.TITEL) }} · TM-Lerntool{% endblock %}
 {% block inhalt %}
 <p class="pfad"><a href="{{ url_for('thema', kurzname=kurzname) }}">{{ t("← Zurück zum Rechner") }}</a> ·
@@ -9,7 +10,7 @@
     <span>{{ t("Serie") }}: <span class="punkte">{% for i in range(3) %}<i class="{{ '' if i < serie else 'leer' }}"></i>{% endfor %}</span></span>
     <span>{{ fortschritt.richtig }} {{ t("von") }} {{ fortschritt.versuche }} {{ t("richtig") }}</span>
     {% if fortschritt.versuche %}<span class="balken" title="{{ t('Trefferquote') }}"><div style="width:{{ (100 * fortschritt.richtig / fortschritt.versuche)|round|int }}%"></div></span>{% endif %}
-    <span id="tagesserie" class="kein-druck" data-tag="{{ t('Tag in Folge') }}" data-tage="{{ t('Tage in Folge') }}"></span>
+    <div class="lernbalken kein-druck" data-thema="{{ kurzname }}" data-uebung="1"></div>
   </div>
 </div>
 
@@ -38,7 +39,7 @@
     <button class="knopf leise" type="button" onclick="window.print()">{{ t("⤓ Als PDF speichern") }}</button>
   </form>
   {% if rueckmeldung %}
-    <div class="meldung {{ 'richtig' if rueckmeldung.richtig else 'fehler' }}" {% if rueckmeldung.richtig %}data-richtig="1"{% endif %}>{{ t(rueckmeldung.text) }}</div>
+    <div class="meldung {{ 'richtig' if rueckmeldung.richtig else 'fehler' }}" data-geuebt="1" {% if gezaehlt %}data-gezaehlt="{{ niveau }}" data-thema="{{ kurzname }}"{% endif %}>{{ t(rueckmeldung.text) }}</div>
   {% endif %}
   {% if aufstieg %}
     <div class="meldung info kein-druck">
@@ -59,25 +60,4 @@
   </ol>
 </section>
 {% endif %}
-{% endblock %}
-
-{% block skripte %}
-<script>
-// Tages-Serie wie bei Lern-Apps: wird nur in diesem Browser gespeichert (kein Konto nötig).
-(function () {
-  const heute = new Date().toISOString().slice(0, 10);
-  const gestern = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-  let daten = JSON.parse(localStorage.getItem("tm-serie") || '{"tage":0,"letzter":""}');
-  if (document.querySelector("[data-richtig]") && daten.letzter !== heute) {
-    daten.tage = daten.letzter === gestern ? daten.tage + 1 : 1;
-    daten.letzter = heute;
-    localStorage.setItem("tm-serie", JSON.stringify(daten));
-  }
-  const aktiv = daten.letzter === heute || daten.letzter === gestern;
-  if (aktiv && daten.tage > 0) {
-    const feld = document.getElementById("tagesserie");
-    feld.textContent = "🔥 " + daten.tage + " " + (daten.tage === 1 ? feld.dataset.tag : feld.dataset.tage);
-  }
-})();
-</script>
 {% endblock %}

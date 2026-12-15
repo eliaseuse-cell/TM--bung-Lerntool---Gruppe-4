@@ -8,6 +8,7 @@
   <a class="karte" href="{{ url_for('thema', kurzname=kurz) }}">
     <h2>{{ t(m.TITEL) }}</h2>
     <p>{{ t(m.KURZ) }}</p>
+    <div class="lernbalken" data-thema="{{ kurz }}" data-uebung="{{ 1 if m.erzeuge_uebung is defined else 0 }}"></div>
     {% if kurz == hauptthema %}<span class="badge">{{ t("Hauptthema mit Übungsmodus") }}</span>{% endif %}
   </a>
   {% endfor %}

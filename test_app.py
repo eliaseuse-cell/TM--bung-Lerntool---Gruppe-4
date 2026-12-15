@@ -66,6 +66,17 @@ class TestSeiten(unittest.TestCase):
             finally:
                 webapp.FEEDBACK_DATEI = alt
 
+    def test_lernfortschritt_zaehlt_nur_einmal(self):
+        """Eine richtig gelöste Aufgabe wird für den Lernstand genau einmal markiert."""
+        self.client.get("/thema/kragtraeger/uebung?niveau=leicht")
+        with self.client.session_transaction() as sitzung:
+            loesung = sitzung["aufgabe"]["loesung"]
+        erste = self.client.post("/thema/kragtraeger/uebung", data={"antwort": str(loesung), "pruefen": "1"})
+        self.assertIn('data-gezaehlt="leicht"', erste.get_data(as_text=True))
+        zweite = self.client.post("/thema/kragtraeger/uebung", data={"antwort": str(loesung), "pruefen": "1"})
+        self.assertNotIn("data-gezaehlt", zweite.get_data(as_text=True))
+        self.assertIn("data-geuebt", zweite.get_data(as_text=True))
+
 
 class TestSprache(unittest.TestCase):
     def setUp(self):

@@ -8,6 +8,7 @@
   const status = document.getElementById("livestatus");
   let zeitgeber = null;
   let anfrageNr = 0;
+  let vomNutzer = false; // erst eigene Eingaben zählen als Lernen, nicht das bloße Öffnen der Seite
 
   // Schieberegler → Textfeld (mit Komma, wie in Deutschland üblich)
   formular.querySelectorAll("input.regler").forEach(function (regler) {
@@ -29,6 +30,7 @@
   });
 
   function planeBerechnung() {
+    vomNutzer = true;
     clearTimeout(zeitgeber);
     status.textContent = status.dataset.laedt;
     status.classList.add("laedt");
@@ -56,6 +58,10 @@
         const falsch = daten.fehlerfelder.length > 0 || ergebnis.querySelector(".meldung.fehler") !== null;
         status.textContent = falsch ? status.dataset.falsch : status.dataset.ok;
         status.style.color = falsch ? "var(--rot)" : "";
+        if (!falsch && vomNutzer && window.TMLernstand && formular.dataset.thema) {
+          window.TMLernstand.rechnerBenutzt(formular.dataset.thema);
+          vomNutzer = false;
+        }
       })
       .catch(function () {
         ergebnis.classList.remove("laedt");

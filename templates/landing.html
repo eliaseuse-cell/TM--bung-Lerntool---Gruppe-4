@@ -11,11 +11,29 @@
   <div class="karte" style="padding:.6rem"><img src="{{ url_for('static', filename='screenshot.png') }}" alt="{{ t('Bildschirmfoto des Kragträger-Rechners') }}"></div>
 </section>
 
+<section class="lernstand karte" id="lernstand">
+  <div class="lernstand-serie">
+    <span class="lernstand-flamme" aria-hidden="true">🔥</span>
+    <div>
+      <div class="lernstand-zahl"><strong data-feld="zahl">0</strong> <span data-feld="einheit"></span></div>
+      <div class="lernstand-status" data-feld="status"></div>
+    </div>
+  </div>
+  <div class="lernstand-woche">
+    <div class="woche" data-feld="woche"></div>
+    <small data-feld="rekord"></small>
+  </div>
+  <div class="lernstand-gesamt">
+    <div class="ring" data-feld="ring"><span data-feld="gesamt">0 %</span></div>
+    <div><strong>{{ t("Gesamtfortschritt") }}</strong><br><span class="hinweis" data-feld="gesamtstufe"></span></div>
+  </div>
+</section>
+
 <h2>{{ t("Worum geht es? Kurze Einführung") }}</h2>
 <div class="raster3">
-  <div class="karte"><strong>{{ t("Statik") }}</strong><p style="margin:.4rem 0 0;color:#344054">{{ t("Ein Bauteil ist im Gleichgewicht, wenn sich alle Kräfte und Momente aufheben: ΣF_x = 0, ΣF_z = 0, ΣM = 0. Daraus folgen die Lagerkräfte.") }}</p></div>
-  <div class="karte"><strong>{{ t("Schnittgrößen") }}</strong><p style="margin:.4rem 0 0;color:#344054">{{ t("Schneidet man einen Balken gedanklich auf, wirken innen Querkraft Q und Biegemoment M. Ihre Verläufe zeigen, wo der Balken am stärksten beansprucht ist.") }}</p></div>
-  <div class="karte"><strong>{{ t("Festigkeit") }}</strong><p style="margin:.4rem 0 0;color:#344054">{{ t("Aus dem Moment und dem Querschnitt folgen Biegespannung und Durchbiegung. Damit prüft man, ob ein Bauteil hält und nicht zu stark durchhängt.") }}</p></div>
+  <div class="karte"><strong>{{ t("Statik") }}</strong><p style="margin:.4rem 0 0;color:var(--text-2)">{{ t("Ein Bauteil ist im Gleichgewicht, wenn sich alle Kräfte und Momente aufheben: ΣF_x = 0, ΣF_z = 0, ΣM = 0. Daraus folgen die Lagerkräfte.") }}</p></div>
+  <div class="karte"><strong>{{ t("Schnittgrößen") }}</strong><p style="margin:.4rem 0 0;color:var(--text-2)">{{ t("Schneidet man einen Balken gedanklich auf, wirken innen Querkraft Q und Biegemoment M. Ihre Verläufe zeigen, wo der Balken am stärksten beansprucht ist.") }}</p></div>
+  <div class="karte"><strong>{{ t("Festigkeit") }}</strong><p style="margin:.4rem 0 0;color:var(--text-2)">{{ t("Aus dem Moment und dem Querschnitt folgen Biegespannung und Durchbiegung. Damit prüft man, ob ein Bauteil hält und nicht zu stark durchhängt.") }}</p></div>
 </div>
 
 <h2>{{ t("So funktioniert es") }}</h2>
@@ -36,7 +54,8 @@
     {% else %}
     <svg viewBox="0 0 120 70" width="110" height="64" aria-hidden="true"><path d="M10 30H110" stroke="#c4cad4" stroke-width="2" stroke-dasharray="4 3"/><path d="M10 30Q60 54 110 30" stroke="#7b4fc9" stroke-width="7" fill="none"/><path d="M4 44h12l-6-10z M104 44h12l-6-10z" fill="#98a2b3"/><path d="M60 4v24" stroke="#d64545" stroke-width="3"/><path d="M54 21l6 8 6-8" fill="#d64545"/></svg>
     {% endif %}
-    <div><strong>{{ t(m.TITEL) }}</strong>{% if kurz == hauptthema %} <span class="badge">{{ t("Hauptthema") }}</span>{% endif %}<br><span class="k">{{ t(m.KURZ) }}</span></div>
+    <div><strong>{{ t(m.TITEL) }}</strong>{% if kurz == hauptthema %} <span class="badge">{{ t("Hauptthema") }}</span>{% endif %}<br><span class="k">{{ t(m.KURZ) }}</span>
+      <div class="lernbalken" data-thema="{{ kurz }}" data-uebung="{{ 1 if m.erzeuge_uebung is defined else 0 }}"></div></div>
   </a>
   {% endfor %}
 </div>

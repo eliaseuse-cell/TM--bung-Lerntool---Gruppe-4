@@ -464,6 +464,33 @@ EN = {
     "Projekte geladen.": "projects loaded.",
     "Neueste zuerst": "Newest first",
     "gespeichert am": "saved on",
+
+    # ---------------- Tag-/Dunkelmodus, Lern-Serie, Fortschritt ----------------
+    "Tag- oder Dunkelmodus": "Light or dark mode",
+    "Zum Tagmodus wechseln": "Switch to light mode",
+    "Zum Dunkelmodus wechseln": "Switch to dark mode",
+    "Tag": "day",
+    "Tage": "days",
+    "in Folge": "in a row",
+    "Lern-Serie: Tage am Stück, an denen du gelernt hast": "Learning streak: days in a row on which you studied",
+    "Deine Serie läuft seit {n}. Heute hast du noch nichts gemacht. Eine kurze Übung reicht, damit sie weiterläuft.":
+        "Your streak has been running for {n}. You have not studied yet today. One short exercise keeps it going.",
+    "Willkommen zurück! Starte heute eine neue Lern-Serie.": "Welcome back! Start a new learning streak today.",
+    "Starte deine erste Lern-Serie: Löse eine Übung oder rechne ein Beispiel durch.":
+        "Start your first learning streak: solve an exercise or work through an example.",
+    "Jetzt üben": "Practise now",
+    "Später": "Later",
+    "Heute geschafft! Deine Serie: {n}.": "Done for today! Your streak: {n}.",
+    "Heute schon gelernt. Stark!": "Already studied today. Great!",
+    "Heute noch nicht gelernt": "Not studied yet today",
+    "Neu": "New",
+    "Einsteiger": "Beginner",
+    "Fortgeschritten": "Advanced",
+    "Profi": "Pro",
+    "Fast Meister": "Almost master",
+    "Meister": "Master",
+    "Gesamtfortschritt": "Overall progress",
+    "Rekord": "Record",
 }
 
 # Texte mit Zahlen oder Namen darin: (Muster, Ersatz)

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ sprache }}">
+<html lang="{{ sprache }}" data-thema="hell">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,8 +7,19 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    // Tag- oder Dunkelmodus sofort setzen (bevor die Seite gezeichnet wird, damit nichts aufblitzt)
+    (function () {
+      var wahl = null;
+      try { wahl = localStorage.getItem("tm-thema"); } catch (e) {}
+      if (wahl !== "hell" && wahl !== "dunkel") {
+        wahl = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dunkel" : "hell";
+      }
+      document.documentElement.setAttribute("data-thema", wahl);
+    })();
+  </script>
 </head>
-<body>
+<body data-fokus="{% block fokus %}{% endblock %}">
   <header class="kopf">
     <a class="marke" href="{{ url_for('landingpage') }}">
       <span class="logo"><img src="{{ url_for('static', filename='icon.svg') }}" width="30" height="30" alt=""></span>
@@ -41,6 +52,7 @@
           <a href="{{ url_for('feedback') }}">{{ t("Feedback geben") }}<small>{{ t("Fehler melden, Ideen vorschlagen") }}</small></a>
         </div>
       </div>
+      <a class="serie-anzeige" id="serieanzeige" href="{{ url_for('landingpage') }}#lernstand" hidden></a>
       {% if niveau %}<span class="niveau-anzeige" title="{{ t('Dein Übungsniveau') }}">{{ t("Niveau") }}: {{ t(niveau|capitalize) }}</span>{% endif %}
     </nav>
     <form class="suchleiste" action="{{ url_for('suchseite') }}" method="get" role="search">
@@ -52,8 +64,13 @@
         <a href="{{ url_for('sprache_wechseln', code=code) }}" class="{{ 'aktiv' if code == sprache else '' }}" lang="{{ code }}">{{ code|upper }}</a>
       {% endfor %}
     </div>
+    <button class="thema-schalter" id="themaschalter" type="button" title="{{ t('Tag- oder Dunkelmodus') }}" aria-label="{{ t('Tag- oder Dunkelmodus') }}">
+      <svg class="sonne" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"/></g></svg>
+      <svg class="mond" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z" fill="currentColor"/></svg>
+    </button>
   </header>
   <main>
+    <div class="erinnerung" id="erinnerung" hidden></div>
     {% block inhalt %}{% endblock %}
   </main>
   <footer>
@@ -62,6 +79,22 @@
     <a href="{{ url_for('projekte') }}">{{ t("Meine Projekte") }}</a> ·
     {{ t("Sprache") }}: {% for code, name in sprachen %}<a href="{{ url_for('sprache_wechseln', code=code) }}" {% if code == sprache %}style="font-weight:700"{% endif %}>{{ name }}</a>{% endfor %}
   </footer>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <script id="lerntexte" type="application/json">{{ {
+    "tag": t("Tag"), "tage": t("Tage"), "in_folge": t("in Folge"),
+    "serie_titel": t("Lern-Serie: Tage am Stück, an denen du gelernt hast"),
+    "offen": t("Deine Serie läuft seit {n}. Heute hast du noch nichts gemacht. Eine kurze Übung reicht, damit sie weiterläuft."),
+    "zurueck": t("Willkommen zurück! Starte heute eine neue Lern-Serie."),
+    "start": t("Starte deine erste Lern-Serie: Löse eine Übung oder rechne ein Beispiel durch."),
+    "jetzt": t("Jetzt üben"), "spaeter": t("Später"),
+    "feier": t("Heute geschafft! Deine Serie: {n}."),
+    "heute_ok": t("Heute schon gelernt. Stark!"), "heute_offen": t("Heute noch nicht gelernt"),
+    "stufen": [t("Neu"), t("Einsteiger"), t("Fortgeschritten"), t("Profi"), t("Fast Meister"), t("Meister")],
+    "gesamt": t("Gesamtfortschritt"), "rekord": t("Rekord"),
+    "hell": t("Zum Tagmodus wechseln"), "dunkel": t("Zum Dunkelmodus wechseln")
+  }|tojson }}</script>
+  <script id="lernlinks" type="application/json">{{ {"ueben": url_for('uebung', kurzname=hauptthema)}|tojson }}</script>
+  <script src="{{ url_for('static', filename='lernstand.js') }}"></script>
   {% block skripte %}{% endblock %}
 </body>
 </html>
