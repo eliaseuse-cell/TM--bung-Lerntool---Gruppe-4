@@ -435,15 +435,19 @@ details summary:hover { color: var(--blau-text); }
 @media (max-width: 900px) { .ansicht3d canvas { height: 300px; } }
 /* ---------- Schwebender Hintergrund (Blaupause) ----------
    Nur auf Start-, Übersichts- und Hilfeseiten. Rechner und Übung (data-fokus="1") bleiben ruhig. */
-:root { --bg-strich: rgba(31,95,168,.16); --bg-raster-fein: rgba(31,95,168,.05); --bg-raster-grob: rgba(31,95,168,.08);
-  --seite-verlauf: radial-gradient(1200px 700px at 85% -10%, #dfeafa 0%, transparent 60%),
-                   radial-gradient(900px 600px at -10% 110%, #fdeedd 0%, transparent 55%), #eef3fa;
-  --glas: rgba(255,255,255,.80); --schweben: 0 14px 34px rgba(23,63,122,.13), 0 2px 6px rgba(23,63,122,.06); }
+:root { --bg-strich: rgba(23,63,122,.22); --bg-raster-fein: rgba(23,63,122,.07); --bg-raster-grob: rgba(23,63,122,.12);
+  --seite-verlauf: radial-gradient(1200px 700px at 85% -10%, #bcd2f0 0%, transparent 60%),
+                   radial-gradient(900px 600px at -10% 110%, #c7d8ef 0%, transparent 55%),
+                   linear-gradient(160deg, #cfdcf0 0%, #d8e3f3 50%, #c9d8ee 100%);
+  --glas: rgba(255,255,255,.97); --glas-rand: rgba(23,63,122,.14);
+  --schweben: 0 18px 40px rgba(16,42,84,.22), 0 3px 8px rgba(16,42,84,.10); }
 @media screen {
-  [data-thema="dunkel"] { --bg-strich: rgba(138,184,255,.11); --bg-raster-fein: rgba(138,184,255,.035); --bg-raster-grob: rgba(138,184,255,.06);
-    --seite-verlauf: radial-gradient(1200px 700px at 85% -10%, #16284a 0%, transparent 60%),
-                     radial-gradient(900px 600px at -10% 110%, #2a1c10 0%, transparent 55%), #0d121c;
-    --glas: rgba(23,30,43,.78); --schweben: 0 16px 40px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.3); }
+  [data-thema="dunkel"] { --bg-strich: rgba(138,184,255,.16); --bg-raster-fein: rgba(138,184,255,.05); --bg-raster-grob: rgba(138,184,255,.09);
+    --seite-verlauf: radial-gradient(1200px 700px at 85% -10%, #173468 0%, transparent 60%),
+                     radial-gradient(900px 600px at -10% 110%, #11295a 0%, transparent 55%),
+                     linear-gradient(160deg, #0a1a38 0%, #0c1f42 50%, #091731 100%);
+    --glas: rgba(21,27,38,.97); --glas-rand: rgba(138,184,255,.16);
+    --schweben: 0 18px 44px rgba(0,0,0,.6), 0 3px 8px rgba(0,0,0,.35); }
 }
 .hintergrund { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
 body[data-fokus="1"] .hintergrund { display: none; }
@@ -472,10 +476,16 @@ body:not([data-fokus="1"]) { background: var(--seite-verlauf); background-attach
 body:not([data-fokus="1"]) .karte, body:not([data-fokus="1"]) .faq details, body:not([data-fokus="1"]) .schritte li,
 body:not([data-fokus="1"]) .quizfrage, body:not([data-fokus="1"]) .erinnerung:not(.dringend) {
   background-color: var(--glas); -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2);
-  box-shadow: var(--schweben); }
+  box-shadow: var(--schweben); border-color: var(--glas-rand); }
 body:not([data-fokus="1"]) a.karte:hover { background-color: var(--glas); box-shadow: 0 22px 46px rgba(23,63,122,.2), 0 4px 10px rgba(23,63,122,.08); }
 body:not([data-fokus="1"]) .held { background: radial-gradient(circle at 92% 8%, rgba(238,138,16,.14), transparent 38%),
   radial-gradient(circle at 4% 96%, rgba(15,145,147,.10), transparent 35%), var(--glas);
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: var(--schweben); }
 body:not([data-fokus="1"]) footer { background: var(--glas); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 @media print { .hintergrund { display: none !important; } body { background: #fff !important; } }
+/* Text direkt auf dem Hintergrund (Überschriften) etwas kräftiger, damit er auf der Blaupause gut lesbar bleibt */
+body:not([data-fokus="1"]) main > h1, body:not([data-fokus="1"]) main > h2, body:not([data-fokus="1"]) main > .lead,
+body:not([data-fokus="1"]) main > .hinweis { text-shadow: 0 1px 0 rgba(255,255,255,.5); }
+[data-thema="dunkel"] body:not([data-fokus="1"]) main > h1, [data-thema="dunkel"] body:not([data-fokus="1"]) main > h2,
+[data-thema="dunkel"] body:not([data-fokus="1"]) main > .lead, [data-thema="dunkel"] body:not([data-fokus="1"]) main > .hinweis { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+body:not([data-fokus="1"]) main > .hinweis { color: var(--text-2); }
