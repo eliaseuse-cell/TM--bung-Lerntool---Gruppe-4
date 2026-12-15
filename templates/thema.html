@@ -97,4 +97,5 @@
 <script src="{{ url_for('static', filename='live.js') }}"></script>
 <script src="{{ url_for('static', filename='projekte.js') }}"></script>
 <script src="{{ url_for('static', filename='ansicht3d.js') }}"></script>
+{% if kurzname == 'fachwerk' %}<script src="{{ url_for('static', filename='fachwerk.js') }}"></script>{% endif %}
 {% endblock %}

@@ -40,9 +40,9 @@
         <button type="button">{{ t("Üben") }}</button>
         <div class="ausklapp-inhalt">
           <a href="{{ url_for('einstufung') }}">{{ t("Wissens-Check") }}<small>{{ t("Welches Niveau passt zu mir?") }}</small></a>
-          <a href="{{ url_for('uebung', kurzname=hauptthema, niveau='leicht') }}">{{ t("Übung leicht") }}<small>{{ t("Einzellast am freien Ende") }}</small></a>
-          <a href="{{ url_for('uebung', kurzname=hauptthema, niveau='mittel') }}">{{ t("Übung mittel") }}<small>{{ t("Mit Streckenlast") }}</small></a>
-          <a href="{{ url_for('uebung', kurzname=hauptthema, niveau='schwer') }}">{{ t("Übung schwer") }}<small>{{ t("Teil-Streckenlast und Moment") }}</small></a>
+          {% for kurz, m in themen if m.erzeuge_uebung is defined %}
+            <a href="{{ url_for('uebung', kurzname=kurz) }}">✎ {{ t(m.TITEL) }}<small>{{ t("Übungsaufgaben: leicht, mittel, schwer") }}</small></a>
+          {% endfor %}
         </div>
       </div>
       <div class="ausklapp">
@@ -58,6 +58,11 @@
     </nav>
     <form class="suchleiste" action="{{ url_for('suchseite') }}" method="get" role="search">
       <input name="q" placeholder="{{ t('Suchen, z. B. Querkraft') }}" aria-label="{{ t('Suche') }}" value="{{ anfrage or '' }}">
+      <button type="button" class="mikro" id="mikroknopf" hidden title="{{ t('Spracheingabe: sprich deinen Suchbegriff') }}"
+              aria-label="{{ t('Spracheingabe') }}" data-hoert="{{ t('Ich höre zu …') }}" data-fehler="{{ t('Nicht verstanden. Bitte noch einmal versuchen.') }}"
+              data-verboten="{{ t('Das Mikrofon ist im Browser gesperrt. Bitte oben in der Adresszeile erlauben.') }}">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
       <button type="submit">{{ t("Suchen") }}</button>
     </form>
     <div class="sprachwahl" title="{{ t('Sprache') }}">
@@ -96,6 +101,7 @@
   }|tojson }}</script>
   <script id="lernlinks" type="application/json">{{ {"ueben": url_for('uebung', kurzname=hauptthema)}|tojson }}</script>
   <script src="{{ url_for('static', filename='lernstand.js') }}"></script>
+  <script src="{{ url_for('static', filename='spracheingabe.js') }}"></script>
   {% block skripte %}{% endblock %}
 </body>
 </html>

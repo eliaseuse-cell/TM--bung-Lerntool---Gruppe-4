@@ -17,6 +17,10 @@ SEITEN = [
     ("Meine Projekte", "Gespeicherte Eingaben öffnen, umbenennen, löschen", "projekte", {}, ""),
     ("Übungsaufgabe Kragträger", "Zufallsaufgaben mit Schwierigkeitslevel üben", "uebung",
      {"kurzname": "kragtraeger"}, ""),
+    ("Übungsaufgabe Ebenes Fachwerk", "Stabkräfte üben, mit Skizze und Lösung Knoten für Knoten", "uebung",
+     {"kurzname": "fachwerk"}, ""),
+    ("Übungsaufgabe Biegespannung und Durchbiegung", "Widerstandsmoment, Biegespannung und Durchbiegung üben",
+     "uebung", {"kurzname": "biegung"}, ""),
 ]
 
 

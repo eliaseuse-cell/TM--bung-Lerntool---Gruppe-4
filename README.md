@@ -12,8 +12,8 @@ Das Tool rechnet, zeigt den Rechenweg Schritt für Schritt und stellt im Hauptth
 | Nr. | Thema | Umfang |
 |----|-------|--------|
 | 4 | **Kragträger (Hauptthema)** | Einspannkraft und Einspannmoment, Q- und M-Verlauf für Einzellast, Gleichstreckenlast und Einzelmoment; Systemskizze und Diagramme; Erklärungen mit Quelle; Übungsmodus |
-| 5 | Ebenes Fachwerk | Stabkräfte für Parallelträger und Dreiecksbinder nach dem Knotenpunktverfahren; Zug-, Druck- und Nullstäbe |
-| 9 | Biegespannung und Durchbiegung | Einfeld- und Kragträger mit Rechteckquerschnitt; σ_max und w_max für Einzellast und Gleichstreckenlast |
+| 5 | Ebenes Fachwerk | Stabkräfte für Parallelträger und Dreiecksbinder nach dem Knotenpunktverfahren; Zug-, Druck- und Nullstäbe; Lösung Schritt für Schritt zum Durchklicken (Knoten für Knoten); Grafik; Erklärungen mit Quelle; Übungsmodus mit Skizze (Erweiterung C) |
+| 9 | Biegespannung und Durchbiegung | Einfeld- und Kragträger mit Rechteckquerschnitt; σ_max und w_max für Einzellast und Gleichstreckenlast; Momentenverlauf, Biegelinie und Spannungsverteilung; Erklärungen mit Quelle; Übungsmodus (Erweiterung C) |
 
 ## Installation und Start
 
@@ -60,7 +60,7 @@ Tests der Weboberfläche: `python -m unittest test_app.py -v`
 ## Verwendete Bibliotheken
 
 - **Flask** – Weboberfläche
-- **Matplotlib** – Systemskizze, Querkraft- und Momentenverlauf, Fachwerkgrafik
+- **Matplotlib** – Systemskizze, Querkraft- und Momentenverlauf, Fachwerkgrafik, Biegelinie und Spannungsverteilung
 
 Alles andere (math, random, importlib, unittest) gehört zur Python-Standardbibliothek.
 
@@ -105,7 +105,7 @@ Jedes Themenmodul hat denselben Aufbau:
 | `pruefe_werte(werte)` | fachliche Prüfung, gibt Liste von Fehlermeldungen zurück |
 | `ermittle_ergebnis_bd1(werte)` | Berechnung, gibt Dictionary mit Ergebnissen zurück |
 | `ermittle_rechenweg(werte)` | Rechenweg als Liste von Schritten (Formel, eingesetzt, Ergebnis) |
-| `erzeuge_uebung(zufall, niveau)` | nur Hauptthema: Übungsaufgabe mit Zufallswerten, Niveau leicht/mittel/schwer |
+| `erzeuge_uebung(zufall, niveau)` | alle drei Themen: Übungsaufgabe mit Zufallswerten, Niveau leicht/mittel/schwer |
 
 ## Weiteres Thema ergänzen
 

@@ -520,6 +520,92 @@ EN = {
     "nach oben": "upwards",
     "linksherum (gegen den Uhrzeigersinn)": "anticlockwise",
     "rechtsherum (im Uhrzeigersinn)": "clockwise",
+    # ---------------- Ausbau Fachwerk und Biegung ----------------
+    "1. I und W aus b und h. 2. M_max aus der Formel für System und Lastfall. 3. σ_max = M_max / W. 4. w_max aus der Tabellenformel mit E · I.":
+        "1. I and W from b and h. 2. M_max from the formula for the system and load case. 3. σ_max = M_max / W. 4. w_max from the table formula with E · I.",
+    "1. Prüfen, ob das Fachwerk statisch bestimmt ist. 2. Lagerkräfte aus ΣM = 0, ΣF_z = 0 und ΣF_x = 0. 3. Am Auflager beginnen und Knoten für Knoten freischneiden. 4. Vorzeichen deuten: plus = Zug, minus = Druck, null = Nullstab.":
+        "1. Check that the truss is statically determinate. 2. Support forces from ΣM = 0, ΣF_z = 0 and ΣF_x = 0. 3. Start at a support and cut free node by node. 4. Read the sign: plus = tension, minus = compression, zero = zero-force member.",
+    "Alle Gleichungen zum Nachlesen": "All equations to read through",
+    "Am sichersten in N und mm rechnen: 1 kNm = 10⁶ Nmm, 1 cm³ = 10³ mm³, 1 cm⁴ = 10⁴ mm⁴, 1 kN/m = 1 N/mm. Dann kommt σ in N/mm² und w in mm heraus.":
+        "Safest is to calculate in N and mm: 1 kNm = 10⁶ Nmm, 1 cm³ = 10³ mm³, 1 cm⁴ = 10⁴ mm⁴, 1 kN/m = 1 N/mm. Then σ comes out in N/mm² and w in mm.",
+    "Das Fachwerk": "The truss",
+    "Das Mikrofon ist im Browser gesperrt. Bitte oben in der Adresszeile erlauben.":
+        "The microphone is blocked in the browser. Please allow it in the address bar.",
+    "Die Biegespannung ist über die Höhe linear verteilt: oben Druck, unten Zug (bei durchhängendem Träger). In der Mitte, der neutralen Faser, ist sie null.":
+        "The bending stress varies linearly over the height: compression at the top, tension at the bottom (for a sagging beam). In the middle, the neutral axis, it is zero.",
+    "Eine Kraft ist null: Das ist ein Nullstab.": "One force is zero: that is a zero-force member.",
+    "Einheiten": "Units",
+    "Fachwerk": "Truss",
+    "Fertig: alle Stabkräfte": "Done: all member forces",
+    "Hier ist nur noch ein Stab unbekannt: {s}.": "Only one member is still unknown here: {s}.",
+    "Hier sind genau zwei Stäbe unbekannt: {s1} und {s2}. Die zwei Gleichungen reichen, um beide zu berechnen.":
+        "Exactly two members are unknown here: {s1} and {s2}. The two equations are enough to find both.",
+    "Ich höre zu …": "Listening …",
+    "Lagerkräfte berechnen": "Calculate support forces",
+    "Nicht verstanden. Bitte noch einmal versuchen.": "Didn't catch that. Please try again.",
+    "Rechner öffnen": "Open calculator",
+    "Schritt für Schritt lösen": "Solve step by step",
+    "Schritt wählen": "Choose step",
+    "Schritt {i} von {n}": "Step {i} of {n}",
+    "Spannungsverteilung": "Stress distribution",
+    "Spracheingabe": "Voice input",
+    "Spracheingabe: sprich deinen Suchbegriff": "Voice input: say your search term",
+    "Tipp: Klicke auf einen Stab, um zu sehen, an welchem Knoten er berechnet wird. Pfeiltasten gehen auch.":
+        "Tip: Click a member to see at which node it is calculated. Arrow keys work too.",
+    "Vorgehen": "Procedure",
+    "Vorgehen in vier Schritten": "Procedure in four steps",
+    "Weiter ▶": "Next ▶",
+    "Wo ist M_max?": "Where is M_max?",
+    "Wo ist w_max?": "Where is w_max?",
+    "Einfeldträger: unter der Einzellast bzw. in Feldmitte bei Streckenlast. Kragträger: immer an der Einspannung.":
+        "Simply supported beam: under the point load, or at midspan for a distributed load. Cantilever: always at the fixed end.",
+    "Einfeldträger: in Feldmitte bei Streckenlast, sonst etwas neben der Last zur Mitte hin. Kragträger: am freien Ende.":
+        "Simply supported beam: at midspan for a distributed load, otherwise slightly beside the load towards the middle. Cantilever: at the free end.",
+    "Wähle ein Thema. Jedes Thema hat einen Rechner mit Grafik, Rechenweg, Erklärung und Übungsaufgaben in drei Stufen.":
+        "Choose a topic. Each topic has a calculator with graphics, solution steps, explanations and exercises on three levels.",
+    "Zuerst das ganze Fachwerk betrachten: Aus ΣM = 0, ΣF_z = 0 und ΣF_x = 0 folgen die Lagerkräfte (lila).":
+        "First look at the whole truss: ΣM = 0, ΣF_z = 0 and ΣF_x = 0 give the support forces (purple).",
+    "gerade berechnet": "just calculated",
+    "{k} Knoten und {s} Stäbe. Grün sind die Lasten. Gesucht sind alle Stabkräfte. Klicke auf „Weiter“ oder direkt auf einen Stab.":
+        "{k} nodes and {s} members. Loads are green. We are looking for all member forces. Click “Next” or click a member directly.",
+    "{z} Zugstäbe (blau), {d} Druckstäbe (rot) und {n} Nullstäbe (grau gestrichelt).":
+        "{z} tension members (blue), {d} compression members (red) and {n} zero-force members (grey dashed).",
+    "Übungsaufgaben gibt es auch für:": "Exercises are also available for:",
+    "Übungsaufgaben: leicht, mittel, schwer": "Exercises: easy, medium, hard",
+    "⏸ Anhalten": "⏸ Pause",
+    "▶ Abspielen": "▶ Play",
+    "◀ Zurück": "◀ Back",
+    "✎ Üben": "✎ Practise",
+    "Momentenverlauf M(x) in kNm (Betrag)": "Bending moment M(x) in kNm (magnitude)",
+    "Biegelinie w(x) in mm (nach unten)": "Deflection curve w(x) in mm (downwards)",
+    "Querschnitt und Spannung": "Cross-section and stress",
+    "neutrale Faser": "neutral axis",
+    "Parallelträger mit gleichen Knotenlasten. Gesucht ist eine Lagerkraft oder ein Stab am Auflager.":
+        "Parallel chord truss with equal node loads. Find a support force or a member at the support.",
+    "Parallelträger mit 4 oder 6 Feldern. Gesucht ist ein Gurtstab, Pfosten oder eine Diagonale.":
+        "Parallel chord truss with 4 or 6 panels. Find a chord member, a post or a diagonal.",
+    "Dreiecksbinder mit zusätzlicher Last am Untergurt. Auch Nullstäbe kommen vor.":
+        "Triangular truss with an extra load on the bottom chord. Zero-force members can occur too.",
+    "Querschnittswerte und größtes Biegemoment. Gesucht ist W oder M_max.":
+        "Section properties and maximum bending moment. Find W or M_max.",
+    "Einfeld- oder Kragträger, Einzellast oder Streckenlast. Gesucht ist die größte Biegespannung.":
+        "Simply supported beam or cantilever, point load or distributed load. Find the maximum bending stress.",
+    "Holz oder Stahl, beliebige Last. Gesucht ist die größte Durchbiegung.":
+        "Timber or steel, any load. Find the maximum deflection.",
+    "Wie groß ist die senkrechte Lagerkraft A_z am Festlager U0?": "What is the vertical support force A_z at the pinned support U0?",
+    "Wie groß ist das Widerstandsmoment W des Querschnitts?": "What is the section modulus W of the cross-section?",
+    "Wie groß ist das größte Biegemoment M_max (Betrag)?": "What is the maximum bending moment M_max (magnitude)?",
+    "Wie groß ist die größte Biegespannung σ_max?": "What is the maximum bending stress σ_max?",
+    "Wie groß ist die größte Durchbiegung w_max?": "What is the maximum deflection w_max?",
+    "Tipp: Berechne zuerst die Lagerkräfte. Schneide dann einen Knoten mit höchstens zwei unbekannten Stäben frei und setze ΣF_x = 0 und ΣF_z = 0 an. Stabkräfte als Zug ansetzen.":
+        "Tip: First calculate the support forces. Then cut free a node with at most two unknown members and set up ΣF_x = 0 and ΣF_z = 0. Assume member forces as tension.",
+    "Tipp: Für ein Rechteck gilt W = b · h² / 6. Rechne in cm.": "Tip: For a rectangle W = b · h² / 6. Calculate in cm.",
+    "Tipp: Nimm die Formel aus der Tabelle für dein System und deinen Lastfall.":
+        "Tip: Use the table formula for your system and load case.",
+    "Tipp: Erst W = b · h² / 6 und M_max bestimmen, dann σ = M / W. Achte auf die Einheiten (kNm in Nmm umrechnen: · 10⁶, cm³ in mm³: · 10³).":
+        "Tip: First find W = b · h² / 6 and M_max, then σ = M / W. Watch the units (kNm to Nmm: · 10⁶, cm³ to mm³: · 10³).",
+    "Tipp: I = b · h³ / 12 und dann die Tabellenformel. Am sichersten in N und mm rechnen.":
+        "Tip: I = b · h³ / 12 and then the table formula. Safest is to calculate in N and mm.",
 }
 
 # Texte mit Zahlen oder Namen darin: (Muster, Ersatz)
@@ -535,6 +621,37 @@ MUSTER = [
     (r"Am freien Ende greift ein linksdrehendes Einzelmoment M0 = (.+?) kNm an\. ",
      r"A counter-clockwise point moment M0 = \1 kNm acts at the free end. "),
     (r"^Knoten (\S+) freischneiden$", r"Free body of node \1"),
+    # Übungsaufgaben Fachwerk
+    (r"^Ein Parallelträger mit n = (\d+) Feldern \(Feldweite a = (.+?) m, Höhe h = (.+?) m\) liegt links auf einem "
+     r"Festlager \(U0\) und rechts auf einem Loslager \((U\d+)\)\. ",
+     r"A parallel chord truss with n = \1 panels (panel width a = \2 m, height h = \3 m) rests on a pinned support (U0) "
+     r"on the left and a roller support (\4) on the right. "),
+    (r"^Ein Dreiecksbinder mit n = (\d+) Feldern \(Feldweite a = (.+?) m, Firsthöhe h = (.+?) m\) liegt links auf einem "
+     r"Festlager \(U0\) und rechts auf einem Loslager \((U\d+)\)\. ",
+     r"A triangular truss with n = \1 panels (panel width a = \2 m, ridge height h = \3 m) rests on a pinned support (U0) "
+     r"on the left and a roller support (\4) on the right. "),
+    (r"An jedem Obergurtknoten wirkt eine Last F = (.+?) kN nach unten\. ",
+     r"A load F = \1 kN acts downward at every top chord node. "),
+    (r"Zusätzlich hängt am Untergurtknoten (U\d+) eine Last von (.+?) kN\. ",
+     r"In addition, a load of \2 kN hangs at bottom chord node \1. "),
+    (r"Die Knotennamen stehen in der Skizze\.$", "The node names are shown in the sketch."),
+    (r"^Wie groß ist die Stabkraft im Stab (\S+) \(Betrag\)\? Ob Zug oder Druck, zeigt dir der Lösungsweg\.$",
+     r"What is the force in member \1 (magnitude)? The solution shows whether it is tension or compression."),
+    # Übungsaufgaben Biegung
+    (r"^Ein Einfeldträger \(links und rechts gelenkig gelagert\) hat die Länge L = (.+?) m\. ",
+     r"A simply supported beam (pinned at both ends) has length L = \1 m. "),
+    (r"^Ein Kragträger \(links eingespannt\) hat die Länge L = (.+?) m\. ",
+     r"A cantilever (clamped at the left end) has length L = \1 m. "),
+    (r"Eine Einzellast F = (.+?) kN wirkt im Abstand a = (.+?) m vom linken Auflager\. ",
+     r"A point load F = \1 kN acts at a distance a = \2 m from the left support. "),
+    (r"Eine Einzellast F = (.+?) kN wirkt im Abstand a = (.+?) m von der Einspannung\. ",
+     r"A point load F = \1 kN acts at a distance a = \2 m from the fixed end. "),
+    (r"Über die ganze Länge wirkt eine Gleichstreckenlast q = (.+?) kN/m\. ",
+     r"A uniformly distributed load q = \1 kN/m acts over the full length. "),
+    (r"Der Querschnitt ist ein Rechteck mit b = (.+?) cm und h = (.+?) cm",
+     r"The cross-section is a rectangle with b = \1 cm and h = \2 cm"),
+    (r", E = (.+?) N/mm² \(Stahl\)\.$", r", E = \1 N/mm² (steel)."),
+    (r", E = (.+?) N/mm² \(Nadelholz\)\.$", r", E = \1 N/mm² (softwood)."),
     (r"^Lagerkraft A_x \(Festlager U0, nach rechts \+\)$", "Support force A_x (pinned support U0, to the right +)"),
     (r"^Lagerkraft A_z \(Festlager U0, nach oben \+\)$", "Support force A_z (pinned support U0, upward +)"),
     (r"^Lagerkraft B_z \(Loslager (U\d+), nach oben \+\)$", r"Support force B_z (roller support \1, upward +)"),

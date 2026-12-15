@@ -489,3 +489,79 @@ body:not([data-fokus="1"]) main > .hinweis { text-shadow: 0 1px 0 rgba(255,255,2
 [data-thema="dunkel"] body:not([data-fokus="1"]) main > h1, [data-thema="dunkel"] body:not([data-fokus="1"]) main > h2,
 [data-thema="dunkel"] body:not([data-fokus="1"]) main > .lead, [data-thema="dunkel"] body:not([data-fokus="1"]) main > .hinweis { text-shadow: 0 1px 2px rgba(0,0,0,.6); }
 body:not([data-fokus="1"]) main > .hinweis { color: var(--text-2); }
+/* ---------- Fachwerk Schritt für Schritt (static/fachwerk.js) ---------- */
+.fw-ansicht { margin: 1rem 0 1.4rem; max-width: 1000px; }
+.fw-ansicht:focus { outline: none; }
+.fw-kopf { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .4rem; }
+.fw-legende { display: flex; gap: .9rem; flex-wrap: wrap; font-size: .85rem; color: var(--text-2); }
+.fw-legende span::before { content: ""; display: inline-block; width: 22px; height: 0; border-top: 4px solid; vertical-align: middle; margin-right: .35rem; }
+.fw-legende .zug::before { border-color: var(--blau); }
+.fw-legende .druck::before { border-color: var(--rot); }
+.fw-legende .null::before { border-top-style: dashed; border-color: var(--grau); }
+.fw-legende .neu::before { border-color: var(--orange); border-top-width: 6px; }
+.fw-flaeche { background: var(--flaeche-2); border: 1px solid var(--linie); border-radius: 12px; padding: .4rem; }
+.fw-svg { display: block; width: 100%; height: auto; max-height: 460px; font-family: inherit; }
+.fw-svg text { fill: var(--text); }
+.fw-lager polygon { fill: none; stroke: var(--text-2); stroke-width: calc(var(--u) * .12); }
+.fw-lager line { stroke: var(--text-2); stroke-width: calc(var(--u) * .12); }
+.fw-lager .fw-boden { stroke-dasharray: calc(var(--u) * .25) calc(var(--u) * .15); }
+.fw-stab { cursor: pointer; }
+.fw-stab .fw-treffer { stroke: transparent; stroke-width: calc(var(--u) * 1.1); }
+.fw-stab .fw-linie { stroke: var(--rahmen); stroke-width: calc(var(--u) * .28); stroke-linecap: round; transition: stroke .3s, stroke-width .3s, opacity .3s; }
+.fw-stab.offen .fw-linie { opacity: .7; }
+.fw-stab.offen.nah .fw-linie { stroke: var(--text-3); opacity: 1; stroke-dasharray: calc(var(--u) * .5) calc(var(--u) * .3); }
+.fw-stab.zug .fw-linie { stroke: var(--blau); }
+.fw-stab.druck .fw-linie { stroke: var(--rot); }
+.fw-stab.null .fw-linie { stroke: var(--grau); stroke-dasharray: calc(var(--u) * .5) calc(var(--u) * .35); }
+.fw-stab.neu .fw-linie { stroke-width: calc(var(--u) * .5); filter: drop-shadow(0 0 calc(var(--u) * .25) var(--orange)); }
+.fw-stab:hover .fw-linie, .fw-stab:focus .fw-linie { stroke-width: calc(var(--u) * .45); }
+.fw-stab:focus { outline: none; }
+.fw-etikett rect { fill: var(--flaeche); stroke: var(--rahmen); stroke-width: calc(var(--u) * .05); }
+.fw-stab.offen .fw-etikett { opacity: .55; }
+.fw-stab.zug .fw-etikett rect { stroke: var(--blau); }
+.fw-stab.druck .fw-etikett rect { stroke: var(--rot); }
+.fw-stab.neu .fw-etikett rect { stroke: var(--orange); stroke-width: calc(var(--u) * .12); fill: var(--gelb); }
+.fw-stab.gesucht .fw-linie { stroke: var(--orange); stroke-width: calc(var(--u) * .5); filter: drop-shadow(0 0 calc(var(--u) * .25) var(--orange)); }
+.fw-stab.gesucht .fw-etikett rect { stroke: var(--orange); fill: var(--gelb); stroke-width: calc(var(--u) * .12); }
+.fw-stab.gesucht text { font-weight: 700; }
+.fw-pfeil line { stroke: currentColor; stroke-width: calc(var(--u) * .14); }
+.fw-pfeil polygon { fill: currentColor; }
+.fw-pfeil text { fill: currentColor; font-weight: 600; }
+.fw-lasten { color: var(--gruen); }
+.fw-reaktion { color: var(--lila); opacity: 0; transition: opacity .4s; }
+.fw-svg.mit-reaktion .fw-reaktion { opacity: 1; }
+.fw-knoten .fw-punkt { fill: var(--text); }
+.fw-knoten .fw-ring { fill: none; stroke: var(--orange); stroke-width: calc(var(--u) * .16); opacity: 0; transition: opacity .3s; }
+.fw-knoten.aktiv .fw-ring { opacity: 1; fill: rgba(238,138,16,.18); }
+.fw-knoten.erledigt .fw-punkt { fill: var(--gruen); }
+.fw-knotenname { fill: var(--text-2) !important; font-weight: 600; }
+.fw-knoten.aktiv .fw-knotenname { fill: var(--orange-d) !important; }
+.fw-steuerung { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: .7rem 0 .5rem; }
+.fw-steuerung .knopf { margin: 0; }
+.fw-regler { flex: 1 1 160px; accent-color: var(--orange); }
+.fw-zaehler { font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; min-width: 8.5em; text-align: right; }
+.fw-erklaerung { border-left: 4px solid var(--orange); background: var(--flaeche-2); border-radius: 0 10px 10px 0; padding: .6rem 1rem; min-height: 6.5rem; }
+.fw-titel { margin: 0 0 .3rem; font-size: 1.1rem; }
+.fw-text p { margin: .2rem 0 .4rem; }
+.fw-gleichung { font-family: Consolas, "Cascadia Mono", monospace; font-size: .92rem; background: var(--flaeche); border: 1px solid var(--linie);
+  border-radius: 8px; padding: .4rem .6rem; margin: .3rem 0; overflow-x: auto; white-space: nowrap; }
+.fw-ergebnis { font-weight: 700; color: var(--blau-text); margin: .3rem 0; }
+.weg-ueberschrift { margin: 1.4rem 0 .6rem; font-size: 1.05rem; color: var(--text-2); }
+@media (prefers-reduced-motion: reduce) { .fw-stab .fw-linie, .fw-reaktion, .fw-knoten .fw-ring { transition: none; } }
+/* Themenübersicht: Karte mit zwei Knöpfen (Rechner, Üben) */
+.themenkarte { display: flex; flex-direction: column; gap: .5rem; transition: transform .18s, box-shadow .18s, border-color .18s; }
+.themenkarte:hover { transform: translateY(-3px); border-color: var(--blau); }
+.themenkarte-link { color: inherit; text-decoration: none; }
+.themenkarte-link h2 { margin: 0 0 .3rem; color: var(--blau-text); }
+.themenkarte-link p { margin: 0; color: var(--text-2); }
+.themenkarte-knoepfe { display: flex; gap: .5rem; flex-wrap: wrap; margin: auto 0 0; padding-top: .4rem; }
+.weitere-uebungen { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-top: .9rem; }
+/* Spracheingabe (static/spracheingabe.js): Mikrofon zwischen Suchfeld und Suchknopf */
+.suchleiste button.mikro { border-radius: 0; background: var(--flaeche); color: var(--blau-text); padding: 0 .6rem;
+  display: grid; place-items: center; border-left: 1px solid var(--linie); transition: color .15s, background .15s; }
+.suchleiste button.mikro:hover { background: var(--hell); color: var(--blau); }
+.suchleiste button.mikro.hoert { background: var(--rot); color: #fff; animation: mikro-puls 1.2s ease-in-out infinite; }
+@keyframes mikro-puls { 0%, 100% { box-shadow: 0 0 0 0 rgba(214,69,69,.55); } 50% { box-shadow: 0 0 0 6px rgba(214,69,69,0); } }
+@media (prefers-reduced-motion: reduce) { .suchleiste button.mikro.hoert { animation: none; } }.fw-stab.offen:not(.nah) .fw-etikett { display: none; }
+.fw-ansicht[data-modus="aufgabe"] { max-width: 880px; }
+.fw-ansicht[data-modus="aufgabe"] .fw-svg { max-height: 340px; }.themenkarte-knoepfe .knopf { flex: 1 1 auto; justify-content: center; margin: 0; }

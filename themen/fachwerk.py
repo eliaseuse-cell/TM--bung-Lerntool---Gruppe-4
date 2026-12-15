@@ -14,6 +14,7 @@ Stabkraft S positiv = Zug, negativ = Druck.
 """
 
 import math
+import random
 
 TITEL = "Ebenes Fachwerk"
 KURZ = "Stabkräfte nach dem Knotenpunktverfahren, Zug-, Druck- und Nullstäbe"
@@ -47,6 +48,9 @@ ERKLAERUNG = [
      "Ergebnis bedeutet Zug, ein negatives Druck."),
     ("Nullstab", "Ein Stab ohne Kraft. Beispiel: Treffen sich an einem unbelasteten Knoten zwei Stäbe "
      "auf einer Linie und ein dritter Stab, so ist der dritte ein Nullstab."),
+    ("Vorgehen in vier Schritten", "1. Prüfen, ob das Fachwerk statisch bestimmt ist. 2. Lagerkräfte aus "
+     "ΣM = 0, ΣF_z = 0 und ΣF_x = 0. 3. Am Auflager beginnen und Knoten für Knoten freischneiden. "
+     "4. Vorzeichen deuten: plus = Zug, minus = Druck, null = Nullstab."),
 ]
 QUELLE = ("Gross, D.; Hauger, W.; Schröder, J.; Wall, W. A.: Technische Mechanik 1 – Statik. "
           "Springer Vieweg, Kapitel „Fachwerke“.")
@@ -167,7 +171,8 @@ def loese_knotenpunktverfahren(knoten, staebe, aeussere_kraefte):
     protokoll: Liste mit (Knoten, Gleichungen als Text, Ergebnisse)"""
     stabkraefte = {}
     protokoll = []
-    offen = list(knoten)
+    # von links nach rechts (unten vor oben), damit die Lösung am Festlager beginnt und Schritt für Schritt wandert
+    offen = sorted(knoten, key=lambda k: (knoten[k][0], knoten[k][1]))
     while offen:
         fortschritt = False
         for name in offen:
@@ -241,7 +246,7 @@ def _rechne(werte):
 # ---------------------------------------------------------------------------
 def ermittle_ergebnis_bd1(werte):
     """Berechnet Lagerkräfte und alle Stabkräfte."""
-    knoten, staebe, lasten, (A_x, A_z, B_z), stabkraefte, _ = _rechne(werte)
+    knoten, staebe, lasten, (A_x, A_z, B_z), stabkraefte, protokoll = _rechne(werte)
     n = int(werte["n"])
     tabelle = [
         ("Lagerkraft A_x (Festlager U0, nach rechts +)", formatiere(A_x), "kN"),
@@ -258,6 +263,32 @@ def ermittle_ergebnis_bd1(werte):
         "tabelle": tabelle,
         "grafik": {"typ": "fachwerk", "knoten": knoten, "staebe": staebe,
                    "kraefte": [stabkraefte[s] for s in staebe], "lasten": lasten, "n": n},
+        "loesungsfolge": erzeuge_loesungsfolge(knoten, staebe, lasten, (A_x, A_z, B_z),
+                                               stabkraefte, protokoll, n),
+    }
+
+
+def erzeuge_loesungsfolge(knoten, staebe, lasten, lagerkraefte, stabkraefte, protokoll, n):
+    """Daten für die Schritt-für-Schritt-Ansicht (static/fachwerk.js).
+    Jeder Knoten-Schritt nennt den Knoten, die dort neu berechneten Stäbe und die Gleichungen."""
+    A_x, A_z, B_z = lagerkraefte
+    schritte = []
+    for name, gleichungen, ergebnis in protokoll:
+        if not ergebnis:
+            continue
+        schritte.append({
+            "knoten": name,
+            "neu": [stabname(s) for s in ergebnis],
+            "gleichungen": gleichungen,
+            "ergebnisse": [f"S({stabname(s)}) = {formatiere(S)} kN ({einordnen(S)})" for s, S in ergebnis.items()],
+        })
+    return {
+        "knoten": {k: list(p) for k, p in knoten.items()},
+        "staebe": [{"name": stabname(s), "von": s[0], "nach": s[1], "S": round(stabkraefte[s], 4),
+                    "art": einordnen(stabkraefte[s])} for s in staebe],
+        "lasten": {k: list(v) for k, v in lasten.items()},
+        "lager": {"fest": "U0", "los": f"U{n}", "A_x": round(A_x, 4), "A_z": round(A_z, 4), "B_z": round(B_z, 4)},
+        "schritte": schritte,
     }
 
 
@@ -304,3 +335,94 @@ def ermittle_rechenweg(werte):
                                     for s, S in ergebnis.items()),
         })
     return schritte
+
+
+# ---------------------------------------------------------------------------
+# Übungsmodus
+# ---------------------------------------------------------------------------
+NIVEAUS = [
+    ("leicht", "Leicht", "Parallelträger mit gleichen Knotenlasten. Gesucht ist eine Lagerkraft oder ein Stab am Auflager."),
+    ("mittel", "Mittel", "Parallelträger mit 4 oder 6 Feldern. Gesucht ist ein Gurtstab, Pfosten oder eine Diagonale."),
+    ("schwer", "Schwer", "Dreiecksbinder mit zusätzlicher Last am Untergurt. Auch Nullstäbe kommen vor."),
+]
+
+
+def erzeuge_uebung(zufall=None, niveau="mittel"):
+    """Erzeugt eine Übungsaufgabe: gesucht ist eine Lagerkraft oder eine Stabkraft (Betrag)."""
+    zufall = zufall or random.Random()
+    a = zufall.choice([1.5, 2.0, 2.5, 3.0])
+    h = zufall.choice([1.5, 2.0, 2.5, 3.0])
+    F = float(zufall.randrange(5, 21, 5))
+    werte = {"typ": "parallel", "n": 4, "a": a, "h": h, "F": F, "k": 0, "Fx": 0.0, "Fz": 0.0}
+    if niveau == "leicht":
+        werte["n"] = zufall.choice([2, 4])
+    elif niveau == "schwer":
+        werte["typ"] = "dreieck"
+        werte["n"] = zufall.choice([4, 6])
+        werte["k"] = zufall.randrange(1, werte["n"])
+        werte["Fz"] = float(zufall.randrange(10, 31, 5))
+    else:
+        werte["n"] = zufall.choice([4, 6])
+    ergebnis = ermittle_ergebnis_bd1(werte)
+    kraefte = ergebnis["stabkraefte"]
+    n = werte["n"]
+
+    if niveau == "leicht":
+        kandidaten = ["A_z", "U0–U1", "U0–O0"]
+    elif niveau == "mittel":
+        kandidaten = [s for s, S in kraefte.items() if abs(S) > NULL_GRENZE]
+    else:
+        kandidaten = list(kraefte)
+    gesucht = zufall.choice(kandidaten)
+
+    f = formatiere
+    if werte["typ"] == "parallel":
+        text = (f"Ein Parallelträger mit n = {n} Feldern (Feldweite a = {f(a)} m, Höhe h = {f(h)} m) "
+                f"liegt links auf einem Festlager (U0) und rechts auf einem Loslager (U{n}). ")
+    else:
+        text = (f"Ein Dreiecksbinder mit n = {n} Feldern (Feldweite a = {f(a)} m, Firsthöhe h = {f(h)} m) "
+                f"liegt links auf einem Festlager (U0) und rechts auf einem Loslager (U{n}). ")
+    text += f"An jedem Obergurtknoten wirkt eine Last F = {f(F)} kN nach unten. "
+    if werte["Fz"]:
+        text += f"Zusätzlich hängt am Untergurtknoten U{werte['k']} eine Last von {f(werte['Fz'])} kN. "
+    text += "Die Knotennamen stehen in der Skizze."
+    if gesucht == "A_z":
+        frage, loesung = "Wie groß ist die senkrechte Lagerkraft A_z am Festlager U0?", ergebnis["A_z"]
+    else:
+        frage = (f"Wie groß ist die Stabkraft im Stab {gesucht} (Betrag)? "
+                 "Ob Zug oder Druck, zeigt dir der Lösungsweg.")
+        loesung = kraefte[gesucht]
+    return {
+        "text": text,
+        "frage": frage,
+        "gesucht": gesucht,
+        "einheit": "kN",
+        "niveau": niveau,
+        "loesung": abs(loesung),
+        "toleranz": 0.02,
+        "tipp": ("Tipp: Berechne zuerst die Lagerkräfte. Schneide dann einen Knoten mit höchstens zwei "
+                 "unbekannten Stäben frei und setze ΣF_x = 0 und ΣF_z = 0 an. Stabkräfte als Zug ansetzen."),
+        "werte": werte,
+    }
+
+
+def erzeuge_skizze(aufgabe):
+    """Skizze zur Übungsaufgabe ohne Ergebnisse: Knoten, Stäbe, Lasten, gesuchter Stab markiert."""
+    werte = aufgabe["werte"]
+    n = int(werte["n"])
+    knoten, staebe = erzeuge_geometrie(werte["typ"], n, werte["a"], werte["h"])
+    lasten = erzeuge_lasten(werte, knoten)
+    return {
+        "knoten": {k: list(p) for k, p in knoten.items()},
+        "staebe": [{"name": stabname(s), "von": s[0], "nach": s[1]} for s in staebe],
+        "lasten": {k: list(v) for k, v in lasten.items()},
+        "lager": {"fest": "U0", "los": f"U{n}"},
+        "markiert": aufgabe["gesucht"],
+    }
+
+
+def pruefe_antwort(antwort, loesung, toleranz=0.02):
+    """True, wenn die Antwort höchstens um die relative Toleranz abweicht."""
+    if abs(loesung) < 0.005:
+        return abs(antwort) < 0.01
+    return abs(antwort - loesung) <= toleranz * abs(loesung)

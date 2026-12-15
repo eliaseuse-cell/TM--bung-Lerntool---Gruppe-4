@@ -1,0 +1,42 @@
+{# Fachwerk Schritt für Schritt (static/fachwerk.js). Erwartet „folge“ (Daten aus fachwerk.py) und „modus“. #}
+<div class="karte fw-ansicht kein-druck" data-modus="{{ modus }}" tabindex="-1">
+  {% if modus == 'loesung' %}
+  <div class="fw-kopf">
+    <h3 style="margin:0">{{ t("Schritt für Schritt lösen") }}</h3>
+    <div class="fw-legende">
+      <span class="zug">{{ t("Zug") }}</span><span class="druck">{{ t("Druck") }}</span><span class="null">{{ t("Nullstab") }}</span><span class="neu">{{ t("gerade berechnet") }}</span>
+    </div>
+  </div>
+  {% endif %}
+  <div class="fw-flaeche"></div>
+  {% if modus == 'loesung' %}
+  <div class="fw-steuerung">
+    <button type="button" class="knopf hell fw-zurueck">{{ t("◀ Zurück") }}</button>
+    <button type="button" class="knopf fw-weiter">{{ t("Weiter ▶") }}</button>
+    <button type="button" class="knopf leise fw-abspielen">{{ t("▶ Abspielen") }}</button>
+    <input type="range" class="fw-regler" min="0" max="1" value="0" aria-label="{{ t('Schritt wählen') }}">
+    <span class="fw-zaehler"></span>
+  </div>
+  <div class="fw-erklaerung" aria-live="polite">
+    <h4 class="fw-titel"></h4>
+    <div class="fw-text"></div>
+  </div>
+  <p class="tipp" style="margin:.4rem 0 0">{{ t("Tipp: Klicke auf einen Stab, um zu sehen, an welchem Knoten er berechnet wird. Pfeiltasten gehen auch.") }}</p>
+  {% endif %}
+  <script type="application/json" class="fw-daten">{{ folge|tojson }}</script>
+  <script type="application/json" class="fw-texte">{{ {
+    "titel": t("Fachwerk"), "schritt": t("Schritt {i} von {n}"),
+    "system_titel": t("Das Fachwerk"),
+    "system_text": t("{k} Knoten und {s} Stäbe. Grün sind die Lasten. Gesucht sind alle Stabkräfte. Klicke auf „Weiter“ oder direkt auf einen Stab."),
+    "lager_titel": t("Lagerkräfte berechnen"),
+    "lager_text": t("Zuerst das ganze Fachwerk betrachten: Aus ΣM = 0, ΣF_z = 0 und ΣF_x = 0 folgen die Lagerkräfte (lila)."),
+    "knoten_titel": t("Knoten {k} freischneiden"),
+    "knoten_eins": t("Hier ist nur noch ein Stab unbekannt: {s}."),
+    "knoten_zwei": t("Hier sind genau zwei Stäbe unbekannt: {s1} und {s2}. Die zwei Gleichungen reichen, um beide zu berechnen."),
+    "nullstab": t("Eine Kraft ist null: Das ist ein Nullstab."),
+    "fertig_titel": t("Fertig: alle Stabkräfte"),
+    "fertig_text": t("{z} Zugstäbe (blau), {d} Druckstäbe (rot) und {n} Nullstäbe (grau gestrichelt)."),
+    "abspielen": t("▶ Abspielen"), "pause": t("⏸ Anhalten"),
+    "arten": {"Zug": t("Zug"), "Druck": t("Druck"), "Nullstab": t("Nullstab")}
+  }|tojson }}</script>
+</div>

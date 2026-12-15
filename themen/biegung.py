@@ -9,6 +9,7 @@ Ergebnis: σ_max in N/mm², w_max in mm.
 """
 
 import math
+import random
 
 TITEL = "Biegespannung und Durchbiegung"
 KURZ = "Größte Biegespannung und größte Durchbiegung am Einfeld- und Kragträger"
@@ -40,6 +41,16 @@ ERKLAERUNG = [
     ("Biegespannung", "Die größte Spannung tritt am Rand auf: σ_max = M_max / W."),
     ("Durchbiegung", "Aus der Differentialgleichung der Biegelinie E·I·w'' = −M ergeben sich die "
      "Tabellenformeln für die größte Durchbiegung."),
+    ("Spannungsverteilung", "Die Biegespannung ist über die Höhe linear verteilt: oben Druck, unten Zug "
+     "(bei durchhängendem Träger). In der Mitte, der neutralen Faser, ist sie null."),
+    ("Wo ist M_max?", "Einfeldträger: unter der Einzellast bzw. in Feldmitte bei Streckenlast. "
+     "Kragträger: immer an der Einspannung."),
+    ("Wo ist w_max?", "Einfeldträger: in Feldmitte bei Streckenlast, sonst etwas neben der Last zur Mitte hin. "
+     "Kragträger: am freien Ende."),
+    ("Einheiten", "Am sichersten in N und mm rechnen: 1 kNm = 10⁶ Nmm, 1 cm³ = 10³ mm³, "
+     "1 cm⁴ = 10⁴ mm⁴, 1 kN/m = 1 N/mm. Dann kommt σ in N/mm² und w in mm heraus."),
+    ("Vorgehen", "1. I und W aus b und h. 2. M_max aus der Formel für System und Lastfall. "
+     "3. σ_max = M_max / W. 4. w_max aus der Tabellenformel mit E · I."),
 ]
 QUELLE = ("Gross, D.; Hauger, W.; Schröder, J.; Wall, W. A.: Technische Mechanik 2 – Elastostatik. "
           "Springer Vieweg, Kapitel „Balkenbiegung“; Schneider Bautabellen für Ingenieure.")
@@ -113,6 +124,36 @@ def berechne_durchbiegung(system, lastfall, L, F, a, q, E, I):
     return q_Nmm * L_mm ** 4 / (8 * EI)
 
 
+def berechne_verlauf(system, lastfall, L, F, a, q, E, I, anzahl=121):
+    """Momentenverlauf M(x) in kNm (Betrag) und Biegelinie w(x) in mm entlang des Trägers.
+    Einfeldträger: x vom linken Auflager. Kragträger: x von der Einspannung.
+    Gibt eine Liste von (x in m, M in kNm, w in mm) zurück."""
+    EI = E * I * 1e4 / 1e9  # N/mm² · mm⁴ → kN·m²  (1 kNm² = 10⁹ Nmm²)
+    punkte = []
+    for i in range(anzahl):
+        x = L * i / (anzahl - 1)
+        if system == "einfeld" and lastfall == "einzellast":
+            b = L - a
+            if x <= a:
+                M = F * b * x / L
+                w = F * b * x * (L ** 2 - b ** 2 - x ** 2) / (6 * L * EI)
+            else:
+                M = F * a * (L - x) / L
+                xr = L - x  # von rechts gemessen
+                w = F * a * xr * (L ** 2 - a ** 2 - xr ** 2) / (6 * L * EI)
+        elif system == "einfeld":
+            M = q * x * (L - x) / 2
+            w = q * x * (L ** 3 - 2 * L * x ** 2 + x ** 3) / (24 * EI)
+        elif lastfall == "einzellast":
+            M = F * (a - x) if x < a else 0.0
+            w = F * x ** 2 * (3 * a - x) / (6 * EI) if x <= a else F * a ** 2 * (3 * x - a) / (6 * EI)
+        else:
+            M = q * (L - x) ** 2 / 2
+            w = q * x ** 2 * (6 * L ** 2 - 4 * L * x + x ** 2) / (24 * EI)
+        punkte.append((x, M, w * 1000))  # w von m in mm
+    return punkte
+
+
 # ---------------------------------------------------------------------------
 # Gemeinsame Schnittstelle aller Themenmodule
 # ---------------------------------------------------------------------------
@@ -124,6 +165,8 @@ def ermittle_ergebnis_bd1(werte):
     sigma = berechne_biegespannung(M, W)
     w = berechne_durchbiegung(werte["system"], werte["lastfall"], werte["L"], werte["F"],
                               werte["a"], werte["q"], werte["E"], I)
+    verlauf = berechne_verlauf(werte["system"], werte["lastfall"], werte["L"], werte["F"],
+                               werte["a"], werte["q"], werte["E"], I)
     return {
         "I": I, "W": W, "M_max": M, "sigma_max": sigma, "w_max": w,
         "tabelle": [
@@ -133,7 +176,8 @@ def ermittle_ergebnis_bd1(werte):
             ("Größte Biegespannung σ_max", formatiere(sigma), "N/mm²"),
             ("Größte Durchbiegung w_max", formatiere(w), "mm"),
         ],
-        "grafik": None,
+        "grafik": {"typ": "biegung", "werte": dict(werte), "verlauf": verlauf,
+                   "M_max": M, "sigma_max": sigma, "w_max": w},
     }
 
 
@@ -183,3 +227,90 @@ def ermittle_rechenweg(werte):
     schritte.append({"titel": "Größte Durchbiegung", "formel": wf, "eingesetzt": we,
                      "ergebnis": f"w_max = {f(w)} mm"})
     return schritte
+
+
+# ---------------------------------------------------------------------------
+# Übungsmodus
+# ---------------------------------------------------------------------------
+NIVEAUS = [
+    ("leicht", "Leicht", "Querschnittswerte und größtes Biegemoment. Gesucht ist W oder M_max."),
+    ("mittel", "Mittel", "Einfeld- oder Kragträger, Einzellast oder Streckenlast. Gesucht ist die größte Biegespannung."),
+    ("schwer", "Schwer", "Holz oder Stahl, beliebige Last. Gesucht ist die größte Durchbiegung."),
+]
+
+SYSTEMNAMEN = {"einfeld": "Ein Einfeldträger (links und rechts gelenkig gelagert)",
+               "krag": "Ein Kragträger (links eingespannt)"}
+
+
+def erzeuge_uebung(zufall=None, niveau="mittel"):
+    """Erzeugt eine Übungsaufgabe mit zufälligen, sinnvollen Werten."""
+    zufall = zufall or random.Random()
+    system = zufall.choice(["einfeld", "krag"])
+    lastfall = zufall.choice(["einzellast", "strecke"])
+    # Kragträger kürzer, damit die Durchbiegung realistisch bleibt
+    L = zufall.choice([2.0, 3.0, 4.0, 5.0, 6.0] if system == "einfeld" else [1.5, 2.0, 2.5, 3.0])
+    F, q, a = 0.0, 0.0, L / 2
+    if lastfall == "einzellast":
+        F = float(zufall.randrange(5, 31, 5))
+        if system == "einfeld":
+            a = zufall.choice([L / 4, L / 2, 3 * L / 4])
+        else:
+            a = zufall.choice([L / 2, L])
+    else:
+        q = float(zufall.randrange(2, 11, 2))
+    b = float(zufall.choice([8, 10, 12, 14, 16, 20]))
+    h = float(zufall.choice([16, 20, 24, 28, 30]))
+    E = 11000.0
+    if niveau == "schwer" and zufall.random() < 0.5:
+        E = 210000.0
+    werte = {"system": system, "lastfall": lastfall, "L": L, "F": F, "a": a, "q": q, "b": b, "h": h, "E": E}
+    ergebnis = ermittle_ergebnis_bd1(werte)
+
+    f = formatiere
+    text = f"{SYSTEMNAMEN[system]} hat die Länge L = {f(L)} m. "
+    if lastfall == "einzellast":
+        ort = "vom linken Auflager" if system == "einfeld" else "von der Einspannung"
+        text += f"Eine Einzellast F = {f(F)} kN wirkt im Abstand a = {f(a)} m {ort}. "
+    else:
+        text += f"Über die ganze Länge wirkt eine Gleichstreckenlast q = {f(q)} kN/m. "
+    text += f"Der Querschnitt ist ein Rechteck mit b = {f(b, 0)} cm und h = {f(h, 0)} cm"
+    text += f", E = {f(E, 0)} N/mm² ({'Stahl' if E > 100000 else 'Nadelholz'})." if niveau == "schwer" else "."
+
+    if niveau == "leicht":
+        gesucht = zufall.choice(["W", "M_max"])
+    elif niveau == "mittel":
+        gesucht = "sigma_max"
+    else:
+        gesucht = "w_max"
+    fragen = {
+        "W": ("Wie groß ist das Widerstandsmoment W des Querschnitts?", "cm³"),
+        "M_max": ("Wie groß ist das größte Biegemoment M_max (Betrag)?", "kNm"),
+        "sigma_max": ("Wie groß ist die größte Biegespannung σ_max?", "N/mm²"),
+        "w_max": ("Wie groß ist die größte Durchbiegung w_max?", "mm"),
+    }
+    frage, einheit = fragen[gesucht]
+    tipps = {
+        "W": "Tipp: Für ein Rechteck gilt W = b · h² / 6. Rechne in cm.",
+        "M_max": "Tipp: Nimm die Formel aus der Tabelle für dein System und deinen Lastfall.",
+        "sigma_max": "Tipp: Erst W = b · h² / 6 und M_max bestimmen, dann σ = M / W. Achte auf die Einheiten "
+                     "(kNm in Nmm umrechnen: · 10⁶, cm³ in mm³: · 10³).",
+        "w_max": "Tipp: I = b · h³ / 12 und dann die Tabellenformel. Am sichersten in N und mm rechnen.",
+    }
+    return {
+        "text": text,
+        "frage": frage,
+        "gesucht": gesucht,
+        "einheit": einheit,
+        "niveau": niveau,
+        "loesung": abs(ergebnis[gesucht]),
+        "toleranz": 0.02,
+        "tipp": tipps[gesucht],
+        "werte": werte,
+    }
+
+
+def pruefe_antwort(antwort, loesung, toleranz=0.02):
+    """True, wenn die Antwort höchstens um die relative Toleranz abweicht."""
+    if loesung == 0:
+        return abs(antwort) < 0.01
+    return abs(antwort - loesung) <= toleranz * abs(loesung)

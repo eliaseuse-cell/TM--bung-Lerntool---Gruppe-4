@@ -55,6 +55,7 @@
         });
         ergebnis.classList.remove("laedt");
         status.classList.remove("laedt");
+        document.dispatchEvent(new Event("tm-aktualisiert")); // z. B. Fachwerk-Schritte neu zeichnen
         const falsch = daten.fehlerfelder.length > 0 || ergebnis.querySelector(".meldung.fehler") !== null;
         status.textContent = falsch ? status.dataset.falsch : status.dataset.ok;
         status.style.color = falsch ? "var(--rot)" : "";

@@ -49,11 +49,20 @@
   {% endif %}
 </section>
 
-{% set werte3d = aufgabe.werte %}{% include "_ansicht3d.html" %}
+{% if modul.erzeuge_skizze is defined %}
+  {% set folge = modul.erzeuge_skizze(aufgabe) %}{% set modus = 'aufgabe' %}{% include "_fachwerk_schritte.html" %}
+{% endif %}
+{% if kurzname in ['kragtraeger', 'biegung'] %}
+  {% set werte3d = aufgabe.werte %}{% include "_ansicht3d.html" %}
+{% endif %}
 
 {% if rechenweg %}
 <section id="rechenweg">
   <h2>{{ t("Lösungsweg") }}</h2>
+  {% if modul.erzeuge_loesungsfolge is defined %}
+    {% set folge = modul.ermittle_ergebnis_bd1(aufgabe.werte).loesungsfolge %}{% set modus = 'loesung' %}
+    {% include "_fachwerk_schritte.html" %}
+  {% endif %}
   <ol class="weg">
     {% for s in rechenweg %}
       <li><h3>{{ t(s.titel) }}</h3><div class="formel">{{ t(s.formel) }}</div>
@@ -66,4 +75,5 @@
 
 {% block skripte %}
 <script src="{{ url_for('static', filename='ansicht3d.js') }}"></script>
+{% if modul.erzeuge_skizze is defined %}<script src="{{ url_for('static', filename='fachwerk.js') }}"></script>{% endif %}
 {% endblock %}

@@ -81,6 +81,11 @@
     <span class="nr">{{ loop.index }}</span><strong>{{ t(name) }}</strong><p>{{ t(text) }}</p></a>
   {% endfor %}
 </div>
+<p class="hinweis weitere-uebungen">{{ t("Übungsaufgaben gibt es auch für:") }}
+  {% for kurz, m in themen if kurz != hauptthema and m.erzeuge_uebung is defined %}
+    <a class="knopf hell" href="{{ url_for('uebung', kurzname=kurz) }}">✎ {{ t(m.TITEL) }}</a>
+  {% endfor %}
+</p>
 
 <div class="info-band">
   <p><strong>{{ t("Nicht sicher, wo du anfangen sollst?") }}</strong> {{ t("Der Wissens-Check (5 Fragen, 2 Minuten) empfiehlt dir ein Niveau und einen Lernweg.") }}</p>

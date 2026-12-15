@@ -23,6 +23,7 @@ class TestSeiten(unittest.TestCase):
     def test_alle_seiten_laden(self):
         for url in ["/", "/themen", "/hilfe", "/einstufung", "/feedback", "/suche?q=querkraft",
                     "/thema/kragtraeger", "/thema/fachwerk", "/thema/biegung", "/thema/kragtraeger/uebung",
+                    "/thema/fachwerk/uebung", "/thema/biegung/uebung", "/thema/fachwerk/uebung?niveau=schwer",
                     "/projekte"]:
             self.assertEqual(self.client.get(url).status_code, 200, url)
         self.assertEqual(self.client.get("/thema/gibtsnicht").status_code, 404)

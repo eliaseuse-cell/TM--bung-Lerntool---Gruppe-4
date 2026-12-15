@@ -148,8 +148,9 @@ def uebung(kurzname):
                  rueckmeldung=None, rechenweg=None, antwort="", aufstieg=None, gezaehlt=False)
 
     if request.method == "GET" or "neu" in request.form or "aufgabe" not in session \
-            or session["aufgabe"].get("niveau") != niveau:
+            or session["aufgabe"].get("niveau") != niveau or session["aufgabe"].get("thema") != kurzname:
         aufgabe = modul.erzeuge_uebung(random.Random(), niveau)
+        aufgabe["thema"] = kurzname  # die Aufgabe gehört zu diesem Thema
         session["aufgabe"], session["geloest"] = aufgabe, False
         return render_template("uebung.html", aufgabe=aufgabe, fortschritt=fortschritt,
                                serie=session.get("serie", 0), **daten)

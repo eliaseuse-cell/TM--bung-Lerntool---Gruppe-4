@@ -139,6 +139,48 @@ class TestBiegung(unittest.TestCase):
     def test_eingabepruefung(self):
         self.assertTrue(biegung.pruefe_werte(bg(a=4.0)))
 
+    def test_biegelinie_passt_zu_w_max(self):
+        # Der größte Wert der Biegelinie muss die Tabellenformel w_max treffen (alle vier Fälle)
+        for system in ("einfeld", "krag"):
+            for lastfall in ("einzellast", "strecke"):
+                for a in (1.0, 2.0, 3.0):
+                    e = biegung.ermittle_ergebnis_bd1(bg(system=system, lastfall=lastfall, a=a))
+                    w_verlauf = max(p[2] for p in e["grafik"]["verlauf"])
+                    M_verlauf = max(p[1] for p in e["grafik"]["verlauf"])
+                    self.assertAlmostEqual(w_verlauf, e["w_max"], delta=0.002 * e["w_max"], msg=(system, lastfall, a))
+                    self.assertAlmostEqual(M_verlauf, e["M_max"], delta=0.01 * e["M_max"], msg=(system, lastfall, a))
+
+    def test_uebung(self):
+        import random
+        for niveau, _, _ in biegung.NIVEAUS:
+            for s in range(40):
+                u = biegung.erzeuge_uebung(random.Random(s), niveau)
+                self.assertFalse(biegung.pruefe_werte(u["werte"]), u["werte"])
+                self.assertGreater(u["loesung"], 0)
+                self.assertTrue(biegung.pruefe_antwort(u["loesung"] * 1.01, u["loesung"], u["toleranz"]))
+                self.assertFalse(biegung.pruefe_antwort(u["loesung"] * 1.1, u["loesung"], u["toleranz"]))
+        self.assertEqual(biegung.erzeuge_uebung(random.Random(1), "schwer")["gesucht"], "w_max")
+
+
+class TestFachwerkUebung(unittest.TestCase):
+    def test_uebung_alle_niveaus(self):
+        import random
+        for niveau, _, _ in fachwerk.NIVEAUS:
+            for s in range(40):
+                u = fachwerk.erzeuge_uebung(random.Random(s), niveau)
+                self.assertFalse(fachwerk.pruefe_werte(u["werte"]), u["werte"])
+                skizze = fachwerk.erzeuge_skizze(u)
+                if u["gesucht"] != "A_z":
+                    self.assertIn(u["gesucht"], [s_["name"] for s_ in skizze["staebe"]])
+                self.assertTrue(fachwerk.pruefe_antwort(u["loesung"], u["loesung"], u["toleranz"]))
+
+    def test_loesungsfolge_berechnet_jeden_stab_genau_einmal(self):
+        e = fachwerk.ermittle_ergebnis_bd1(fw())
+        folge = e["loesungsfolge"]
+        neu = [s for schritt in folge["schritte"] for s in schritt["neu"]]
+        self.assertEqual(sorted(neu), sorted(s["name"] for s in folge["staebe"]))
+        self.assertEqual(folge["schritte"][0]["knoten"], "U0")  # Start am Festlager
+
 
 class TestEingabe(unittest.TestCase):
     def test_komma_und_punkt(self):
