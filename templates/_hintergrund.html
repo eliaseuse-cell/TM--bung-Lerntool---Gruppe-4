@@ -1,0 +1,67 @@
+{# Technischer Hintergrund im Blaupausen-Stil (nur Startseite, Übersicht, Hilfe usw.; nicht in Rechner und Übung).
+   Farben kommen aus style.css (--bg-strich), damit es im Tag- und Dunkelmodus passt. #}
+<div class="hintergrund" aria-hidden="true">
+  <svg class="hg-raster" width="100%" height="100%">
+    <defs>
+      <pattern id="hg-fein" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" class="hg-r1"/></pattern>
+      <pattern id="hg-grob" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="url(#hg-fein)"/><path d="M120 0H0V120" fill="none" class="hg-r2"/></pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#hg-grob)"/>
+  </svg>
+
+  <div class="hg-zeichnung">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" width="100%" height="100%">
+      <g class="hg-s" fill="none">
+        <!-- Fachwerk oben rechts -->
+        <g transform="translate(930 110)">
+          <path d="M0 200H560M0 200L80 60H480L560 200M80 60L160 200L240 60L320 200L400 60L480 200M160 200V200" class="hg-dick"/>
+          <path d="M80 60V200M240 60V200M400 60V200" class="hg-duenn" stroke-dasharray="6 6"/>
+          <g class="hg-knoten"><circle cx="0" cy="200" r="6"/><circle cx="80" cy="60" r="6"/><circle cx="160" cy="200" r="6"/><circle cx="240" cy="60" r="6"/><circle cx="320" cy="200" r="6"/><circle cx="400" cy="60" r="6"/><circle cx="480" cy="200" r="6"/><circle cx="480" cy="60" r="6"/><circle cx="560" cy="200" r="6"/></g>
+          <path d="M0 200l-18 30h36zM560 200l-18 30h36zM-26 240h52M534 248h52" class="hg-dick"/>
+          <circle cx="551" cy="236" r="5"/><circle cx="569" cy="236" r="5"/>
+          <path d="M80 -40V50M72 38l8 14 8-14M240 -40V50M232 38l8 14 8-14M400 -40V50M392 38l8 14 8-14" class="hg-duenn"/>
+          <path d="M0 290H560M0 282v16M560 282v16M280 290" class="hg-duenn"/>
+          <text x="280" y="282" class="hg-text" text-anchor="middle">4 × a</text>
+        </g>
+        <!-- Kragträger mit Streckenlast unten links -->
+        <g transform="translate(110 640)">
+          <path d="M0 -10V150" class="hg-dick"/>
+          <path d="M0 0l-22 22M0 30l-22 22M0 60l-22 22M0 90l-22 22M0 120l-22 22" class="hg-duenn"/>
+          <rect x="0" y="60" width="420" height="26" class="hg-dick"/>
+          <path d="M0 10H260M20 10v44M60 10v44M100 10v44M140 10v44M180 10v44M220 10v44M260 10v44" class="hg-duenn"/>
+          <path d="M14 46l6 10 6-10M54 46l6 10 6-10M94 46l6 10 6-10M134 46l6 10 6-10M174 46l6 10 6-10M214 46l6 10 6-10M254 46l6 10 6-10" class="hg-duenn"/>
+          <path d="M420 -40V54M412 42l8 14 8-14" class="hg-dick"/>
+          <text x="432" y="-30" class="hg-text">F</text>
+          <text x="120" y="0" class="hg-text">q</text>
+          <!-- Momentenlinie -->
+          <path d="M0 140V250Q180 140 420 140H0" class="hg-duenn"/>
+          <text x="40" y="232" class="hg-text">M(x)</text>
+        </g>
+        <!-- Querschnitt und Spannungsverteilung -->
+        <g transform="translate(700 700)">
+          <rect x="0" y="0" width="70" height="140" class="hg-dick"/>
+          <path d="M-20 70H90" class="hg-duenn" stroke-dasharray="10 4 2 4"/>
+          <path d="M130 0V140M130 0L190 0L70 140H130" class="hg-duenn"/>
+          <text x="196" y="10" class="hg-text">σ</text>
+          <text x="20" y="164" class="hg-text">b × h</text>
+        </g>
+        <!-- Formeln -->
+        <text x="190" y="170" class="hg-formel">ΣF<tspan font-size="70%" dy="6">z</tspan><tspan dy="-6"> = 0</tspan></text>
+        <text x="300" y="300" class="hg-formel">ΣM = 0</text>
+        <text x="1180" y="560" class="hg-formel">σ = M / W</text>
+        <text x="1060" y="880" class="hg-formel">w = F·L³ / 3EI</text>
+        <text x="520" y="470" class="hg-formel">I = b·h³ / 12</text>
+        <!-- Maßlinie -->
+        <path d="M1220 640H1540M1220 630v20M1540 630v20" class="hg-duenn"/>
+        <text x="1380" y="630" class="hg-text" text-anchor="middle">L</text>
+      </g>
+    </svg>
+  </div>
+
+  <svg class="hg-zahnrad hg-z1" viewBox="-110 -110 220 220"><g class="hg-s" fill="none">
+    <circle r="78" class="hg-zaehne"/><circle r="66" class="hg-dick"/><circle r="22" class="hg-dick"/><circle r="8"/>
+    <path d="M0-22V-66M0 22V66M-22 0H-66M22 0H66" class="hg-dick"/></g></svg>
+  <svg class="hg-zahnrad hg-z2" viewBox="-110 -110 220 220"><g class="hg-s" fill="none">
+    <circle r="50" class="hg-zaehne hg-zaehne-klein"/><circle r="40" class="hg-dick"/><circle r="14" class="hg-dick"/>
+    <path d="M0-14V-40M0 14V40M-14 0H-40M14 0H40" class="hg-dick"/></g></svg>
+</div>

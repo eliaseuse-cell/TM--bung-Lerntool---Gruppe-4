@@ -433,3 +433,49 @@ details summary:hover { color: var(--blau-text); }
 .ansicht3d-info { margin: .6rem 0 0; font-size: .92rem; color: var(--grau); min-height: 1.4em; transition: color .15s; }
 .ansicht3d-info.aktiv { color: var(--text); background: var(--gelb); border: 1px solid var(--gelb-rand); border-radius: 8px; padding: .45rem .75rem; }
 @media (max-width: 900px) { .ansicht3d canvas { height: 300px; } }
+/* ---------- Schwebender Hintergrund (Blaupause) ----------
+   Nur auf Start-, Übersichts- und Hilfeseiten. Rechner und Übung (data-fokus="1") bleiben ruhig. */
+:root { --bg-strich: rgba(31,95,168,.16); --bg-raster-fein: rgba(31,95,168,.05); --bg-raster-grob: rgba(31,95,168,.08);
+  --seite-verlauf: radial-gradient(1200px 700px at 85% -10%, #dfeafa 0%, transparent 60%),
+                   radial-gradient(900px 600px at -10% 110%, #fdeedd 0%, transparent 55%), #eef3fa;
+  --glas: rgba(255,255,255,.80); --schweben: 0 14px 34px rgba(23,63,122,.13), 0 2px 6px rgba(23,63,122,.06); }
+@media screen {
+  [data-thema="dunkel"] { --bg-strich: rgba(138,184,255,.11); --bg-raster-fein: rgba(138,184,255,.035); --bg-raster-grob: rgba(138,184,255,.06);
+    --seite-verlauf: radial-gradient(1200px 700px at 85% -10%, #16284a 0%, transparent 60%),
+                     radial-gradient(900px 600px at -10% 110%, #2a1c10 0%, transparent 55%), #0d121c;
+    --glas: rgba(23,30,43,.78); --schweben: 0 16px 40px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.3); }
+}
+.hintergrund { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+body[data-fokus="1"] .hintergrund { display: none; }
+body:not([data-fokus="1"]) { background: var(--seite-verlauf); background-attachment: fixed; }
+.hg-raster { position: absolute; inset: 0; }
+.hg-r1 { stroke: var(--bg-raster-fein); stroke-width: 1; }
+.hg-r2 { stroke: var(--bg-raster-grob); stroke-width: 1; }
+.hg-zeichnung { position: absolute; inset: -40px; animation: driften 70s ease-in-out infinite alternate; will-change: transform; }
+.hg-zeichnung svg { display: block; }
+@keyframes driften { from { transform: translate(0, 0); } to { transform: translate(-36px, -22px); } }
+.hg-s { stroke: var(--bg-strich); }
+.hg-s circle:not([class]), .hg-knoten circle { fill: var(--bg-strich); stroke: none; }
+.hg-dick { stroke-width: 3; }
+.hg-duenn { stroke-width: 1.6; }
+.hg-text { fill: var(--bg-strich); stroke: none; font: italic 22px "Cambria Math", Georgia, serif; }
+.hg-formel { fill: var(--bg-strich); stroke: none; font: italic 40px "Cambria Math", Georgia, serif; }
+.hg-zahnrad { position: absolute; width: 220px; height: 220px; will-change: transform; }
+.hg-z1 { right: 80px; bottom: 90px; animation: drehen 48s linear infinite; }
+.hg-z2 { right: 191px; bottom: 154px; animation: drehen 30s linear infinite reverse; }
+.hg-zaehne { stroke-width: 14; stroke-dasharray: 15.32 15.32; }
+.hg-zaehne-klein { stroke-dasharray: 15.71 15.71; }
+@keyframes drehen { to { transform: rotate(360deg); } }
+@media (max-width: 900px) { .hg-zahnrad { display: none; } }
+
+/* Karten schweben vor dem Hintergrund (Glas-Effekt) */
+body:not([data-fokus="1"]) .karte, body:not([data-fokus="1"]) .faq details, body:not([data-fokus="1"]) .schritte li,
+body:not([data-fokus="1"]) .quizfrage, body:not([data-fokus="1"]) .erinnerung:not(.dringend) {
+  background-color: var(--glas); -webkit-backdrop-filter: blur(8px) saturate(1.2); backdrop-filter: blur(8px) saturate(1.2);
+  box-shadow: var(--schweben); }
+body:not([data-fokus="1"]) a.karte:hover { background-color: var(--glas); box-shadow: 0 22px 46px rgba(23,63,122,.2), 0 4px 10px rgba(23,63,122,.08); }
+body:not([data-fokus="1"]) .held { background: radial-gradient(circle at 92% 8%, rgba(238,138,16,.14), transparent 38%),
+  radial-gradient(circle at 4% 96%, rgba(15,145,147,.10), transparent 35%), var(--glas);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: var(--schweben); }
+body:not([data-fokus="1"]) footer { background: var(--glas); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+@media print { .hintergrund { display: none !important; } body { background: #fff !important; } }
