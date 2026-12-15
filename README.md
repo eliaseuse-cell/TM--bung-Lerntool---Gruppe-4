@@ -4,7 +4,7 @@ Webanwendung (Python, Flask) zum Rechnen und Üben von Aufgaben der Technischen 
 Das Tool rechnet, zeigt den Rechenweg Schritt für Schritt und stellt im Hauptthema
 Übungsaufgaben mit Zufallswerten und Rückmeldung.
 
-**Team:** Elias Eusemann, _Teammitglied 2_
+**Team:** Leonhard Gerstner, Elias Eusemann
 **Modul:** M05 Programmieren, BD1 Bauingenieurwesen digital, THWS, WS 2026/27
 
 ## Themen

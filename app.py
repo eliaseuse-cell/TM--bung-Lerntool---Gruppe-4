@@ -20,7 +20,7 @@ from themen_register import HAUPTTHEMA, alle_themen, lade_thema
 app = Flask(__name__)
 app.secret_key = "m05-bd1-tm-lerntool"  # nur für die Sitzung im Übungsmodus
 
-TEAM = ["Elias Eusemann", "Teammitglied 2"]
+TEAM = ["Leonhard Gerstner", "Elias Eusemann"]
 ORDNER = os.path.dirname(os.path.abspath(__file__))
 FEEDBACK_DATEI = os.path.join(ORDNER, "daten", "feedback.csv")
 SERIE_FUER_AUFSTIEG = 3  # so viele richtige Antworten in Folge → nächstes Niveau vorschlagen
