@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titel %}TM-Lerntool{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icon.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
   <header class="kopf">
     <a class="marke" href="{{ url_for('landingpage') }}">
-      <span class="logo"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="3" width="3" height="16" fill="#1f5fa8"/><rect x="5" y="9" width="15" height="4" fill="#1f5fa8"/><path d="M18 2v6" stroke="#d64545" stroke-width="2.2"/><path d="M15.5 5.5 18 8.5 20.5 5.5" fill="none" stroke="#d64545" stroke-width="2"/></svg></span>
+      <span class="logo"><img src="{{ url_for('static', filename='icon.svg') }}" width="30" height="30" alt=""></span>
       TM-Lerntool</a>
     <nav class="menue">
       <div class="ausklapp">
