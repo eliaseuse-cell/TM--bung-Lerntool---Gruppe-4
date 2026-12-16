@@ -72,18 +72,21 @@ def zeichne_kragtraeger(grafik):
         start, ende = (1.1, 0.05) if w["F"] > 0 else (-1.1, -0.05)
         ax0.add_patch(FancyArrowPatch((w["a"], start), (w["a"], ende),
                                       arrowstyle="-|>", mutation_scale=15, color=ROT, lw=2))
-        ax0.text(w["a"], start + 0.1 * (1 if w["F"] > 0 else -1), f"F = {_zahl(w['F'])} kN",
+        ax0.text(w["a"], start + 0.1 * (1 if w["F"] > 0 else -1), f"F = {_zahl(abs(w['F']))} kN",
                  ha="center", va="bottom" if w["F"] > 0 else "top", color=ROT)
     if w["q"] != 0:
         x1, x2 = w["x1"], w["x2"]
-        ax0.add_patch(Polygon([[x1, 0.05], [x2, 0.05], [x2, 0.55], [x1, 0.55]], closed=True,
+        # nach unten wirkend: über dem Träger; nach oben wirkend: darunter (Pfeile zeigen auf den Träger)
+        s = 1 if w["q"] > 0 else -1
+        ax0.add_patch(Polygon([[x1, 0.05 * s], [x2, 0.05 * s], [x2, 0.55 * s], [x1, 0.55 * s]], closed=True,
                               color=ORANGE, alpha=0.2))
         anzahl = max(2, int((x2 - x1) / L * 12) + 1)
         for i in range(anzahl):
             x = x1 + (x2 - x1) * i / (anzahl - 1)
-            ax0.add_patch(FancyArrowPatch((x, 0.55), (x, 0.06), arrowstyle="-|>",
+            ax0.add_patch(FancyArrowPatch((x, 0.55 * s), (x, 0.06 * s), arrowstyle="-|>",
                                           mutation_scale=8, color=ORANGE, lw=1))
-        ax0.text((x1 + x2) / 2, 0.62, f"q = {_zahl(w['q'])} kN/m", ha="center", va="bottom", color=ORANGE)
+        ax0.text((x1 + x2) / 2, 0.62 * s, f"q = {_zahl(abs(w['q']))} kN/m", ha="center",
+                 va="bottom" if s > 0 else "top", color=ORANGE)
     if w["M0"] != 0:
         r = 0.35
         ax0.add_patch(Arc((w["xm"], 0), 2 * r * L / 4, 2 * r, theta1=200, theta2=340, color="#7d3c98", lw=2))
@@ -202,7 +205,7 @@ def zeichne_biegung(grafik):
                               fill=False, hatch="////", edgecolor=DUNKEL))
     if w["lastfall"] == "einzellast":
         ax0.add_patch(FancyArrowPatch((w["a"], 1.1), (w["a"], 0.05), arrowstyle="-|>", mutation_scale=15, color=ROT, lw=2))
-        ax0.text(w["a"], 1.2, f"F = {_zahl(w['F'])} kN", ha="center", va="bottom", color=ROT)
+        ax0.text(w["a"], 1.2, f"F = {_zahl(abs(w['F']))} kN", ha="center", va="bottom", color=ROT)
     else:
         ax0.add_patch(Polygon([[0, 0.05], [L, 0.05], [L, 0.55], [0, 0.55]], closed=True, color=ORANGE, alpha=0.2))
         for i in range(13):

@@ -566,48 +566,55 @@ body:not([data-fokus="1"]) main > .hinweis { color: var(--text-2); }
 .fw-ansicht[data-modus="aufgabe"] { max-width: 880px; }
 .fw-ansicht[data-modus="aufgabe"] .fw-svg { max-height: 340px; }.themenkarte-knoepfe .knopf { flex: 1 1 auto; justify-content: center; margin: 0; }
 
-/* ---------- Rechner: zwei Fenster ----------
-   Links ein Fenster für Modell (3D) und Eingabe, rechts die Lösung.
-   Das linke Fenster bleibt beim Scrollen stehen, damit man jede Änderung sofort sieht. */
-body[data-fokus="1"] main:has(.arbeitsflaeche) { max-width: 1400px; padding-top: 1rem; }
-.arbeitsflaeche { grid-template-columns: 360px minmax(0, 1fr); gap: 1.2rem; }
-.arbeitsflaeche.mit-3d { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.arbeitsflaeche > .karte { padding: 1rem 1.1rem; }
-.arbeitsflaeche .eingabe { position: sticky; top: 74px; max-height: calc(100vh - 86px); overflow-y: auto; scrollbar-width: thin; }
-.arbeitsflaeche .ausgabe .grafik { max-width: 100%; height: auto; }
-.arbeitsflaeche .ausgabe .werte { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .5rem; }
-.arbeitsflaeche .ausgabe .wert { padding: .45rem .7rem; }
-.arbeitsflaeche .ausgabe .wert .z { font-size: 1.2rem; }
-@media (max-width: 1000px) {
-  .arbeitsflaeche, .arbeitsflaeche.mit-3d { grid-template-columns: 1fr; }
-  .arbeitsflaeche .eingabe { position: static; max-height: none; }
-}
+/* ---------- Rechner: ein Fenster für Modell und Eingabe, Lösung darunter ---------- */
+body[data-fokus="1"] main:has(.arbeitsfenster) { max-width: 1300px; padding-top: 1rem; }
+.arbeitsfenster { padding: 1rem 1.2rem 1.1rem; }
+.arbeitsfenster-kopf { display: flex; align-items: center; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.arbeitsfenster-kopf h2 { margin: 0; font-size: 1.15rem; }
+.steuerleiste { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.sprung-ergebnis { font-size: .88rem; font-weight: 600; text-decoration: none; padding: .25rem .7rem; border-radius: 999px;
+  border: 1.5px solid var(--hell-rand); background: var(--hell); }
+.sprung-ergebnis:hover { border-color: var(--blau); }
+.arbeitsfenster-inhalt { display: grid; grid-template-columns: minmax(0, 540px); gap: 1.4rem; align-items: start; }
+.arbeitsfenster.mit-3d .arbeitsfenster-inhalt { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+@media (max-width: 950px) { .arbeitsfenster.mit-3d .arbeitsfenster-inhalt { grid-template-columns: 1fr; } }
+.loesungsbereich { display: flex; flex-direction: column; margin-top: 1.4rem; }
+.loesungsbereich .ausgabe { padding: 1rem 1.2rem; scroll-margin-top: 80px; }
+.loesungsbereich .ausgabe .grafik { max-width: 100%; height: auto; }
+.loesungsbereich .ausgabe .werte { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .6rem; }
 
-/* 3D-Modell oben im Eingabefenster: schlicht, ohne eigenen Kasten */
-.ansicht3d-eingebettet .ansicht3d { margin: .3rem 0 .2rem; }
-.ansicht3d-eingebettet .ansicht3d-leiste { margin-bottom: .4rem; flex-wrap: nowrap; gap: .4rem; overflow-x: auto; scrollbar-width: none; }
-.ansicht3d-eingebettet .ansicht3d-gruppe { flex-wrap: nowrap; gap: .25rem; }
+/* 3D-Modell im Fenster: schlicht, ohne eigenen Kasten */
+.ansicht3d-eingebettet .ansicht3d { margin: 0; }
+.ansicht3d-eingebettet .ansicht3d-leiste { margin-bottom: .4rem; gap: .4rem; }
 .ansicht3d-eingebettet .chip { font-size: .75rem; padding: .18rem .5rem; white-space: nowrap; }
-.ansicht3d-eingebettet .ansicht3d canvas { height: clamp(180px, calc(100vh - 600px), 270px); }
+.ansicht3d-eingebettet .ansicht3d canvas { height: 340px; }
 .ansicht3d-eingebettet .ansicht3d-info { font-size: .8rem; margin-top: .3rem; min-height: 0; }
 .ansicht3d-eingebettet .ansicht3d-info:not(.aktiv) { display: none; }
 
 /* Kompakte Eingabe: je Wert eine Zeile (Beschriftung, Feld, Regler) */
-.arbeitsflaeche .eingabe h2 { font-size: 1.1rem; margin-bottom: .3rem; }
-.arbeitsflaeche .zeile { display: grid; grid-template-columns: minmax(0, 1fr) 124px; column-gap: .6rem; align-items: center; padding: .2rem .55rem .25rem; }
-.arbeitsflaeche.mit-3d .zeile { grid-template-columns: minmax(0, 1.3fr) 124px minmax(0, 1fr); }
-.arbeitsflaeche .zeile.erste { margin-top: .35rem; }
-.arbeitsflaeche .zeile label { font-size: .8rem; line-height: 1.2; margin: 0; }
-.arbeitsflaeche .zeile .feld { grid-template-columns: 1fr 44px; gap: .25rem; }
-.arbeitsflaeche .zeile:has(select) .feld { grid-template-columns: 1fr; }
-.arbeitsflaeche.mit-3d .zeile:has(select) .feld { grid-column: 2 / -1; }
-.arbeitsflaeche .zeile input:not(.regler), .arbeitsflaeche .zeile select { padding: .2rem .4rem; font-size: .9rem; }
-.arbeitsflaeche .zeile .einheit { font-size: .75rem; }
-.arbeitsflaeche .zeile .regler { grid-column: 1 / -1; margin: 0; height: 1rem; }
-.arbeitsflaeche.mit-3d .zeile .regler { grid-column: auto; }
-.arbeitsflaeche .eingabe .knopf.gross { padding: .45rem 1rem; font-size: .95rem; margin-top: .6rem; }
-.arbeitsflaeche .eingabe form > .tipp { display: none; }
-.arbeitsflaeche .eingabe .projekt-speichern { margin-top: .5rem; font-size: .9rem; }
+.arbeitsfenster .zeile { display: grid; grid-template-columns: minmax(0, 1.2fr) 124px minmax(0, 1fr); column-gap: .6rem; align-items: center; padding: .22rem .6rem .26rem; }
+.arbeitsfenster .zeile.erste { margin-top: .35rem; }
+.arbeitsfenster .zeile.erste:first-child { margin-top: 0; }
+.arbeitsfenster .zeile label { font-size: .82rem; line-height: 1.2; margin: 0; }
+.arbeitsfenster .zeile .feld { grid-template-columns: 1fr 44px; gap: .25rem; }
+.arbeitsfenster .zeile:has(select) .feld { grid-template-columns: 1fr; grid-column: 2 / -1; }
+.arbeitsfenster .zeile input:not(.regler), .arbeitsfenster .zeile select { padding: .2rem .4rem; font-size: .92rem; }
+.arbeitsfenster .zeile .einheit { font-size: .75rem; }
+.arbeitsfenster .zeile .regler { margin: 0; height: 1rem; }
+.arbeitsfenster .knopf.gross { padding: .45rem 1rem; font-size: .95rem; margin-top: .6rem; }
+.arbeitsfenster form > .tipp { display: none; }
+.arbeitsfenster .projekt-speichern { margin-top: .5rem; font-size: .9rem; }
+
+/* Lösung verbergen: Ergebnis unter dem Rechenweg und zu, bis man es aufmacht */
+.loesung-verborgen { display: none; }
+@media screen {
+  body[data-anzeige="ueben"] .loesungsbereich .ausgabe { order: 2; margin-top: 1.4rem; }
+  body[data-anzeige="ueben"]:not(.alles-offen) .loesung-verborgen { display: flex; align-items: center; justify-content: space-between;
+    gap: .8rem; flex-wrap: wrap; background: var(--gelb); border: 1px solid var(--gelb-rand); color: var(--gelb-text);
+    border-radius: 10px; padding: .6rem .9rem; }
+  body[data-anzeige="ueben"]:not(.alles-offen) .loesung-verborgen p { margin: 0; }
+  body[data-anzeige="ueben"]:not(.alles-offen) #ergebnisbereich > :not(.meldung) { display: none; }
+}
 
 /* Schalter „Sofort zeigen / Selbst rechnen“ */
 .anzeige-wahl { display: inline-flex; border: 1.5px solid var(--rahmen); border-radius: 999px; padding: 2px; background: var(--flaeche-2); }
@@ -615,8 +622,6 @@ body[data-fokus="1"] main:has(.arbeitsflaeche) { max-width: 1400px; padding-top:
   padding: .25rem .75rem; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s; }
 .anzeige-wahl button:hover { color: var(--blau-text); }
 .anzeige-wahl button.aktiv { background: var(--blau); color: #fff; }
-.verdeckt-hinweis { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; font-size: .85rem;
-  background: var(--gelb); border: 1px solid var(--gelb-rand); color: var(--gelb-text); border-radius: 8px; padding: .35rem .6rem; margin: .5rem 0 .2rem; }
 .knopf.klein { padding: .25rem .7rem; font-size: .82rem; margin: 0; }
 
 /* Verdeckte Ergebnisse: unscharf, Klick deckt auf */
@@ -627,9 +632,9 @@ body[data-fokus="1"] main:has(.arbeitsflaeche) { max-width: 1400px; padding-top:
 }
 /* Ohne 3D (Fachwerk): Tabelle und Grafik nebeneinander, damit beides ohne Scrollen sichtbar ist */
 @media (min-width: 1100px) {
-  .arbeitsflaeche:not(.mit-3d) #ergebnisbereich:has(table.ergebnis + img.grafik) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  .loesungsbereich #ergebnisbereich:has(table.ergebnis + img.grafik) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
     column-gap: 1rem; align-items: start; }
-  .arbeitsflaeche:not(.mit-3d) #ergebnisbereich > :not(table.ergebnis):not(img.grafik) { grid-column: 1 / -1; }
-  .arbeitsflaeche:not(.mit-3d) #ergebnisbereich table.ergebnis td { padding-top: .22rem; padding-bottom: .22rem; font-size: .9rem; }
-  .arbeitsflaeche:not(.mit-3d) #ergebnisbereich img.grafik { margin-top: 0; position: sticky; top: 80px; }
+  .loesungsbereich #ergebnisbereich > :not(table.ergebnis):not(img.grafik) { grid-column: 1 / -1; }
+  .loesungsbereich #ergebnisbereich table.ergebnis td { padding-top: .22rem; padding-bottom: .22rem; font-size: .9rem; }
+  .loesungsbereich #ergebnisbereich img.grafik { margin-top: 0; position: sticky; top: 80px; }
 }

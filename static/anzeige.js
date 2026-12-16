@@ -1,11 +1,11 @@
-// Schalter „Sofort zeigen / Selbst rechnen“ auf den Themenseiten.
-// Bei „Selbst rechnen“ werden alle Ergebnisse verdeckt (unscharf). Formeln und eingesetzte
-// Zahlen im Rechenweg bleiben sichtbar. Ein Klick deckt ein Ergebnis auf.
+// Schalter „Lösung zeigen / Lösung verbergen“ auf den Themenseiten.
+// Verbergen: Das Ergebnis rutscht unter den Rechenweg und bleibt zu, bis man „Lösung anzeigen“
+// klickt. Im Rechenweg sind die Zwischenergebnisse unscharf; ein Klick deckt eins auf.
+// Formeln und eingesetzte Zahlen bleiben sichtbar.
 // Die Wahl merkt sich der Browser (localStorage „tm-anzeige“).
 (function () {
   const wahl = document.querySelector(".anzeige-wahl");
   if (!wahl) return;
-  const hinweis = document.querySelector(".verdeckt-hinweis");
   const alleKnopf = document.getElementById("alleaufdecken");
   // Alles, was ein Ergebnis zeigt
   const ZIELE = ".wert .z, table.ergebnis td.zahl, img.grafik, .weg .zwischen, .fw-ergebnis, .fw-etikett";
@@ -28,7 +28,6 @@
       b.classList.toggle("aktiv", aktiv);
       b.setAttribute("aria-pressed", aktiv ? "true" : "false");
     });
-    hinweis.hidden = modus !== "ueben";
     try { localStorage.setItem("tm-anzeige", modus); } catch (e) {}
   }
 
@@ -38,7 +37,10 @@
     markiere();
     setze(b.dataset.anzeige);
   });
-  alleKnopf.addEventListener("click", function () { document.body.classList.add("alles-offen"); });
+  alleKnopf.addEventListener("click", function () {
+    document.body.classList.add("alles-offen");
+    document.getElementById("loesung").scrollIntoView({ block: "start" });
+  });
 
   // Klick auf ein verdecktes Ergebnis deckt es auf (vor allen anderen Klick-Aktionen)
   document.addEventListener("click", function (e) {

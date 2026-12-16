@@ -521,6 +521,16 @@ EN = {
     "linksherum (gegen den Uhrzeigersinn)": "anticlockwise",
     "rechtsherum (im Uhrzeigersinn)": "clockwise",
     # ---------------- Anzeige: sofort oder selbst rechnen ----------------
+    "und Modell": "and model",
+    "✓ berechnet": "✓ calculated",
+    "Ergebnis direkt unter der Eingabe zeigen": "Show the result right below the input",
+    "Lösung erst unter dem Rechenweg und nur auf Wunsch zeigen": "Show the solution only below the steps and only on request",
+    "Lösung zeigen": "Show solution",
+    "Lösung verbergen": "Hide solution",
+    "↓ Zum Ergebnis": "↓ To the result",
+    "Die Lösung ist verborgen. Rechne zuerst selbst, der Rechenweg oben hilft dir dabei.":
+        "The solution is hidden. Calculate yourself first, the steps above help you.",
+    "Lösung anzeigen": "Show solution",
     "Wie sollen die Ergebnisse erscheinen?": "How should the results appear?",
     "Alle Ergebnisse sofort zeigen": "Show all results right away",
     "Ergebnisse erst verdecken, damit du selbst rechnen kannst": "Hide the results first so you can calculate yourself",

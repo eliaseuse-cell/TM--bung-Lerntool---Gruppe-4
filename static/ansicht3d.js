@@ -184,33 +184,42 @@
       }
     }
 
-    // Einzellast F
+    // Einzellast F: nach unten wirkend über dem Träger, nach oben wirkend darunter.
+    // Der Pfeil zeigt immer auf den Träger.
     const F = b.lasten.F;
     if (F && F.wert && sicht.F) {
-      const len = 0.3 * L, x = Math.min(Math.max(F.x, 0), L);
-      const unten = [x, oben + abstand * 0.3, 0], ob = [x, oben + abstand * 0.3 + len, 0];
-      if (F.wert > 0) pfeil(m, ob, unten, 0.011 * L, pal.rot, "F");
-      else pfeil(m, unten, ob, 0.011 * L, pal.rot, "F");
-      m.text([x, oben + len + 0.07 * L, 0], (F.name || "F") + " = " + zahl(Math.abs(F.wert), sprache) + " kN", pal.rot, "F");
+      const x = Math.min(Math.max(F.x, 0), L);
+      const text = (F.name || "F") + " = " + zahl(Math.abs(F.wert), sprache) + " kN";
+      if (F.wert > 0) {
+        const len = 0.3 * L, spitze = [x, oben + abstand * 0.3, 0], ende = [x, oben + abstand * 0.3 + len, 0];
+        pfeil(m, ende, spitze, 0.011 * L, pal.rot, "F");
+        m.text([x, oben + len + 0.07 * L, 0], text, pal.rot, "F");
+      } else {
+        const len = 0.15 * L, spitze = [x, -oben - abstand * 0.3, 0], ende = [x, -oben - abstand * 0.3 - len, 0];
+        pfeil(m, ende, spitze, 0.011 * L, pal.rot, "F");
+        m.text([x, -oben - len - 0.04 * L, 0], text, pal.rot, "F");
+      }
     }
 
-    // Streckenlast q
+    // Streckenlast q: genauso, nach oben wirkend unter dem Träger
     const q = b.lasten.q;
     if (q && q.wert && sicht.q) {
       const x1 = Math.max(0, Math.min(q.x1, L)), x2 = Math.max(0, Math.min(q.x2, L));
       if (x2 > x1) {
-        const len = 0.17 * L, y0 = oben + abstand * 0.3, y1 = y0 + len, tz = 0.09 * L;
+        const nachUnten = q.wert > 0, tz = 0.09 * L;
+        const len = nachUnten ? 0.17 * L : 0.12 * L;
+        const y0 = nachUnten ? oben + abstand * 0.3 : -oben - abstand * 0.3; // Pfeilspitzen am Träger
+        const y1 = nachUnten ? y0 + len : y0 - len;                          // Pfeilenden an der Lastplatte
         const anzahl = Math.max(2, Math.round(((x2 - x1) / L) * 12));
         for (let i = 0; i <= anzahl; i++) {
           const x = x1 + ((x2 - x1) * i) / anzahl;
-          [-tz, tz].forEach(function (z) {
-            if (q.wert > 0) pfeil(m, [x, y1, z], [x, y0, z], 0.005 * L, pal.orange, "q");
-            else pfeil(m, [x, y0, z], [x, y1, z], 0.005 * L, pal.orange, "q");
-          });
+          [-tz, tz].forEach(function (z) { pfeil(m, [x, y1, z], [x, y0, z], 0.005 * L, pal.orange, "q"); });
         }
-        const yPlatte = q.wert > 0 ? y1 : y1;
-        quader(m, x1, x2, yPlatte, yPlatte + 0.012 * L, -tz * 1.25, tz * 1.25, pal.orange, "q", 0.55);
-        m.text([(x1 + x2) / 2, yPlatte + 0.07 * L, 0], "q = " + zahl(Math.abs(q.wert), sprache) + " kN/m", pal.orange, "q");
+        const d = 0.012 * L;
+        if (nachUnten) quader(m, x1, x2, y1, y1 + d, -tz * 1.25, tz * 1.25, pal.orange, "q", 0.55);
+        else quader(m, x1, x2, y1 - d, y1, -tz * 1.25, tz * 1.25, pal.orange, "q", 0.55);
+        m.text([(x1 + x2) / 2, nachUnten ? y1 + 0.07 * L : y1 - 0.04 * L, 0],
+          "q = " + zahl(Math.abs(q.wert), sprache) + " kN/m", pal.orange, "q");
       }
     }
 

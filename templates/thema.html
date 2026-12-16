@@ -18,10 +18,23 @@
 </div>
 
 {% set mit3d = kurzname in ['kragtraeger', 'biegung'] %}
-<div class="spalten arbeitsflaeche{% if mit3d %} mit-3d{% endif %}">
-  <section class="karte eingabe">
-    <h2 style="margin-top:0"><span class="nr">1</span>{{ t("Eingabe") }}</h2>
-    {% if mit3d %}{% set werte3d = none %}{% set eingebettet = true %}{% include "_ansicht3d.html" %}{% endif %}
+{# Ein Fenster für Modell und Eingabe. Darunter Ergebnis und Rechenweg. #}
+<section class="karte arbeitsfenster{% if mit3d %} mit-3d{% endif %}">
+  <div class="arbeitsfenster-kopf">
+    <h2><span class="nr">1</span>{{ t("Eingabe") }}{% if mit3d %} {{ t("und Modell") }}{% endif %}</h2>
+    <div class="steuerleiste kein-druck">
+      <span class="live-status" id="livestatus" data-laedt="{{ t('rechnet …') }}" data-ok="{{ t('✓ berechnet') }}"
+            data-falsch="{{ t('✗ Eingabe prüfen') }}" data-fehler="{{ t('Live-Rechnung nicht möglich, bitte „Berechnen“ klicken') }}"></span>
+      <div class="anzeige-wahl" role="group" aria-label="{{ t('Wie sollen die Ergebnisse erscheinen?') }}">
+        <button type="button" data-anzeige="sofort" title="{{ t('Ergebnis direkt unter der Eingabe zeigen') }}">{{ t("Lösung zeigen") }}</button>
+        <button type="button" data-anzeige="ueben" title="{{ t('Lösung erst unter dem Rechenweg und nur auf Wunsch zeigen') }}">{{ t("Lösung verbergen") }}</button>
+      </div>
+      <a class="sprung-ergebnis" href="#loesung">{{ t("↓ Zum Ergebnis") }}</a>
+    </div>
+  </div>
+  <div class="arbeitsfenster-inhalt">
+    {% if mit3d %}<div class="fenster-modell">{% set werte3d = none %}{% set eingebettet = true %}{% include "_ansicht3d.html" %}</div>{% endif %}
+    <div class="fenster-eingabe eingabe">
     <form method="post" id="eingabeformular" data-thema="{{ kurzname }}">
       {% for feld in modul.EINGABEN %}
         {% set naechste = modul.EINGABEN[loop.index] if not loop.last else none %}
@@ -62,32 +75,25 @@
       <a href="{{ url_for('projekte') }}" style="font-size:.9rem;margin-left:.4rem">{{ t("Meine Projekte") }} →</a>
       <p class="tipp" id="projektmeldung" role="status"></p>
     </details>
-  </section>
-
-  <section class="karte ausgabe">
-    <div class="kopfzeile">
-      <h2 style="margin:0"><span class="nr">2</span>{{ t("Ergebnis") }}</h2>
-      <div class="anzeige-wahl kein-druck" role="group" aria-label="{{ t('Wie sollen die Ergebnisse erscheinen?') }}">
-        <button type="button" data-anzeige="sofort" title="{{ t('Alle Ergebnisse sofort zeigen') }}">{{ t("Sofort zeigen") }}</button>
-        <button type="button" data-anzeige="ueben" title="{{ t('Ergebnisse erst verdecken, damit du selbst rechnen kannst') }}">{{ t("Selbst rechnen") }}</button>
-      </div>
     </div>
-    <p class="verdeckt-hinweis kein-druck" hidden>{{ t("Rechne selbst und klicke dann auf ein verdecktes Ergebnis, um es aufzudecken.") }}
-      <button type="button" class="knopf leise klein" id="alleaufdecken">{{ t("Alles aufdecken") }}</button></p>
-    <div>
-      <span class="live-status" id="livestatus" data-laedt="{{ t('rechnet …') }}" data-ok="{{ t('✓ berechnet mit den Werten links') }}"
-            data-falsch="{{ t('✗ Eingabe prüfen') }}" data-fehler="{{ t('Live-Rechnung nicht möglich, bitte „Berechnen“ klicken') }}"></span>
+  </div>
+</section>
+
+<div class="loesungsbereich">
+  <section class="karte ausgabe" id="loesung">
+    <h2 style="margin:0 0 .6rem"><span class="nr">2</span>{{ t("Ergebnis") }}</h2>
+    <div class="loesung-verborgen kein-druck">
+      <p>{{ t("Die Lösung ist verborgen. Rechne zuerst selbst, der Rechenweg oben hilft dir dabei.") }}</p>
+      <button type="button" class="knopf akzent" id="alleaufdecken">{{ t("Lösung anzeigen") }}</button>
     </div>
     <div id="ergebnisbereich">
       {% include "_ergebnis.html" %}
     </div>
   </section>
 
-</div>
-
-
-<div id="rechenwegbereich">
-  {% include "_rechenweg.html" %}
+  <div id="rechenwegbereich">
+    {% include "_rechenweg.html" %}
+  </div>
 </div>
 
 {% if modul.ERKLAERUNG is defined %}
