@@ -636,7 +636,8 @@ body[data-fokus="1"] main:has(.arbeitsfenster) { max-width: 1300px; padding-top:
     column-gap: 1rem; align-items: start; }
   .loesungsbereich #ergebnisbereich > :not(table.ergebnis):not(img.grafik) { grid-column: 1 / -1; }
   .loesungsbereich #ergebnisbereich table.ergebnis td { padding-top: .22rem; padding-bottom: .22rem; font-size: .9rem; }
-  .loesungsbereich #ergebnisbereich img.grafik { margin-top: 0; position: sticky; top: 80px; }
+  .loesungsbereich #ergebnisbereich img.grafik { margin-top: 0; }
+  .loesungsbereich #ergebnisbereich > .sprung { margin-top: 1rem; }
 }
 
 /* ---------- Fenster einklappen (static/klappen.js) ---------- */
