@@ -565,3 +565,67 @@ body:not([data-fokus="1"]) main > .hinweis { color: var(--text-2); }
 @media (prefers-reduced-motion: reduce) { .suchleiste button.mikro.hoert { animation: none; } }.fw-stab.offen:not(.nah) .fw-etikett { display: none; }
 .fw-ansicht[data-modus="aufgabe"] { max-width: 880px; }
 .fw-ansicht[data-modus="aufgabe"] .fw-svg { max-height: 340px; }.themenkarte-knoepfe .knopf { flex: 1 1 auto; justify-content: center; margin: 0; }
+
+/* ---------- Rechner: Arbeitsfläche ohne Scrollen ----------
+   Breiter Bildschirm: links schmale Eingabe, Mitte Ergebnis, rechts 3D-Ansicht.
+   Eingabe und 3D bleiben beim Scrollen stehen, damit man Änderungen sofort sieht. */
+body[data-fokus="1"] main:has(.arbeitsflaeche) { max-width: 1560px; padding-top: 1rem; }
+main:has(.arbeitsflaeche) .kopfzeile h1 { margin: 0 0 .1rem; }
+.arbeitsflaeche { grid-template-columns: 330px minmax(0, 1fr); gap: 1.1rem; }
+.arbeitsflaeche.mit-3d { grid-template-columns: 330px minmax(0, 1fr) minmax(0, 1fr); }
+.arbeitsflaeche > .karte { padding: .9rem 1rem; }
+.arbeitsflaeche .eingabe, .arbeitsflaeche .spalte-3d { position: sticky; top: 74px; max-height: calc(100vh - 86px); overflow-y: auto; }
+.arbeitsflaeche .eingabe { scrollbar-width: thin; }
+.spalte-3d .ansicht3d-karte { margin: 0; padding: .9rem 1rem; }
+.spalte-3d .ansicht3d canvas { height: min(380px, calc(100vh - 290px)); min-height: 240px; }
+.arbeitsflaeche .ausgabe .grafik { max-width: 100%; height: auto; }
+.arbeitsflaeche .ausgabe .werte { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .5rem; }
+.arbeitsflaeche .ausgabe .wert { padding: .45rem .7rem; }
+.arbeitsflaeche .ausgabe .wert .z { font-size: 1.2rem; }
+@media (max-width: 1250px) {
+  .arbeitsflaeche.mit-3d { grid-template-columns: 330px minmax(0, 1fr); }
+  .arbeitsflaeche.mit-3d .spalte-3d { grid-column: 2; position: static; max-height: none; }
+}
+@media (max-width: 900px) {
+  .arbeitsflaeche, .arbeitsflaeche.mit-3d { grid-template-columns: 1fr; }
+  .arbeitsflaeche .eingabe, .arbeitsflaeche .spalte-3d { position: static; max-height: none; grid-column: auto; }
+}
+
+/* Kompakte Eingabe: Beschriftung links, kleines Feld rechts, Regler darunter */
+.arbeitsflaeche .eingabe h2 { font-size: 1.15rem; margin-bottom: .2rem; }
+.arbeitsflaeche .zeile { display: grid; grid-template-columns: minmax(0, 1fr) 132px; column-gap: .5rem; align-items: center; padding: .25rem .55rem .3rem; }
+.arbeitsflaeche .zeile.erste { margin-top: .45rem; }
+.arbeitsflaeche .zeile label { font-size: .8rem; line-height: 1.25; margin: 0; }
+.arbeitsflaeche .zeile .feld { grid-template-columns: 1fr 46px; gap: .25rem; }
+.arbeitsflaeche .zeile:has(select) { grid-template-columns: minmax(0, 1fr) 150px; }
+.arbeitsflaeche .zeile:has(select) .feld { grid-template-columns: 1fr; }
+.arbeitsflaeche .zeile input:not(.regler), .arbeitsflaeche .zeile select { padding: .22rem .4rem; font-size: .92rem; }
+.arbeitsflaeche .zeile .einheit { font-size: .75rem; }
+.arbeitsflaeche .zeile .regler { grid-column: 1 / -1; margin-top: .1rem; height: 1.1rem; }
+.arbeitsflaeche .eingabe .knopf.gross { padding: .55rem 1rem; font-size: 1rem; margin-top: .6rem; }
+.arbeitsflaeche .eingabe .tipp { font-size: .75rem; }
+
+/* Schalter „Sofort zeigen / Selbst rechnen“ */
+.anzeige-wahl { display: inline-flex; border: 1.5px solid var(--rahmen); border-radius: 999px; padding: 2px; background: var(--flaeche-2); }
+.anzeige-wahl button { font: inherit; font-size: .82rem; font-weight: 600; border: 0; background: transparent; color: var(--text-2);
+  padding: .25rem .75rem; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s; }
+.anzeige-wahl button:hover { color: var(--blau-text); }
+.anzeige-wahl button.aktiv { background: var(--blau); color: #fff; }
+.verdeckt-hinweis { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; font-size: .85rem;
+  background: var(--gelb); border: 1px solid var(--gelb-rand); color: var(--gelb-text); border-radius: 8px; padding: .35rem .6rem; margin: .5rem 0 .2rem; }
+.knopf.klein { padding: .25rem .7rem; font-size: .82rem; margin: 0; }
+
+/* Verdeckte Ergebnisse: unscharf, Klick deckt auf */
+@media screen {
+  body[data-anzeige="ueben"]:not(.alles-offen) :is(.wert .z, table.ergebnis td.zahl, img.grafik, .weg .zwischen, .fw-ergebnis, .fw-etikett):not(.aufgedeckt) {
+    filter: blur(7px); cursor: pointer; user-select: none; transition: filter .25s; }
+  body[data-anzeige="ueben"]:not(.alles-offen) :is(.wert .z, table.ergebnis td.zahl, .weg .zwischen, .fw-ergebnis):not(.aufgedeckt):hover { filter: blur(5px); }
+}
+/* Ohne 3D (Fachwerk): Tabelle und Grafik nebeneinander, damit beides ohne Scrollen sichtbar ist */
+@media (min-width: 1100px) {
+  .arbeitsflaeche:not(.mit-3d) #ergebnisbereich:has(table.ergebnis + img.grafik) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    column-gap: 1rem; align-items: start; }
+  .arbeitsflaeche:not(.mit-3d) #ergebnisbereich > :not(table.ergebnis):not(img.grafik) { grid-column: 1 / -1; }
+  .arbeitsflaeche:not(.mit-3d) #ergebnisbereich table.ergebnis td { padding-top: .22rem; padding-bottom: .22rem; font-size: .9rem; }
+  .arbeitsflaeche:not(.mit-3d) #ergebnisbereich img.grafik { margin-top: 0; position: sticky; top: 80px; }
+}

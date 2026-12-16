@@ -404,7 +404,8 @@
     ctx.fillRect(0, 0, bw, bh);
 
     const kb = this.kameraBasis();
-    const brenn = bh / (2 * Math.tan((40 * Math.PI) / 360));
+    // Brennweite nach der Höhe; bei schmaler Fläche nach der Breite, damit der Träger ganz hineinpasst
+    const brenn = Math.min(bh, bw / 1.6) / (2 * Math.tan((40 * Math.PI) / 360));
     const licht = norm([0.35, 0.85, 0.55]);
     const proj = function (p) {
       const d = sub(p, kb.pos);

@@ -520,6 +520,15 @@ EN = {
     "nach oben": "upwards",
     "linksherum (gegen den Uhrzeigersinn)": "anticlockwise",
     "rechtsherum (im Uhrzeigersinn)": "clockwise",
+    # ---------------- Anzeige: sofort oder selbst rechnen ----------------
+    "Wie sollen die Ergebnisse erscheinen?": "How should the results appear?",
+    "Alle Ergebnisse sofort zeigen": "Show all results right away",
+    "Ergebnisse erst verdecken, damit du selbst rechnen kannst": "Hide the results first so you can calculate yourself",
+    "Sofort zeigen": "Show now",
+    "Selbst rechnen": "Calculate myself",
+    "Rechne selbst und klicke dann auf ein verdecktes Ergebnis, um es aufzudecken.":
+        "Calculate yourself, then click a hidden result to reveal it.",
+    "Alles aufdecken": "Reveal all",
     # ---------------- Ausbau Fachwerk und Biegung ----------------
     "1. I und W aus b und h. 2. M_max aus der Formel für System und Lastfall. 3. σ_max = M_max / W. 4. w_max aus der Tabellenformel mit E · I.":
         "1. I and W from b and h. 2. M_max from the formula for the system and load case. 3. σ_max = M_max / W. 4. w_max from the table formula with E · I.",

@@ -17,7 +17,8 @@
   </div>
 </div>
 
-<div class="spalten">
+{% set mit3d = kurzname in ['kragtraeger', 'biegung'] %}
+<div class="spalten arbeitsflaeche{% if mit3d %} mit-3d{% endif %}">
   <section class="karte eingabe">
     <h2 style="margin-top:0"><span class="nr">1</span>{{ t("Eingabe") }}</h2>
     <form method="post" id="eingabeformular" data-thema="{{ kurzname }}">
@@ -65,6 +66,14 @@
   <section class="karte ausgabe">
     <div class="kopfzeile">
       <h2 style="margin:0"><span class="nr">2</span>{{ t("Ergebnis") }}</h2>
+      <div class="anzeige-wahl kein-druck" role="group" aria-label="{{ t('Wie sollen die Ergebnisse erscheinen?') }}">
+        <button type="button" data-anzeige="sofort" title="{{ t('Alle Ergebnisse sofort zeigen') }}">{{ t("Sofort zeigen") }}</button>
+        <button type="button" data-anzeige="ueben" title="{{ t('Ergebnisse erst verdecken, damit du selbst rechnen kannst') }}">{{ t("Selbst rechnen") }}</button>
+      </div>
+    </div>
+    <p class="verdeckt-hinweis kein-druck" hidden>{{ t("Rechne selbst und klicke dann auf ein verdecktes Ergebnis, um es aufzudecken.") }}
+      <button type="button" class="knopf leise klein" id="alleaufdecken">{{ t("Alles aufdecken") }}</button></p>
+    <div>
       <span class="live-status" id="livestatus" data-laedt="{{ t('rechnet …') }}" data-ok="{{ t('✓ berechnet mit den Werten links') }}"
             data-falsch="{{ t('✗ Eingabe prüfen') }}" data-fehler="{{ t('Live-Rechnung nicht möglich, bitte „Berechnen“ klicken') }}"></span>
     </div>
@@ -72,11 +81,12 @@
       {% include "_ergebnis.html" %}
     </div>
   </section>
+
+  {% if mit3d %}
+  <div class="spalte-3d">{% set werte3d = none %}{% include "_ansicht3d.html" %}</div>
+  {% endif %}
 </div>
 
-{% if kurzname in ['kragtraeger', 'biegung'] %}
-{% set werte3d = none %}{% include "_ansicht3d.html" %}
-{% endif %}
 
 <div id="rechenwegbereich">
   {% include "_rechenweg.html" %}
@@ -95,6 +105,7 @@
 
 {% block skripte %}
 <script src="{{ url_for('static', filename='live.js') }}"></script>
+<script src="{{ url_for('static', filename='anzeige.js') }}"></script>
 <script src="{{ url_for('static', filename='projekte.js') }}"></script>
 <script src="{{ url_for('static', filename='ansicht3d.js') }}"></script>
 {% if kurzname == 'fachwerk' %}<script src="{{ url_for('static', filename='fachwerk.js') }}"></script>{% endif %}
