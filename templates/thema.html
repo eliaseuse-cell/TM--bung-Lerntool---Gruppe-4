@@ -19,8 +19,8 @@
 
 {% set mit3d = kurzname in ['kragtraeger', 'biegung'] %}
 {# Ein Fenster für Modell und Eingabe. Darunter Ergebnis und Rechenweg. #}
-<section class="karte arbeitsfenster{% if mit3d %} mit-3d{% endif %}">
-  <div class="arbeitsfenster-kopf">
+<section class="karte arbeitsfenster{% if mit3d %} mit-3d{% endif %}" data-klappbar="eingabe">
+  <div class="arbeitsfenster-kopf klapp-kopf">
     <h2><span class="nr">1</span>{{ t("Eingabe") }}{% if mit3d %} {{ t("und Modell") }}{% endif %}</h2>
     <div class="steuerleiste kein-druck">
       <span class="live-status" id="livestatus" data-laedt="{{ t('rechnet …') }}" data-ok="{{ t('✓ berechnet') }}"
@@ -29,6 +29,7 @@
         <button type="button" data-anzeige="sofort" title="{{ t('Ergebnis direkt unter der Eingabe zeigen') }}">{{ t("Lösung zeigen") }}</button>
         <button type="button" data-anzeige="ueben" title="{{ t('Lösung erst unter dem Rechenweg und nur auf Wunsch zeigen') }}">{{ t("Lösung verbergen") }}</button>
       </div>
+      {% if mit3d %}<button type="button" class="modell-knopf" id="modellknopf" aria-pressed="true" title="{{ t('3D-Modell ein- oder ausblenden') }}">🧊 {{ t("Modell") }}</button>{% endif %}
       <a class="sprung-ergebnis" href="#loesung">{{ t("↓ Zum Ergebnis") }}</a>
     </div>
   </div>
@@ -80,8 +81,8 @@
 </section>
 
 <div class="loesungsbereich">
-  <section class="karte ausgabe" id="loesung">
-    <h2 style="margin:0 0 .6rem"><span class="nr">2</span>{{ t("Ergebnis") }}</h2>
+  <section class="karte ausgabe" id="loesung" data-klappbar="ergebnis">
+    <h2 class="klapp-kopf" style="margin:0 0 .6rem"><span class="nr">2</span>{{ t("Ergebnis") }}</h2>
     <div class="loesung-verborgen kein-druck">
       <p>{{ t("Die Lösung ist verborgen. Rechne zuerst selbst, der Rechenweg oben hilft dir dabei.") }}</p>
       <button type="button" class="knopf akzent" id="alleaufdecken">{{ t("Lösung anzeigen") }}</button>
@@ -110,6 +111,8 @@
 {% block skripte %}
 <script src="{{ url_for('static', filename='live.js') }}"></script>
 <script src="{{ url_for('static', filename='anzeige.js') }}"></script>
+<script id="klapptexte" type="application/json">{{ {"zu": t("Einklappen"), "auf": t("Aufklappen")}|tojson }}</script>
+<script src="{{ url_for('static', filename='klappen.js') }}"></script>
 <script src="{{ url_for('static', filename='projekte.js') }}"></script>
 <script src="{{ url_for('static', filename='ansicht3d.js') }}"></script>
 {% if kurzname == 'fachwerk' %}<script src="{{ url_for('static', filename='fachwerk.js') }}"></script>{% endif %}

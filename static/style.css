@@ -638,3 +638,22 @@ body[data-fokus="1"] main:has(.arbeitsfenster) { max-width: 1300px; padding-top:
   .loesungsbereich #ergebnisbereich table.ergebnis td { padding-top: .22rem; padding-bottom: .22rem; font-size: .9rem; }
   .loesungsbereich #ergebnisbereich img.grafik { margin-top: 0; position: sticky; top: 80px; }
 }
+
+/* ---------- Fenster einklappen (static/klappen.js) ---------- */
+.klapp-kopf { display: flex; align-items: center; gap: .5rem; }
+h2.klapp-kopf { cursor: pointer; user-select: none; }
+.klapp-knopf { margin-left: auto; flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%;
+  border: 1.5px solid var(--rahmen); background: var(--flaeche); color: var(--text-2); cursor: pointer; padding: 0;
+  transition: transform .2s, border-color .15s, color .15s; }
+.klapp-knopf:hover { border-color: var(--blau); color: var(--blau-text); }
+.zu > .klapp-kopf .klapp-knopf { transform: rotate(-90deg); }
+.zu > :not(.klapp-kopf) { display: none !important; }
+.zu { padding-bottom: .8rem !important; }
+.zu > .klapp-kopf { margin-bottom: 0 !important; }
+.arbeitsfenster-kopf .klapp-knopf { margin-left: 0; }
+.modell-knopf { font: inherit; font-size: .82rem; font-weight: 600; padding: .25rem .7rem; border-radius: 999px; cursor: pointer;
+  border: 1.5px solid var(--rahmen); background: var(--flaeche); color: var(--text-2); }
+.modell-knopf[aria-pressed="true"] { border-color: var(--blau); color: var(--blau-text); background: var(--hell); }
+.arbeitsfenster.ohne-modell .fenster-modell { display: none; }
+.arbeitsfenster.mit-3d.ohne-modell .arbeitsfenster-inhalt { grid-template-columns: minmax(0, 640px); }
+@media print { .zu > :not(.klapp-kopf) { display: revert !important; } }

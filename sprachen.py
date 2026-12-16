@@ -522,6 +522,10 @@ EN = {
     "rechtsherum (im Uhrzeigersinn)": "clockwise",
     # ---------------- Anzeige: sofort oder selbst rechnen ----------------
     "und Modell": "and model",
+    "3D-Modell ein- oder ausblenden": "Show or hide the 3D model",
+    "Modell": "Model",
+    "Einklappen": "Collapse",
+    "Aufklappen": "Expand",
     "✓ berechnet": "✓ calculated",
     "Ergebnis direkt unter der Eingabe zeigen": "Show the result right below the input",
     "Lösung erst unter dem Rechenweg und nur auf Wunsch zeigen": "Show the solution only below the steps and only on request",
