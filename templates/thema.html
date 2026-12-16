@@ -21,6 +21,7 @@
 <div class="spalten arbeitsflaeche{% if mit3d %} mit-3d{% endif %}">
   <section class="karte eingabe">
     <h2 style="margin-top:0"><span class="nr">1</span>{{ t("Eingabe") }}</h2>
+    {% if mit3d %}{% set werte3d = none %}{% set eingebettet = true %}{% include "_ansicht3d.html" %}{% endif %}
     <form method="post" id="eingabeformular" data-thema="{{ kurzname }}">
       {% for feld in modul.EINGABEN %}
         {% set naechste = modul.EINGABEN[loop.index] if not loop.last else none %}
@@ -82,9 +83,6 @@
     </div>
   </section>
 
-  {% if mit3d %}
-  <div class="spalte-3d">{% set werte3d = none %}{% include "_ansicht3d.html" %}</div>
-  {% endif %}
 </div>
 
 

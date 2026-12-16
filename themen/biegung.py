@@ -170,11 +170,12 @@ def ermittle_ergebnis_bd1(werte):
     return {
         "I": I, "W": W, "M_max": M, "sigma_max": sigma, "w_max": w,
         "tabelle": [
-            ("Flächenträgheitsmoment I", formatiere(I, 1), "cm⁴"),
-            ("Widerstandsmoment W", formatiere(W, 1), "cm³"),
-            ("Größtes Biegemoment M_max", formatiere(M), "kNm"),
+            # die zwei gesuchten Größen zuerst (werden groß angezeigt)
             ("Größte Biegespannung σ_max", formatiere(sigma), "N/mm²"),
             ("Größte Durchbiegung w_max", formatiere(w), "mm"),
+            ("Größtes Biegemoment M_max", formatiere(M), "kNm"),
+            ("Flächenträgheitsmoment I", formatiere(I, 1), "cm⁴"),
+            ("Widerstandsmoment W", formatiere(W, 1), "cm³"),
         ],
         "grafik": {"typ": "biegung", "werte": dict(werte), "verlauf": verlauf,
                    "M_max": M, "sigma_max": sigma, "w_max": w},
