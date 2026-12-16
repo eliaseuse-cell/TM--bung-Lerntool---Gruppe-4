@@ -39,7 +39,7 @@ ANLEITUNG = [
      "„Berechnen“ funktioniert auch ohne JavaScript."),
     ("Rechenweg nachvollziehen", "Unter dem Ergebnis steht der Rechenweg Schritt für Schritt: "
      "Formel, eingesetzte Zahlen, Zwischenergebnis."),
-    ("Üben", "Im Kragträger „Übungsaufgabe starten“ wählen, ein Niveau einstellen, Ergebnis "
+    ("Üben", "Auf einer Themenseite „Übungsaufgabe starten“ wählen (oder auf der Startseite Thema und Stufe), ein Niveau einstellen, Ergebnis "
      "eintippen und „Prüfen“ klicken. Nach drei richtigen Antworten in Folge schlägt das Tool "
      "das nächste Niveau vor."),
     ("Als PDF speichern", "„Als PDF speichern“ öffnet den Druckdialog. Dort als Drucker "

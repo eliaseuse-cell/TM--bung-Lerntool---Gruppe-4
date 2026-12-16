@@ -1,7 +1,7 @@
 # TM-Lerntool – Rechen- und Lerntool für die Technische Mechanik
 
 Webanwendung (Python, Flask) zum Rechnen und Üben von Aufgaben der Technischen Mechanik.
-Das Tool rechnet, zeigt den Rechenweg Schritt für Schritt und stellt im Hauptthema
+Das Tool rechnet, zeigt den Rechenweg Schritt für Schritt und stellt in allen drei Themen
 Übungsaufgaben mit Zufallswerten und Rückmeldung.
 
 **Team:** Leonard Gerstner, Elias Eusemann

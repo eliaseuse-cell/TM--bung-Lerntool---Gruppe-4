@@ -99,7 +99,7 @@
     "gesamt": t("Gesamtfortschritt"), "rekord": t("Rekord"),
     "hell": t("Zum Tagmodus wechseln"), "dunkel": t("Zum Dunkelmodus wechseln")
   }|tojson }}</script>
-  <script id="lernlinks" type="application/json">{{ {"ueben": url_for('uebung', kurzname=hauptthema)}|tojson }}</script>
+  <script id="lernlinks" type="application/json">{{ {"ueben": url_for('landingpage') + '#ueben'}|tojson }}</script>
   <script src="{{ url_for('static', filename='lernstand.js') }}"></script>
   <script src="{{ url_for('static', filename='spracheingabe.js') }}"></script>
   {% block skripte %}{% endblock %}

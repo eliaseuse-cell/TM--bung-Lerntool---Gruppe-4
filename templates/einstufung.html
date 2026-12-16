@@ -15,7 +15,11 @@
       <li>{{ '✓' if d.ok else '✗' }} {{ t(d.frage) }}{% if not d.ok %} <em>{{ t('Richtig wäre:') }} {{ t(d.loesung) }}</em>{% endif %}</li>
     {% endfor %}
   </ul>
-  <a class="knopf akzent gross" href="{{ url_for('uebung', kurzname=hauptthema, niveau=auswertung.niveau) }}">{{ t("Jetzt üben") }} ({{ t(auswertung.niveau|capitalize) }})</a>
+  <p><strong>{{ t("Jetzt üben") }} ({{ t(auswertung.niveau|capitalize) }}):</strong>
+    {% for kurz, m in themen if m.erzeuge_uebung is defined %}
+    <a class="knopf akzent" href="{{ url_for('uebung', kurzname=kurz, niveau=auswertung.niveau) }}">✎ {{ t(m.TITEL) }}</a>
+    {% endfor %}
+  </p>
   <a class="knopf hell" href="{{ url_for('landingpage') }}#musterbeispiele">{{ t("Musterbeispiele ansehen") }}</a>
   <a class="knopf leise" href="{{ url_for('einstufung') }}">{{ t("Check wiederholen") }}</a>
 {% else %}

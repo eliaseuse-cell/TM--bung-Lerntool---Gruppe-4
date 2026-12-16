@@ -98,6 +98,7 @@ EN = {
         "One click opens the calculator with ready-made values. Then change the values and watch what happens.",
     "Beispiel öffnen →": "Open example →",
     "Üben in drei Stufen": "Practise at three levels",
+    "Schwierigkeit wählen": "Choose the difficulty",
     "Nicht sicher, wo du anfangen sollst?": "Not sure where to start?",
     "Der Wissens-Check (5 Fragen, 2 Minuten) empfiehlt dir ein Niveau und einen Lernweg.":
         "The knowledge check (5 questions, 2 minutes) recommends a level and a learning path.",
@@ -369,8 +370,8 @@ EN = {
         "Result and graphics update instantly with every change. “Calculate” also works without JavaScript.",
     "Unter dem Ergebnis steht der Rechenweg Schritt für Schritt: Formel, eingesetzte Zahlen, Zwischenergebnis.":
         "Below the result you find the solution step by step: formula, numbers inserted, intermediate result.",
-    "Im Kragträger „Übungsaufgabe starten“ wählen, ein Niveau einstellen, Ergebnis eintippen und „Prüfen“ klicken. Nach drei richtigen Antworten in Folge schlägt das Tool das nächste Niveau vor.":
-        "In the cantilever topic choose “Start exercise”, pick a level, type your result and click “Check”. "
+    "Auf einer Themenseite „Übungsaufgabe starten“ wählen (oder auf der Startseite Thema und Stufe), ein Niveau einstellen, Ergebnis eintippen und „Prüfen“ klicken. Nach drei richtigen Antworten in Folge schlägt das Tool das nächste Niveau vor.":
+        "On a topic page choose “Start exercise” (or pick topic and level on the home page), choose a level, type your result and click “Check”. "
         "After three correct answers in a row the tool suggests the next level.",
     "„Als PDF speichern“ öffnet den Druckdialog. Dort als Drucker „Als PDF speichern“ bzw. „Microsoft Print to PDF“ wählen.":
         "“Save as PDF” opens the print dialog. Choose “Save as PDF” or “Microsoft Print to PDF” as the printer.",

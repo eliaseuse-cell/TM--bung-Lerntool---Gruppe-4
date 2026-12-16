@@ -658,3 +658,13 @@ h2.klapp-kopf { cursor: pointer; user-select: none; }
 .arbeitsfenster.ohne-modell .fenster-modell { display: none; }
 .arbeitsfenster.mit-3d.ohne-modell .arbeitsfenster-inhalt { grid-template-columns: minmax(0, 640px); }
 @media print { .zu > :not(.klapp-kopf) { display: revert !important; } }
+
+/* ---------- Startseite: Üben – erst Thema, dann Stufe ---------- */
+.ueben-schritt { display: flex; align-items: center; gap: .5rem; font-weight: 700; margin: .8rem 0 .5rem; }
+.ueben-schritt .nr { width: 1.6rem; height: 1.6rem; font-size: .85rem; }
+.ueben-themen { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-bottom: .4rem; }
+.ueben-themen button { font: inherit; font-weight: 600; padding: .7rem 1rem; border-radius: 12px; cursor: pointer;
+  border: 2px solid var(--rahmen); background: var(--flaeche); color: var(--text); transition: border-color .15s, background .15s; }
+.ueben-themen button:hover { border-color: var(--blau); }
+.ueben-themen button[aria-selected="true"] { border-color: var(--blau); background: var(--blau); color: #fff; }
+@media (max-width: 700px) { .ueben-themen { grid-template-columns: 1fr; } }

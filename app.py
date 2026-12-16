@@ -52,8 +52,7 @@ def sprache_wechseln(code):
 # ---------------------------------------------------------------------------
 @app.route("/")
 def landingpage():
-    return render_template("landing.html", beispiele=inhalte.MUSTERBEISPIELE,
-                           niveaus=lade_thema(HAUPTTHEMA).NIVEAUS)
+    return render_template("landing.html", beispiele=inhalte.MUSTERBEISPIELE)
 
 
 @app.route("/themen")

@@ -54,7 +54,7 @@
     {% else %}
     <svg viewBox="0 0 120 70" width="110" height="64" aria-hidden="true"><path d="M10 30H110" stroke="#c4cad4" stroke-width="2" stroke-dasharray="4 3"/><path d="M10 30Q60 54 110 30" stroke="#7b4fc9" stroke-width="7" fill="none"/><path d="M4 44h12l-6-10z M104 44h12l-6-10z" fill="#98a2b3"/><path d="M60 4v24" stroke="#d64545" stroke-width="3"/><path d="M54 21l6 8 6-8" fill="#d64545"/></svg>
     {% endif %}
-    <div><strong>{{ t(m.TITEL) }}</strong>{% if kurz == hauptthema %} <span class="badge">{{ t("Hauptthema") }}</span>{% endif %}<br><span class="k">{{ t(m.KURZ) }}</span>
+    <div><strong>{{ t(m.TITEL) }}</strong><br><span class="k">{{ t(m.KURZ) }}</span>
       <div class="lernbalken" data-thema="{{ kurz }}" data-uebung="{{ 1 if m.erzeuge_uebung is defined else 0 }}"></div></div>
   </a>
   {% endfor %}
@@ -74,18 +74,33 @@
   {% endfor %}
 </div>
 
-<h2>{{ t("Üben in drei Stufen") }}</h2>
-<div class="raster3">
-  {% for kurz, name, text in niveaus %}
-  <a class="karte schritt" style="--c:{{ ['var(--gruen)', 'var(--orange)', 'var(--rot)'][loop.index0] }}" href="{{ url_for('uebung', kurzname=hauptthema, niveau=kurz) }}">
+<h2 id="ueben">{{ t("Üben in drei Stufen") }}</h2>
+<p class="ueben-schritt"><span class="nr">1</span>{{ t("Thema wählen") }}</p>
+<div class="ueben-themen" role="tablist">
+  {% for kurz, m in themen if m.erzeuge_uebung is defined %}
+  <button type="button" role="tab" data-ziel="{{ kurz }}" aria-selected="{{ 'true' if loop.first else 'false' }}">{{ t(m.TITEL) }}</button>
+  {% endfor %}
+</div>
+<p class="ueben-schritt"><span class="nr">2</span>{{ t("Schwierigkeit wählen") }}</p>
+{% for kurz, m in themen if m.erzeuge_uebung is defined %}
+<div class="raster3 ueben-stufen" data-thema="{{ kurz }}"{% if not loop.first %} hidden{% endif %}>
+  {% for stufe, name, text in m.NIVEAUS %}
+  <a class="karte schritt" style="--c:{{ ['var(--gruen)', 'var(--orange)', 'var(--rot)'][loop.index0] }}" href="{{ url_for('uebung', kurzname=kurz, niveau=stufe) }}">
     <span class="nr">{{ loop.index }}</span><strong>{{ t(name) }}</strong><p>{{ t(text) }}</p></a>
   {% endfor %}
 </div>
-<p class="hinweis weitere-uebungen">{{ t("Übungsaufgaben gibt es auch für:") }}
-  {% for kurz, m in themen if kurz != hauptthema and m.erzeuge_uebung is defined %}
-    <a class="knopf hell" href="{{ url_for('uebung', kurzname=kurz) }}">✎ {{ t(m.TITEL) }}</a>
-  {% endfor %}
-</p>
+{% endfor %}
+<script>
+(function () {
+  const knoepfe = document.querySelectorAll(".ueben-themen button");
+  knoepfe.forEach(function (k) {
+    k.addEventListener("click", function () {
+      knoepfe.forEach(function (x) { x.setAttribute("aria-selected", x === k ? "true" : "false"); });
+      document.querySelectorAll(".ueben-stufen").forEach(function (s) { s.hidden = s.dataset.thema !== k.dataset.ziel; });
+    });
+  });
+})();
+</script>
 
 <div class="info-band">
   <p><strong>{{ t("Nicht sicher, wo du anfangen sollst?") }}</strong> {{ t("Der Wissens-Check (5 Fragen, 2 Minuten) empfiehlt dir ein Niveau und einen Lernweg.") }}</p>
