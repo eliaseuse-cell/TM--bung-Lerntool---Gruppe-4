@@ -197,30 +197,79 @@ td.zahl { text-align: right; font-variant-numeric: tabular-nums; font-weight: 60
 #ergebnisbereich { transition: opacity .2s; }
 #ergebnisbereich.laedt { opacity: .55; }
 
-/* Rechenweg: ruhig, eine Spalte von oben nach unten, damit man beim Nachrechnen nicht springen muss.
-   Eine Akzentfarbe, Formel groß, eingesetzte Zahlen leise, Zwischenergebnis deutlich hervorgehoben. */
-.weg { list-style: none; padding: 0; margin: 0; counter-reset: s; display: grid; gap: .8rem; max-width: 880px; }
+/* Rechenweg wie ein Tafelanschrieb: jeder Schritt hat drei Zeilen mit festen Farben,
+   links steht klein, was die Zeile ist. Blau = Formel, Orange = Zahlen eingesetzt, Grün = Ergebnis. */
+:root { --f-formel: #1f5fa8; --f-formel-hell: #eef4fc; --f-einsetzen: #b85c00; --f-einsetzen-hell: #fff4e6;
+  --f-ergebnis: #1e7a3f; --f-ergebnis-hell: #e9f7ee; --f-ergebnis-rand: #b7e2c5; }
+@media screen {
+  [data-thema="dunkel"] { --f-formel: #8ab8ff; --f-formel-hell: #16243d; --f-einsetzen: #f5b056; --f-einsetzen-hell: #2e2213;
+    --f-ergebnis: #6fdc98; --f-ergebnis-hell: #142b1d; --f-ergebnis-rand: #2a5a3b; }
+}
+.weg-legende { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin: 0 0 .9rem; font-size: .85rem; font-weight: 600; }
+.weg-legende span:not(.pfeil) { padding: .15rem .65rem; border-radius: 999px; }
+.weg-legende .pfeil { color: var(--grau); }
+.l-formel { color: var(--f-formel); background: var(--f-formel-hell); }
+.l-eingesetzt { color: var(--f-einsetzen); background: var(--f-einsetzen-hell); }
+.l-ergebnis { color: var(--f-ergebnis); background: var(--f-ergebnis-hell); }
+
+.weg { list-style: none; padding: 0; margin: 0; counter-reset: s; display: grid; gap: .8rem; max-width: 960px; }
 .weg li { counter-increment: s; background: var(--flaeche); border: 1px solid var(--linie); border-radius: 12px;
-  padding: .95rem 1.3rem 1rem 4rem; position: relative;
-  transition: opacity .2s, transform .18s, border-color .18s, box-shadow .18s, background-color .18s; }
-.weg li::before { content: counter(s); position: absolute; left: 1.1rem; top: .95rem; width: 30px; height: 30px; border-radius: 50%;
+  padding: .9rem 1.3rem 1rem 4rem; position: relative; transition: border-color .18s, box-shadow .18s; }
+.weg li::before { content: counter(s); position: absolute; left: 1.1rem; top: .85rem; width: 30px; height: 30px; border-radius: 50%;
   background: var(--flaeche); color: var(--blau-text); border: 2px solid var(--blau); font-weight: 700; display: grid; place-items: center;
   font-size: .9rem; transition: background-color .18s, color .18s; z-index: 1; }
 /* dünne Linie verbindet die Schritte wie ein roter Faden */
-.weg li:not(:last-child)::after { content: ""; position: absolute; left: calc(1.1rem + 14px); top: 2.9rem; bottom: -.85rem;
+.weg li:not(:last-child)::after { content: ""; position: absolute; left: calc(1.1rem + 14px); top: 2.8rem; bottom: -.85rem;
   width: 2px; background: var(--faden); }
-/* Schritt unter der Maus bleibt klar, die anderen treten zurück: hilft beim Konzentrieren */
-.weg:has(li:hover) li:not(:hover) { opacity: .5; }
-.weg li:hover { border-color: var(--blau); background: var(--flaeche-hover); transform: translateX(6px); box-shadow: 0 8px 20px rgba(31,95,168,.12); }
+.weg li:hover { border-color: var(--rahmen-hover); box-shadow: 0 6px 18px var(--schatten); }
 .weg li:hover::before { background: var(--blau); color: #fff; }
-.weg h3 { margin: 0 0 .35rem; font-size: 1rem; color: var(--text-2); }
-.formel { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 1.2rem; color: var(--text); line-height: 1.45; }
-.eingesetzt { color: var(--text-3); white-space: pre-line; font-family: ui-monospace, Consolas, monospace; font-size: .9rem;
-  background: var(--flaeche-2); border-radius: 6px; padding: .35rem .65rem; margin-top: .4rem; }
-.eingesetzt:empty { display: none; }
-.zwischen { display: inline-block; font-weight: 700; color: var(--blau-text); background: var(--hell); border: 1px solid var(--hell-rand);
-  border-radius: 6px; padding: .2rem .65rem; margin-top: .5rem; font-variant-numeric: tabular-nums; }
-.zwischen:empty { display: none; }
+.weg h3 { margin: .2rem 0 .7rem; font-size: 1.02rem; color: var(--text); }
+
+/* Drei Zeilen: links die Beschriftung, rechts die Mathematik */
+.tafel { display: grid; grid-template-columns: 7.2rem 1fr; gap: .5rem .9rem; align-items: center; }
+.tafel .art { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; align-self: center; }
+.a-formel { color: var(--f-formel); }
+.a-eingesetzt { color: var(--f-einsetzen); }
+.a-ergebnis { color: var(--f-ergebnis); }
+.formel, .eingesetzt { overflow-x: auto; border-left: 3px solid; border-radius: 0 8px 8px 0; padding: .4rem .8rem; }
+.formel { color: var(--f-formel); border-color: var(--f-formel); background: var(--f-formel-hell); }
+.eingesetzt { color: var(--f-einsetzen); border-color: var(--f-einsetzen); background: var(--f-einsetzen-hell); }
+.zwischen { display: inline-block; font-weight: 700; color: var(--f-ergebnis); background: var(--f-ergebnis-hell);
+  border: 1.5px solid var(--f-ergebnis-rand); border-radius: 8px; padding: .3rem .85rem; }
+
+/* Mathematik-Satz (mathe.py): Schrift wie im Formelbuch, echte Bruchstriche */
+.formel, .eingesetzt, .zwischen { font-family: "Cambria Math", "Cambria", "STIX Two Math", "Times New Roman", serif;
+  font-size: 1.15rem; line-height: 1.5; font-variant-numeric: lining-nums; }
+.m-zeile { display: block; }
+.m-zeile + .m-zeile { margin-top: .35rem; }
+.m-ausdruck { display: inline; }
+.m-op { padding: 0 .32em; }
+.m-op.m-mal { padding: 0 .28em; }
+.m-gruppe { white-space: nowrap; }
+.m-text.oben { display: block; margin-bottom: .15rem; }
+.m-sep { padding-right: .15em; }
+.m-abstand { display: inline-block; width: 1.4em; }
+.m-einheit { font-size: .88em; opacity: .85; }
+.m-bruch { display: inline-flex; flex-direction: column; align-items: stretch; text-align: center; vertical-align: middle;
+  margin: .1em .15em; font-size: .95em; line-height: 1.25; }
+.m-zaehler { padding: 0 .3em .12em; }
+.m-nenner { padding: .12em .3em 0; border-top: 1.5px solid currentColor; }
+.m-bruch .m-bruch { font-size: .92em; }
+.m-kl.hoch { display: inline-block; transform: scale(1.1, 2.1); vertical-align: middle; margin: 0 .12em; font-weight: 300; }
+.m-text { font-family: "Segoe UI", system-ui, sans-serif; font-size: .82rem; font-weight: 400; color: var(--text-3); font-style: normal; }
+.m-schild { font-family: "Segoe UI", system-ui, sans-serif; font-size: .75rem; font-weight: 700; padding: .05rem .45rem; border-radius: 999px;
+  vertical-align: middle; color: #fff; background: var(--grau); }
+.m-schild.zug { background: var(--blau); }
+.m-schild.druck { background: var(--rot); }
+.formel i { font-style: italic; }
+.tafel sub, .weg h3 sub { font-size: .68em; }
+@media (max-width: 700px) {
+  .tafel { grid-template-columns: 1fr; gap: .2rem; }
+  .tafel .art { margin-top: .4rem; }
+  .weg li { padding-left: 1rem; padding-top: 3rem; }
+  .weg li::after { display: none; }
+  .m-gruppe { white-space: normal; }
+}
 details.karte { margin-top: 1.4rem; }
 details summary { font-weight: 700; cursor: pointer; }
 details summary:hover { color: var(--blau-text); }
@@ -294,7 +343,7 @@ details summary:hover { color: var(--blau-text); }
   .karte { box-shadow: none; border: 0; padding: 0; }
   .weg li { box-shadow: none; break-inside: avoid; opacity: 1 !important; transform: none !important; }
   .weg li::after { display: none; }
-  .weg { grid-template-columns: 1fr 1fr; max-width: none; }
+  .weg { grid-template-columns: 1fr; max-width: none; }
   .held { background: none; border: 0; padding: 0; }
   details { display: block; }
   details > * { display: block; }

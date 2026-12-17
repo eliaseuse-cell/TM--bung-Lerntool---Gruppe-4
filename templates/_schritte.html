@@ -1,0 +1,24 @@
+{# Rechenweg als Tafelanschrieb: pro Schritt erst die Formel (blau), dann die eingesetzten Zahlen (orange),
+   dann das Ergebnis (grün). Erwartet „rechenweg“ (Liste aus ermittle_rechenweg). #}
+<div class="weg-legende" aria-hidden="true">
+  <span class="l-formel">{{ t("Formel") }}</span><span class="pfeil">→</span>
+  <span class="l-eingesetzt">{{ t("Werte einsetzen") }}</span><span class="pfeil">→</span>
+  <span class="l-ergebnis">{{ t("Ergebnis") }}</span>
+</div>
+<ol class="weg">
+  {% for s in rechenweg %}
+    <li>
+      <h3>{{ t(s.titel)|indizes }}</h3>
+      <div class="tafel">
+        <span class="art a-formel">{{ t("Formel") }}</span>
+        <div class="formel">{{ t(s.formel)|mathe(true) }}</div>
+        {% if s.eingesetzt %}
+        <span class="art a-eingesetzt">{{ t("Einsetzen") }}</span>
+        <div class="eingesetzt">{{ t(s.eingesetzt)|mathe }}</div>
+        {% endif %}
+        <span class="art a-ergebnis">{{ t("Ergebnis") }}</span>
+        <div><span class="zwischen">{{ t(s.ergebnis)|mathe }}</span></div>
+      </div>
+    </li>
+  {% endfor %}
+</ol>

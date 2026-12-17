@@ -63,12 +63,7 @@
     {% set folge = modul.ermittle_ergebnis_bd1(aufgabe.werte).loesungsfolge %}{% set modus = 'loesung' %}
     {% include "_fachwerk_schritte.html" %}
   {% endif %}
-  <ol class="weg">
-    {% for s in rechenweg %}
-      <li><h3>{{ t(s.titel) }}</h3><div class="formel">{{ t(s.formel) }}</div>
-        <div class="eingesetzt">{{ t(s.eingesetzt) }}</div><div class="zwischen">{{ t(s.ergebnis) }}</div></li>
-    {% endfor %}
-  </ol>
+  {% include "_schritte.html" %}
 </section>
 {% endif %}
 {% endblock %}

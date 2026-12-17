@@ -83,6 +83,7 @@ eingabe.py          Einlesen und Prüfen der Eingaben (Komma/Punkt, leer, keine 
 grafik.py           Grafiken mit Matplotlib (Oberfläche)
 inhalte.py          Texte: FAQ, Anleitung, Musterbeispiele, Wissens-Check
 suche.py            Suche über Themen, Begriffe, FAQ und Hilfeseiten
+mathe.py            Formeln im Rechenweg schön darstellen (echte Bruchstriche, Indizes, Farben)
 sprachen.py         Englische Übersetzungen (Wörterbuch Deutsch → Englisch)
 themen/             Rechenlogik, ein Modul je Thema, ohne Oberflächencode
   kragtraeger.py    Thema 4 (Hauptthema, zusätzlich erzeuge_uebung)

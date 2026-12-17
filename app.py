@@ -13,11 +13,14 @@ from flask import Flask, abort, jsonify, redirect, render_template, request, ses
 import grafik
 import inhalte
 from eingabe import lies_zahl, pruefe_alles
+from mathe import indizes, mathe
 from sprachen import SPRACHEN, uebersetze
 from suche import suche
 from themen_register import HAUPTTHEMA, alle_themen, lade_thema
 
 app = Flask(__name__)
+app.jinja_env.filters["mathe"] = mathe  # Formeln mit Bruchstrichen und Indizes (mathe.py)
+app.jinja_env.filters["indizes"] = indizes
 app.secret_key = "m05-bd1-tm-lerntool"  # nur für die Sitzung im Übungsmodus
 
 TEAM = ["Leonard Gerstner", "Elias Eusemann"]

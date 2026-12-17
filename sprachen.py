@@ -113,7 +113,7 @@ EN = {
     "⤓ Als PDF speichern": "⤓ Save as PDF",
     "✎ Übungsaufgabe starten": "✎ Start exercise",
     "Eingabe": "Input",
-    "Ergebnis": "Result",
+    "Ergebnis": "Result", "Formel": "Formula", "Werte einsetzen": "Insert values", "Einsetzen": "Insert values",
     "Berechnen": "Calculate",
     "Tipp: Tippen oder schieben, das Ergebnis passt sich sofort an. Komma oder Punkt sind erlaubt. Last nicht vorhanden? Einfach 0 eintragen.":
         "Tip: type or slide, the result updates instantly. Comma or point are both fine. No load? Just enter 0.",

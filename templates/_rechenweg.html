@@ -1,19 +1,10 @@
 {% if rechenweg %}
 <section id="rechenweg" data-klappbar="rechenweg">
-  <h2 class="klapp-kopf" style="font-size:1.4rem"><span class="nr">3</span>{{ t("Rechenweg") }} <span style="font-weight:400;font-size:.95rem;color:var(--grau)">{{ t("· Formel · eingesetzte Zahlen · Zwischenergebnis") }}</span></h2>
+  <h2 class="klapp-kopf" style="font-size:1.4rem"><span class="nr">3</span>{{ t("Rechenweg") }}</h2>
   {% if ergebnis and ergebnis.loesungsfolge %}
     {% set folge = ergebnis.loesungsfolge %}{% set modus = 'loesung' %}{% include "_fachwerk_schritte.html" %}
     <h3 class="weg-ueberschrift">{{ t("Alle Gleichungen zum Nachlesen") }}</h3>
   {% endif %}
-  <ol class="weg">
-    {% for s in rechenweg %}
-      <li>
-        <h3>{{ t(s.titel) }}</h3>
-        <div class="formel">{{ t(s.formel) }}</div>
-        <div class="eingesetzt">{{ t(s.eingesetzt) }}</div>
-        <div class="zwischen">{{ t(s.ergebnis) }}</div>
-      </li>
-    {% endfor %}
-  </ol>
+  {% include "_schritte.html" %}
 </section>
 {% endif %}
