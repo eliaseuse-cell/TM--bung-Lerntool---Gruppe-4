@@ -53,8 +53,7 @@ ERKLAERUNG = [
 ]
 QUELLE = ("Gross, D.; Hauger, W.; Schröder, J.; Wall, W. A.: Technische Mechanik 1 – Statik, "
           "Kapitel „Balken, Rahmen, Bogen“. 15. Auflage. Berlin, Heidelberg: Springer Vieweg, 2024. "
-          "ISBN 978-3-662-69442-8. "
-          "Außerdem: Vorlesung Technische Mechanik, Prof. Dr. Volz, THWS.")
+          "ISBN 978-3-662-69442-8.")
 
 
 # ---------------------------------------------------------------------------
