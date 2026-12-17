@@ -52,8 +52,9 @@ ERKLAERUNG = [
      "ΣM = 0, ΣF_z = 0 und ΣF_x = 0. 3. Am Auflager beginnen und Knoten für Knoten freischneiden. "
      "4. Vorzeichen deuten: plus = Zug, minus = Druck, null = Nullstab."),
 ]
-QUELLE = ("Gross, D.; Hauger, W.; Schröder, J.; Wall, W. A.: Technische Mechanik 1 – Statik. "
-          "Springer Vieweg, Kapitel „Fachwerke“.")
+QUELLE = ("Gross, D.; Hauger, W.; Schröder, J.; Wall, W. A.: Technische Mechanik 1 – Statik, "
+          "Kapitel „Fachwerke“. 15. Auflage. Berlin, Heidelberg: Springer Vieweg, 2024. "
+          "ISBN 978-3-662-69442-8.")
 
 NULL_GRENZE = 1e-6  # kN, darunter gilt ein Stab als Nullstab
 

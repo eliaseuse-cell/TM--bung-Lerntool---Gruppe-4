@@ -16,6 +16,12 @@
   {% endfor %}
 </div>
 
+<h2 id="quellen">{{ t("Quellen") }}</h2>
+<p>{{ t("Die Formeln und Begriffserklärungen im Tool stammen aus diesen Lehrbüchern. Die Quelle steht außerdem bei jedem Thema unter „Begriffe und Formeln“ und unter dem Rechenweg.") }}</p>
+<ul class="quellenliste">
+  {% for kurz, m in themen %}{% if m.QUELLE is defined %}<li><strong>{{ t(m.TITEL) }}:</strong> {{ m.QUELLE }}</li>{% endif %}{% endfor %}
+</ul>
+
 <div class="info-band">
   <p><strong>{{ t("Noch Fragen?") }}</strong> {{ t("Die Suchleiste oben findet Begriffe aus allen Themen.") }}</p>
   <a class="knopf" href="{{ url_for('feedback', seite='hilfe') }}">{{ t("Feedback geben") }}</a>

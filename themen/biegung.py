@@ -52,8 +52,9 @@ ERKLAERUNG = [
     ("Vorgehen", "1. I und W aus b und h. 2. M_max aus der Formel für System und Lastfall. "
      "3. σ_max = M_max / W. 4. w_max aus der Tabellenformel mit E · I."),
 ]
-QUELLE = ("Gross, D.; Hauger, W.; Schröder, J.; Wall, W. A.: Technische Mechanik 2 – Elastostatik. "
-          "Springer Vieweg, Kapitel „Balkenbiegung“; Schneider Bautabellen für Ingenieure.")
+QUELLE = ("Gross, D.; Hauger, W.; Schröder, J.; Wall, W. A.: Technische Mechanik 2 – Elastostatik, Kapitel „Balkenbiegung“ (Biegespannung, Biegelinie). "
+          "15. Auflage. Berlin, Heidelberg: Springer Vieweg, 2024. ISBN 978-3-662-68422-1. "
+          "Tabellenformeln für die größte Durchbiegung: Albert, A. (Hrsg.): Schneider – Bautabellen für Ingenieure. 26. Auflage. Köln: Reguvis, 2024. ISBN 978-3-8462-1479-4.")
 
 
 def formatiere(zahl, stellen=2):

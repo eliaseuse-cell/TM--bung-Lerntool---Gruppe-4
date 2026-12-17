@@ -717,3 +717,7 @@ h2.klapp-kopf { cursor: pointer; user-select: none; }
 .ueben-themen button:hover { border-color: var(--blau); }
 .ueben-themen button[aria-selected="true"] { border-color: var(--blau); background: var(--blau); color: #fff; }
 @media (max-width: 700px) { .ueben-themen { grid-template-columns: 1fr; } }
+
+/* Quellenliste im Hilfe-Center */
+.quellenliste { padding-left: 1.2rem; line-height: 1.5; }
+.quellenliste li { margin-bottom: .5rem; }

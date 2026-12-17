@@ -51,8 +51,9 @@ ERKLAERUNG = [
     ("Größtes Moment", "Beim Kragträger mit Lasten in eine Richtung liegt das betragsgrößte "
      "Moment an der Einspannung: |M_max| = |M_A|."),
 ]
-QUELLE = ("Gross, D.; Hauger, W.; Schröder, J.; Wall, W. A.: Technische Mechanik 1 – Statik. "
-          "Springer Vieweg, Kapitel „Balken, Rahmen, Bogen“.")
+QUELLE = ("Gross, D.; Hauger, W.; Schröder, J.; Wall, W. A.: Technische Mechanik 1 – Statik, "
+          "Kapitel „Balken, Rahmen, Bogen“. 15. Auflage. Berlin, Heidelberg: Springer Vieweg, 2024. "
+          "ISBN 978-3-662-69442-8.")
 
 
 # ---------------------------------------------------------------------------

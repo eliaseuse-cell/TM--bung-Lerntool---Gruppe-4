@@ -64,6 +64,7 @@
     {% include "_fachwerk_schritte.html" %}
   {% endif %}
   {% include "_schritte.html" %}
+  {% if modul and modul.QUELLE is defined %}<p class="quelle">{{ t("Formeln nach") }}: {{ modul.QUELLE }}</p>{% endif %}
 </section>
 {% endif %}
 {% endblock %}

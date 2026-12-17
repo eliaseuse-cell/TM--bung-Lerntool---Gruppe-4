@@ -130,6 +130,10 @@ EN = {
     "· Formel · eingesetzte Zahlen · Zwischenergebnis": "· formula · numbers inserted · intermediate result",
     "📖 Begriffe und Formeln": "📖 Terms and formulas",
     "Quelle": "Source",
+    "Quellen": "Sources",
+    "Formeln nach": "Formulas according to",
+    "Die Formeln und Begriffserklärungen im Tool stammen aus diesen Lehrbüchern. Die Quelle steht außerdem bei jedem Thema unter „Begriffe und Formeln“ und unter dem Rechenweg.":
+        "The formulas and explanations of terms in this tool are taken from these textbooks. The source is also shown for each topic under “Terms and formulas” and below the worked solution.",
     "rechnet …": "calculating …",
     "✓ berechnet mit den Werten links": "✓ calculated with the values on the left",
     "✗ Eingabe prüfen": "✗ check input",

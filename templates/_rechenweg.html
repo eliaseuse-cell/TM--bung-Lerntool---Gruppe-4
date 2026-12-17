@@ -6,5 +6,6 @@
     <h3 class="weg-ueberschrift">{{ t("Alle Gleichungen zum Nachlesen") }}</h3>
   {% endif %}
   {% include "_schritte.html" %}
+  {% if modul and modul.QUELLE is defined %}<p class="quelle">{{ t("Formeln nach") }}: {{ modul.QUELLE }}</p>{% endif %}
 </section>
 {% endif %}
