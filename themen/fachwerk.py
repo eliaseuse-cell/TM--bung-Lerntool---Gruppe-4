@@ -55,7 +55,7 @@ ERKLAERUNG = [
 QUELLE = ("Gross, D.; Hauger, W.; Schröder, J.; Wall, W. A.: Technische Mechanik 1 – Statik, "
           "Kapitel „Fachwerke“. 15. Auflage. Berlin, Heidelberg: Springer Vieweg, 2024. "
           "ISBN 978-3-662-69442-8. "
-          "Volz, M.: Technische Mechanik 1 – Statik starrer Körper. Vorlesungsbegleitende Unterlagen. THWS, Fakultät für Architektur und Bauingenieurwesen, Kapitel 5.2 „Ideale Fachwerke“: statische Bestimmtheit S. 5-12/5-13, Knotenpunktverfahren S. 5-19, Nullstäbe S. 5-21/5-22 (Stand 21.11.2026).")
+          "Volz, M.: Technische Mechanik 1 – Statik starrer Körper. Vorlesungsbegleitende Unterlagen. THWS, Fakultät für Architektur und Bauingenieurwesen, Kapitel 3.1 „Das Lager oder Auflager“ und 3.2 „Statisch bestimmte Lagerung eines starren Körpers“ (Lagerkräfte), Kapitel 5.2 „Ideale Fachwerke“: statische Bestimmtheit S. 5-12/5-13, Knotenpunktverfahren S. 5-19, Nullstäbe S. 5-21/5-22 (Stand 21.11.2026).")
 
 NULL_GRENZE = 1e-6  # kN, darunter gilt ein Stab als Nullstab
 

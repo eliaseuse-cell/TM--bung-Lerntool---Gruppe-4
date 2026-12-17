@@ -54,7 +54,7 @@ ERKLAERUNG = [
 QUELLE = ("Gross, D.; Hauger, W.; Schröder, J.; Wall, W. A.: Technische Mechanik 1 – Statik, "
           "Kapitel „Balken, Rahmen, Bogen“. 15. Auflage. Berlin, Heidelberg: Springer Vieweg, 2024. "
           "ISBN 978-3-662-69442-8. "
-          "Volz, M.: Technische Mechanik 1 – Statik starrer Körper. Vorlesungsbegleitende Unterlagen. THWS, Fakultät für Architektur und Bauingenieurwesen, Kapitel 2.8 „Die Resultierende einer Gruppe paralleler Kräfte“ (Linienlast), 2.9 „Gleichgewichtsbedingungen für den starren Körper“ (Stand 05.10.2026) und Kapitel 5 „Innere Kräfte und Momente“, Abschnitt 5.3 (Balken), S. 5-29 bis 5-36 (Stand 21.11.2026).")
+          "Volz, M.: Technische Mechanik 1 – Statik starrer Körper. Vorlesungsbegleitende Unterlagen. THWS, Fakultät für Architektur und Bauingenieurwesen, Kapitel 2.8 „Die Resultierende einer Gruppe paralleler Kräfte“ (Linienlast), 2.9 „Gleichgewichtsbedingungen für den starren Körper“ (Stand 05.10.2026), Kapitel 3.1 „Das Lager oder Auflager“ (feste Einspannung, 3-wertig) und 3.2 „Statisch bestimmte Lagerung eines starren Körpers“ sowie Kapitel 5 „Innere Kräfte und Momente“, Abschnitt 5.3 (Balken), S. 5-29 bis 5-36 (Stand 21.11.2026).")
 
 
 # ---------------------------------------------------------------------------
