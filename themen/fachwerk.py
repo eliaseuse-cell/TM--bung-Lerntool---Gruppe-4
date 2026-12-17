@@ -165,6 +165,22 @@ def richtung(knoten, von, nach):
     return (x2 - x1) / laenge, (z2 - z1) / laenge
 
 
+def gleichung_text(glieder, rest):
+    """Baut eine Knotengleichung lesbar zusammen, z. B. „0,707·S(O0–U1) − 15,00 kN = 0“.
+    glieder: Liste (Faktor, Name); Glieder mit Faktor 0 entfallen. rest: Summe der bekannten Kräfte."""
+    text = ""
+    for faktor, name in glieder:
+        if abs(faktor) < 1e-9:
+            continue
+        betrag = "" if abs(abs(faktor) - 1) < 1e-9 else formatiere(abs(faktor), 3) + "·"
+        zeichen = "−" if faktor < 0 else "+"
+        text += (("−" if faktor < 0 else "") if not text else f" {zeichen} ") + betrag + name
+    if abs(rest) >= 0.005:
+        zeichen = "−" if rest < 0 else "+"
+        text += (("−" if rest < 0 else "") if not text else f" {zeichen} ") + f"{formatiere(abs(rest))} kN"
+    return (text or "0") + " = 0"
+
+
 def loese_knotenpunktverfahren(knoten, staebe, aeussere_kraefte):
     """Löst Knoten für Knoten. Gibt (stabkraefte, protokoll) zurück.
     stabkraefte: Dictionary Stab -> S in kN
@@ -207,10 +223,8 @@ def loese_knotenpunktverfahren(knoten, staebe, aeussere_kraefte):
             stabkraefte.update(ergebnis)
             gleichungen = []
             for achse, rest, idx in (("x", fx, 0), ("z", fz, 1)):
-                teile = [f"{formatiere(k[idx], 3)}·S({stabname(s)})" for s, k in zip(unbekannt, koeff)]
-                if not teile:
-                    teile = ["0"]
-                gleichungen.append(f"ΣF_{achse} = 0:  " + " + ".join(teile) + f" + ({formatiere(rest)}) = 0")
+                gleichungen.append(f"ΣF_{achse} = 0:  " + gleichung_text(
+                    [(k[idx], f"S({stabname(s)})") for s, k in zip(unbekannt, koeff)], rest))
             protokoll.append((name, gleichungen, ergebnis))
             offen.remove(name)
             fortschritt = True
@@ -306,10 +320,17 @@ def ermittle_rechenweg(werte):
     }]
     summe_fz = sum(-fz for _, fz in lasten.values())
     moment = sum(knoten[k][0] * (-fz) + knoten[k][1] * fx for k, (fx, fz) in lasten.items())
+    glieder = []
+    for k, (fx, fz) in lasten.items():
+        if abs(fz) > 1e-9:
+            glieder.append(f"{f(-fz)} kN · {f(knoten[k][0])} m")
+        if abs(fx) > 1e-9:
+            glieder.append(f"{f(fx)} kN · {f(knoten[k][1])} m")
+    momenten_glieder = " + ".join(glieder).replace("+ -", "− ") or "0"
     schritte.append({
         "titel": "Lagerkraft B_z aus ΣM um U0",
         "formel": "B_z · L − Σ(F_z,i · x_i) − Σ(F_x,i · z_i) = 0",
-        "eingesetzt": f"B_z · {f(L)} m − {f(moment)} kNm = 0",
+        "eingesetzt": f"B_z · {f(L)} m − ({momenten_glieder}) = 0\nB_z · {f(L)} m − {f(moment)} kNm = 0",
         "ergebnis": f"B_z = {f(B_z)} kN",
     })
     schritte.append({
@@ -329,7 +350,7 @@ def ermittle_rechenweg(werte):
             continue
         schritte.append({
             "titel": f"Knoten {name} freischneiden",
-            "formel": "Stabkräfte als Zug angesetzt; bekannte Kräfte in der Klammer",
+            "formel": "ΣF_x = 0,  ΣF_z = 0  (unbekannte Stabkräfte als Zug angesetzt; Zahlen = bekannte Kräfte am Knoten)",
             "eingesetzt": "\n".join(gleichungen),
             "ergebnis": ",   ".join(f"S({stabname(s)}) = {f(S)} kN ({einordnen(S)})"
                                     for s, S in ergebnis.items()),

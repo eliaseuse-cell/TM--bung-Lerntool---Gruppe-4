@@ -217,6 +217,10 @@ EN = {
     "Es wirken keine horizontalen Lasten.": "There are no horizontal loads.",
     "Rechts vom Schnitt liegen keine Lasten mehr.": "There are no loads to the right of the cut.",
     "M_max = max |M(x)| aus dem Momentenverlauf": "M_max = max |M(x)| from the bending moment diagram",
+    "Q(L) = 0,   M(L) = 0  (rechts vom Schnitt liegen keine Lasten mehr)":
+        "Q(L) = 0,   M(L) = 0  (there are no loads to the right of the cut)",
+    "ΣF_x = 0,  ΣF_z = 0  (unbekannte Stabkräfte als Zug angesetzt; Zahlen = bekannte Kräfte am Knoten)":
+        "ΣF_x = 0,  ΣF_z = 0  (unknown member forces assumed as tension; numbers = known forces at the node)",
     "A_z = ΣF_z,i − B_z  (Lasten nach unten +)": "A_z = ΣF_z,i − B_z  (loads downward +)",
     # Grafik
     "Systemskizze": "System sketch",
@@ -702,6 +706,9 @@ MUSTER = [
     (r"^Den Untergurtknoten (U\d+) gibt es nicht\. Erlaubt ist k = 0 bis (\d+)\.$",
      r"Bottom chord node \1 does not exist. Allowed is k = 0 to \2."),
     (r"^Stelle x = ", "Position x = "),
+    (r"^Schnitt an der Stelle x, Gleichgewicht am rechten Teil:", "Cut at position x, equilibrium of the right part:"),
+    (r"^Größtes \|M\(x\)\| im Momentenverlauf bei x = ", "Largest |M(x)| in the bending moment diagram at x = "),
+    (r"\(bei x = ", "(at x = "),
     (r"^Die Berechnung ist nicht möglich: ", "The calculation is not possible: "),
     (r"^Ihre Antwort: ", "Your answer: "),
 ]

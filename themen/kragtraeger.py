@@ -65,6 +65,12 @@ def formatiere(zahl, stellen=2):
     return f"{zahl:.{stellen}f}".replace(".", ",")
 
 
+def klammer(zahl, stellen=2):
+    """Wie formatiere, aber negative Zahlen in Klammern, z. B. (−5,00), damit kein „+ -5“ entsteht."""
+    text = formatiere(zahl, stellen)
+    return f"({text})" if text.startswith("-") else text
+
+
 # ---------------------------------------------------------------------------
 # Prüfung der Eingaben (physikalisch sinnvoll?)
 # ---------------------------------------------------------------------------
@@ -138,6 +144,42 @@ def biegemoment(x, werte):
     return M
 
 
+def schnitt_rechts(x, werte):
+    """Rechenweg-Text für einen Schnitt an der Stelle x (Gleichgewicht am rechten Teil).
+    Gibt (formel_Q, eingesetzt_Q, formel_M, eingesetzt_M) zurück; nur Lasten rechts vom Schnitt."""
+    f = formatiere
+    qf, qe, mf, me = [], [], [], []
+    if werte["a"] > x:
+        qf.append("F")
+        qe.append(f"{klammer(werte['F'])} kN")
+        mf.append("− F · (a − x)")
+        me.append(f"− {klammer(werte['F'])} kN · ({f(werte['a'])} m − {f(x)} m)")
+    if werte["q"] != 0:
+        anfang = max(x, werte["x1"])
+        if werte["x2"] - anfang > 0:
+            s_txt = "x" if anfang == x else "x1"
+            qf.append(f"q · (x2 − {s_txt})")
+            qe.append(f"{klammer(werte['q'])} kN/m · ({f(werte['x2'])} m − {f(anfang)} m)")
+            mf.append(f"− q · (x2 − {s_txt}) · ((x2 + {s_txt}) / 2 − x)")
+            me.append(f"− {klammer(werte['q'])} kN/m · ({f(werte['x2'])} m − {f(anfang)} m) · "
+                      f"(({f(werte['x2'])} m + {f(anfang)} m) / 2 − {f(x)} m)")
+    if werte["xm"] > x and werte["M0"] != 0:
+        mf.append("+ M0")
+        me.append(f"+ {klammer(werte['M0'])} kNm")
+    if not qf:
+        qf, qe = ["0"], ["0"]
+    if not mf:
+        mf, me = ["0"], ["0"]
+    def verbinde(teile):
+        text = " ".join(teile)
+        if text.startswith("+ "):
+            return text[2:]
+        if text.startswith("− "):
+            return "−" + text[2:]
+        return text
+    return " + ".join(qf), " + ".join(qe), verbinde(mf), verbinde(me)
+
+
 def berechne_verlauf(werte, anzahl=200):
     """Liste von Punkten (x, Q, M). An Sprungstellen werden zwei Punkte erzeugt."""
     L = werte["L"]
@@ -202,7 +244,7 @@ def ermittle_rechenweg(werte):
         schritte.append({
             "titel": "Resultierende der Streckenlast",
             "formel": "R = q · (x2 − x1)",
-            "eingesetzt": f"R = {f(q)} kN/m · ({f(x2)} m − {f(x1)} m)",
+            "eingesetzt": f"R = {klammer(q)} kN/m · ({f(x2)} m − {f(x1)} m)",
             "ergebnis": f"R = {f(R)} kN",
         })
         schritte.append({
@@ -223,34 +265,35 @@ def ermittle_rechenweg(werte):
     schritte.append({
         "titel": "Vertikales Gleichgewicht",
         "formel": "ΣF_z = 0:  A_v − F − R = 0  ⇒  A_v = F + R",
-        "eingesetzt": f"A_v = {f(F)} kN + {f(R)} kN",
+        "eingesetzt": f"A_v = {klammer(F)} kN + {klammer(R)} kN",
         "ergebnis": f"A_v = {f(A_v)} kN",
     })
     M_A = berechne_einspannmoment(F, a, q, x1, x2, M0)
     schritte.append({
         "titel": "Momentengleichgewicht um die Einspannung",
         "formel": "ΣM_A = 0:  M_A − F·a − R·x_s + M0 = 0  ⇒  M_A = F·a + R·x_s − M0",
-        "eingesetzt": f"M_A = {f(F)} kN · {f(a)} m + {f(R)} kN · {f(xs)} m − {f(M0)} kNm",
+        "eingesetzt": f"M_A = {klammer(F)} kN · {f(a)} m + {klammer(R)} kN · {f(xs)} m − {klammer(M0)} kNm",
         "ergebnis": f"M_A = {f(M_A)} kNm",
     })
     schritte.append({
         "titel": "Schnittgrößen an der Einspannung (x = 0)",
         "formel": "Q(0) = A_v,   M(0) = −M_A",
-        "eingesetzt": f"Q(0) = {f(A_v)} kN,   M(0) = −({f(M_A)} kNm)",
+        "eingesetzt": f"Q(0) = {f(A_v)} kN,   M(0) = −{klammer(M_A)} kNm",
         "ergebnis": f"Q(0) = {f(querkraft(0, werte))} kN,   M(0) = {f(biegemoment(0, werte))} kNm",
     })
     schritte.append({
         "titel": "Schnittgrößen am freien Ende (x = L)",
-        "formel": "Rechts vom Schnitt liegen keine Lasten mehr.",
+        "formel": "Q(L) = 0,   M(L) = 0  (rechts vom Schnitt liegen keine Lasten mehr)",
         "eingesetzt": f"x = L = {f(L)} m",
         "ergebnis": f"Q(L) = {f(querkraft(L, werte))} kN,   M(L) = {f(biegemoment(L, werte))} kNm",
     })
     M_max, x_max = berechne_max_moment(werte)
+    qf, qe, mf, me = schnitt_rechts(x_max, werte)
     schritte.append({
         "titel": "Betragsgrößtes Biegemoment",
-        "formel": "M_max = max |M(x)| aus dem Momentenverlauf",
-        "eingesetzt": f"Stelle x = {f(x_max)} m",
-        "ergebnis": f"M_max = {f(M_max)} kNm",
+        "formel": f"Schnitt an der Stelle x, Gleichgewicht am rechten Teil:  M(x) = {mf}",
+        "eingesetzt": f"Größtes |M(x)| im Momentenverlauf bei x = {f(x_max)} m\nM({f(x_max)} m) = {me}",
+        "ergebnis": f"M_max = {f(M_max)} kNm  (bei x = {f(x_max)} m)",
     })
     return schritte
 
