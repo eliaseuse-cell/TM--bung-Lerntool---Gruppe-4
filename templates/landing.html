@@ -102,6 +102,11 @@
 })();
 </script>
 
+<section class="team-zeile" id="team">
+  <h2>{{ t("Team") }}</h2>
+  <p class="hinweis">{{ t("Entwickelt von") }} <strong>{{ team|join(t(" und ")) }}</strong> {{ t("(Gruppe 4) im Modul M05 Programmieren, BD1 Bauingenieurwesen digital, THWS, Wintersemester 2026/27.") }}</p>
+</section>
+
 <div class="info-band">
   <p><strong>{{ t("Nicht sicher, wo du anfangen sollst?") }}</strong> {{ t("Der Wissens-Check (5 Fragen, 2 Minuten) empfiehlt dir ein Niveau und einen Lernweg.") }}</p>
   <a class="knopf akzent" href="{{ url_for('einstufung') }}">{{ t("Zum Wissens-Check") }}</a>
