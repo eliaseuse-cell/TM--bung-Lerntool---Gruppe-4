@@ -39,6 +39,23 @@ class TestKragtraeger(unittest.TestCase):
         self.assertAlmostEqual(e["M_A"], 48.0, delta=TOL)
         self.assertAlmostEqual(kragtraeger.biegemoment(2.0, krag(q=6, x1=0, x2=4)), -12.0, delta=TOL)
 
+    def test_vorlesung_streckenlast(self):
+        # Vorlesung Volz, TM 1, Kap. 3.2 „Statisch bestimmte Lagerung“, Beispiel 3:
+        # Kragträger mit q = 2 kN/m über l = 5 m → A_y = q·l = 10 kN, M_A = −q·l²/2 = −25 kNm
+        # (Folie: M_A im Uhrzeigersinn positiv angesetzt, im Tool gegen den Uhrzeigersinn → +25 kNm)
+        w = krag(L=5, a=5, xm=5, q=2, x1=0, x2=5)
+        e = kragtraeger.ermittle_ergebnis_bd1(w)
+        self.assertAlmostEqual(e["A_v"], 10.0, delta=TOL)
+        self.assertAlmostEqual(e["M_A"], 25.0, delta=TOL)
+
+    def test_vorlesung_einzellast_am_ende(self):
+        # Vorlesung Volz, TM 1, Folie 5-34: Kragträger mit Einzellast F am freien Ende
+        # A_y = F, Moment an der Einspannung M = −F·l; eingesetzt F = 10 kN, l = 4 m
+        w = krag(F=10, a=4)
+        e = kragtraeger.ermittle_ergebnis_bd1(w)
+        self.assertAlmostEqual(e["A_v"], 10.0, delta=TOL)
+        self.assertAlmostEqual(kragtraeger.biegemoment(0.0, w), -40.0, delta=TOL)
+
     def test_einzelmoment(self):
         # Linksdrehendes Moment M0 = 10 kNm am Ende: M(x) = +10 kNm überall, M_A = −10 kNm
         w = krag(M0=10, xm=4)
@@ -130,6 +147,20 @@ class TestBiegung(unittest.TestCase):
         self.assertAlmostEqual(e["M_max"], 40.0, delta=TOL)
         self.assertAlmostEqual(e["sigma_max"], 60.0, delta=1e-6)
         self.assertAlmostEqual(e["w_max"], 5 * 4000 ** 4 / (8 * 11000 * 6.6666667e7), delta=1e-3)
+
+    def test_vorlesung_einfeld_einzellast(self):
+        # Vorlesung Volz, TM 1, Folie 5-34: Einfeldträger, F = 20 kN, a = 2 m, b = 6 m, l = 8 m
+        # Biegemoment unter der Einzellast M = 30 kNm
+        w = {"system": "einfeld", "lastfall": "einzellast", "L": 8.0, "F": 20.0, "a": 2.0, "q": 0.0,
+             "b": 10.0, "h": 20.0, "E": 11000.0}
+        self.assertAlmostEqual(biegung.ermittle_ergebnis_bd1(w)["M_max"], 30.0, delta=TOL)
+
+    def test_vorlesung_einfeld_streckenlast(self):
+        # Vorlesung Volz, TM 1, Folie 5-37: Einfeldträger mit Gleichstreckenlast, M_max = q·l²/8
+        # eingesetzt q = 5 kN/m, l = 6 m → 22,5 kNm
+        w = {"system": "einfeld", "lastfall": "strecke", "L": 6.0, "F": 0.0, "a": 3.0, "q": 5.0,
+             "b": 10.0, "h": 20.0, "E": 11000.0}
+        self.assertAlmostEqual(biegung.ermittle_ergebnis_bd1(w)["M_max"], 22.5, delta=TOL)
 
     def test_einfeld_streckenlast(self):
         e = biegung.ermittle_ergebnis_bd1(bg(lastfall="strecke"))
