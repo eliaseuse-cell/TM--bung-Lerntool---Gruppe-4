@@ -17,13 +17,13 @@
   {% set tabelle = ergebnis.tabelle %}
   <div class="werte">
     {% for name, wert, einheit in tabelle[:3] %}
-      <div class="wert{% if loop.index <= 2 %} wichtig{% endif %}"><div class="n">{{ t(name) }}</div><div class="z">{{ wert }} <small>{{ einheit }}</small></div></div>
+      <div class="wert{% if loop.index <= 2 %} wichtig{% endif %}"><div class="n">{{ t(name)|indizes }}</div><div class="z">{{ wert }} <small>{{ einheit }}</small></div></div>
     {% endfor %}
   </div>
   {% if tabelle|length > 3 %}
   <table class="ergebnis">
     {% for name, wert, einheit in tabelle[3:] %}
-      <tr><td class="{{ 'zug' if '(Zug)' in name else ('druck' if '(Druck)' in name else '') }}">{{ t(name) }}</td><td class="zahl">{{ wert }}</td><td>{{ einheit }}</td></tr>
+      <tr><td class="{{ 'zug' if '(Zug)' in name else ('druck' if '(Druck)' in name else '') }}">{{ t(name)|indizes }}</td><td class="zahl">{{ wert }}</td><td>{{ einheit }}</td></tr>
     {% endfor %}
   </table>
   {% endif %}

@@ -295,7 +295,7 @@ EN = {
     "von": "of",
     "Trefferquote": "Success rate",
     "Schwierigkeit:": "Difficulty:",
-    "Ihr Ergebnis": "Your result",
+    "Dein Ergebnis": "Your result",
     "Toleranz": "Tolerance",
     "Komma oder Punkt sind erlaubt.": "Comma or point are both fine.",
     "✓ Prüfen": "✓ Check",

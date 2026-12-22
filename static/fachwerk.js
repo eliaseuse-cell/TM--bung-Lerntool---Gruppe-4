@@ -276,8 +276,11 @@
   }
 
   function starteAufgabe(box) {
-    const daten = lies(box, "fw-daten");
-    const texte = lies(box, "fw-texte") || {};
+    // Neben der Eingabe im Rechner (data-quelle) kommen die Daten aus dem gerade berechneten Rechenweg.
+    // Bei einer ungültigen Eingabe gibt es keinen Rechenweg: dann bleibt die letzte Skizze stehen.
+    const quelle = box.dataset.quelle ? document.getElementById(box.dataset.quelle) : box;
+    const daten = quelle && lies(quelle, "fw-daten");
+    const texte = (quelle && lies(quelle, "fw-texte")) || {};
     if (!daten) return;
     const flaeche = box.querySelector(".fw-flaeche");
     flaeche.innerHTML = "";

@@ -721,3 +721,160 @@ h2.klapp-kopf { cursor: pointer; user-select: none; }
 /* Quellenliste im Hilfe-Center */
 .quellenliste { padding-left: 1.2rem; line-height: 1.5; }
 .quellenliste li { margin-bottom: .5rem; }
+
+
+/* ==========================================================================
+   Rechner und Übung (data-fokus="1"): ruhige Arbeitsfläche
+   Blau heißt hier nur noch „das kannst du anklicken“ oder „hier bist du gerade“.
+   Deshalb ist die Kopfleiste auf diesen Seiten hell. Start- und Übersichtsseiten bleiben blau.
+   ========================================================================== */
+@media screen {
+  [data-fokus="1"] .kopf { background: var(--flaeche); color: var(--text); box-shadow: none; border-bottom: 1px solid var(--linie);
+    padding-top: .45rem; padding-bottom: .45rem; }
+  [data-fokus="1"] .marke, [data-fokus="1"] .menue .ausklapp > button, [data-fokus="1"] .sprachwahl a,
+  [data-fokus="1"] .serie-anzeige { color: var(--text); }
+  [data-fokus="1"] .marke { font-size: 1.08rem; }
+  [data-fokus="1"] .menue .ausklapp > button:hover, [data-fokus="1"] .menue .ausklapp:focus-within > button,
+  [data-fokus="1"] .sprachwahl a:hover, [data-fokus="1"] .sprachwahl a.aktiv,
+  [data-fokus="1"] .thema-schalter, [data-fokus="1"] .thema-schalter:hover { background: var(--hell); }
+  [data-fokus="1"] .thema-schalter .sonne { color: var(--orange-d); }
+  [data-fokus="1"] .serie-anzeige, [data-fokus="1"] .serie-anzeige:hover { background: transparent; }
+  [data-fokus="1"] .suchleiste { border: 1.5px solid var(--linie); border-radius: 999px; overflow: hidden; }
+  [data-fokus="1"] .suchleiste:focus-within { border-color: var(--blau); }
+  [data-fokus="1"] .suchleiste input { width: 190px; box-shadow: none; }
+  [data-fokus="1"] .suchleiste button { background: var(--flaeche); color: var(--text-2); border: 0; }
+  [data-fokus="1"] .suchleiste button.mikro { color: var(--text-3); }
+  [data-fokus="1"] .suchleiste button.mikro.hoert { background: var(--rot); color: #fff; }
+  [data-fokus="1"] .suchleiste button:hover { background: var(--hell); color: var(--blau-text); }
+  [data-fokus="1"] .niveau-anzeige { display: none; } /* steht in der Übung schon in der Schwierigkeitswahl */
+}
+
+/* Nichts springt oder wächst, während man Werte einträgt */
+[data-fokus="1"] :is(input, select, textarea):is(:hover, :focus), [data-fokus="1"] .knopf:hover,
+[data-fokus="1"] .wert:hover, [data-fokus="1"] .chip:hover, [data-fokus="1"] .niveauwahl a:hover { transform: none; }
+[data-fokus="1"] :is(input, select):not([type=range]):not(:focus):hover { box-shadow: none; }
+
+/* Seitenkopf: eine Zeile statt vier */
+body[data-fokus="1"] main { max-width: 1300px; padding-top: .9rem; }
+[data-fokus="1"] .pfad { margin: 0 0 .2rem; font-size: .86rem; }
+[data-fokus="1"] .kopfzeile { margin-bottom: .9rem; gap: .5rem 1.4rem; }
+[data-fokus="1"] .kopfzeile h1 { font-size: 1.6rem; line-height: 1.25; margin: 0; }
+[data-fokus="1"] .kopfzeile .lead { font-size: .95rem; margin: 0; color: var(--text-3); }
+[data-fokus="1"] .kopfzeile .lernbalken { margin: 0 0 0 auto; width: 170px; }
+.kopf-aktionen { display: flex; flex-wrap: wrap; gap: .5rem; }
+.kopf-aktionen .knopf { margin: 0; padding: .45rem .9rem; font-size: .92rem; }
+
+/* ---------- Rechner: Eingabe ---------- */
+[data-fokus="1"] .sprung-ergebnis { border: 0; background: none; padding: .25rem 0; }
+.fenster-modell .fw-ansicht { margin: 0; max-width: none; }
+/* Knöpfe zum Modell gehören unter das Modell, dann beginnen Bild und Eingabe auf einer Höhe */
+.ansicht3d-eingebettet .ansicht3d { display: flex; flex-direction: column; }
+.ansicht3d-eingebettet .ansicht3d-leiste { order: 1; margin: .5rem 0 0; }
+.ansicht3d-eingebettet .ansicht3d-info { order: 2; }
+
+/* Eine Zeile je Wert: neutral, bis man hineingeht. Der farbige Strich links zeigt, was zusammengehört. */
+.arbeitsfenster .zeile { background: transparent; padding: .3rem .6rem .3rem .8rem; border-left-width: 3px; }
+.arbeitsfenster .zeile, .arbeitsfenster .zeile.erste, .arbeitsfenster .zeile.letzte { border-radius: 0; }
+.arbeitsfenster .zeile.erste { margin-top: .5rem; }
+.arbeitsfenster .zeile:hover { background: var(--flaeche-2); }
+.arbeitsfenster .zeile:focus-within { background: color-mix(in srgb, var(--c, var(--rahmen)) 12%, var(--flaeche)); }
+.arbeitsfenster .zeile label { font-size: .9rem; }
+.arbeitsfenster .zeile input:not(.regler) { font-size: 1.02rem; font-weight: 600; padding: .28rem .5rem; }
+.arbeitsfenster .zeile select { font-size: .95rem; padding: .3rem .5rem; }
+.arbeitsfenster .zeile .einheit { font-size: .82rem; }
+
+/* Schieberegler: schmale graue Spur, der eingestellte Teil in der Farbe der Gruppe (--p setzt live.js) */
+.arbeitsfenster .regler { -webkit-appearance: none; appearance: none; height: 1.4rem; background: transparent; }
+.arbeitsfenster .regler::-webkit-slider-runnable-track { height: 4px; border-radius: 99px;
+  background: linear-gradient(90deg, var(--c, var(--blau)) var(--p, 0%), var(--linie) var(--p, 0%)); }
+.arbeitsfenster .regler::-moz-range-track { height: 4px; border-radius: 99px; background: var(--linie); }
+.arbeitsfenster .regler::-moz-range-progress { height: 4px; border-radius: 99px; background: var(--c, var(--blau)); }
+.arbeitsfenster .regler::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%;
+  background: var(--flaeche); border: 4px solid var(--c, var(--blau)); }
+.arbeitsfenster .regler::-moz-range-thumb { width: 8px; height: 8px; border-radius: 50%; background: var(--flaeche); border: 4px solid var(--c, var(--blau)); }
+.arbeitsfenster .regler:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- Übung: Aufgabe links, Skizze rechts ---------- */
+.uebungsfenster { max-width: 760px; margin: 0 auto; }
+.uebungsfenster.mit-skizze { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.2rem; align-items: stretch; }
+.uebungsfenster .karte { margin: 0; max-width: none; }
+.uebungsfenster .aufgabe { border-top: 1px solid var(--linie); padding: 1.4rem 1.6rem 1.1rem; display: flex; flex-direction: column; }
+.aufgabentext { margin: 0; font-size: 1.05rem; color: var(--text-2); }
+.groesse { white-space: nowrap; color: var(--text); font-variant-numeric: tabular-nums; }
+.uebungsfenster .frage { background: none; border: 0; padding: 0; margin: 1rem 0 1.2rem; font-size: 1.35rem; line-height: 1.4; }
+.uebungsfenster label { font-weight: 600; font-size: .92rem; }
+.antwortzeile { display: flex; gap: .7rem; align-items: stretch; margin-top: .35rem; }
+.antwortzeile .knopf { margin: 0; padding: .6rem 1.4rem; font-size: 1.05rem; white-space: nowrap; }
+/* Zahl und Einheit stehen in einem gemeinsamen Feld */
+.uebungsfenster .antwortfeld { flex: 1 1 auto; min-width: 0; max-width: 290px; margin: 0; display: flex; align-items: center; gap: .5rem;
+  border: 2px solid var(--rahmen); border-radius: 8px; padding-right: .9rem; background: var(--flaeche); }
+.uebungsfenster .antwortfeld:focus-within { border-color: var(--blau); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blau) 18%, transparent); }
+.uebungsfenster .antwortfeld.falsch { border-color: var(--rot); }
+.uebungsfenster .antwortfeld.richtig { border-color: var(--gruen); }
+.uebungsfenster .antwortfeld input, .uebungsfenster .antwortfeld input:is(:hover, :focus) { border: 0; background: transparent; box-shadow: none; }
+.uebungsfenster .antwortfeld input { font-size: 1.5rem; font-weight: 600; text-align: right; padding: .45rem 0 .45rem .8rem; }
+.uebungsfenster .antwortfeld .einheit { font-size: 1.1rem; }
+.uebungsfenster .meldung { margin: .9rem 0 0; padding: .7rem 1rem; }
+.nebenknoepfe { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin: 1.1rem 0; }
+.nebenknoepfe button { font: inherit; font-size: .95rem; font-weight: 600; color: var(--blau-text); background: none; border: 0; padding: .3rem 0; cursor: pointer; }
+.nebenknoepfe button:hover { text-decoration: underline; }
+.uebungsfenster .fortschritt { margin-top: auto; padding-top: .8rem; border-top: 1px solid var(--linie); justify-content: space-between; font-size: .88rem; }
+.punkte i { width: 11px; height: 11px; }
+.uebungsmodell .ansicht3d-eingebettet .ansicht3d canvas { height: 380px; }
+.uebungsfenster .fw-ansicht { display: flex; }
+.uebungsfenster .fw-flaeche, .fenster-modell .fw-flaeche { flex: 1; display: flex; align-items: center; border: 0; }
+.uebungsfenster .fw-ansicht[data-modus="aufgabe"] .fw-svg, .fenster-modell .fw-ansicht[data-modus="aufgabe"] .fw-svg { max-height: 420px; }
+[data-fokus="1"] .niveauwahl { margin: 0; gap: 2px; border: 1.5px solid var(--linie); border-radius: 999px; padding: 2px; background: var(--flaeche); }
+[data-fokus="1"] .niveauwahl a { border: 0; padding: .28rem .9rem; }
+#rechenweg { scroll-margin-top: 4.5rem; }
+
+@media (max-width: 900px) {
+  [data-fokus="1"] .kopf { position: static; padding: .5rem 1rem; }
+  [data-fokus="1"] .marke { font-size: 0; gap: 0; }
+  [data-fokus="1"] .sprachwahl { display: none; } /* die Sprache steht auch unten im Fuß */
+  [data-fokus="1"] .menue { flex-wrap: nowrap; }
+  [data-fokus="1"] .menue .ausklapp > button { padding: .38rem .55rem; }
+  [data-fokus="1"] .thema-schalter { margin-left: auto; }
+  [data-fokus="1"] .suchleiste { order: 5; }
+  [data-fokus="1"] .suchleiste input { width: 100%; }
+  [data-fokus="1"] .kopfzeile .lernbalken { margin: 0; }
+  .uebungsfenster.mit-skizze { grid-template-columns: minmax(0, 1fr); }
+  .uebungsfenster .aufgabe { padding: 1.1rem 1.1rem .9rem; }
+  .uebungsfenster .frage { font-size: 1.2rem; }
+  .uebungsmodell .ansicht3d-eingebettet .ansicht3d canvas { height: 280px; }
+}
+@media (max-width: 560px) {
+  /* Am Handy: Beschriftung und Feld in einer Zeile, der Regler darunter in voller Breite */
+  .arbeitsfenster .zeile { grid-template-columns: minmax(0, 1fr) 140px; padding-top: .45rem; }
+  .arbeitsfenster .zeile .regler { grid-column: 1 / -1; }
+  .arbeitsfenster .zeile:has(select) .feld { grid-column: 2; }
+  .arbeitsfenster .zeile input:not(.regler), .arbeitsfenster .zeile select { font-size: 1rem; } /* unter 16px zoomt das iPhone hinein */
+  .ansicht3d-eingebettet .ansicht3d canvas { height: 240px; }
+}
+@media print { .uebungsfenster, .uebungsfenster.mit-skizze { display: block; } .nebenknoepfe { display: none; } }
+
+/* Feinschliff Rechner und Übung */
+[data-fokus="1"] sub { font-size: .7em; line-height: 0; }
+[data-fokus="1"] .steuerleiste { margin-left: auto; }
+.loesungsbereich .ausgabe .werte { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.arbeitsfenster .ansicht3d-eingebettet .ansicht3d canvas { height: 380px; }
+@media (max-width: 900px) {
+  [data-fokus="1"] .kopf { gap: .5rem .4rem; }
+  [data-fokus="1"] .menue { gap: 0; }
+  [data-fokus="1"] .serie-anzeige { padding: .25rem .4rem; }
+}
+@media (max-width: 560px) {
+  .arbeitsfenster .ansicht3d-eingebettet .ansicht3d canvas { height: 240px; }
+  .kopf-aktionen { width: 100%; }
+  .kopf-aktionen .knopf { flex: 1 1 auto; justify-content: center; padding: .5rem .6rem; font-size: .84rem; white-space: nowrap; }
+  /* Einklapp-Pfeil oben rechts in die Ecke, die Schalter darunter in eine Reihe */
+  .arbeitsfenster { position: relative; }
+  .arbeitsfenster-kopf .klapp-knopf { position: absolute; right: 1rem; top: .9rem; }
+  [data-fokus="1"] .steuerleiste { margin-left: 0; gap: .4rem .7rem; }
+}
+@media (min-width: 901px) and (max-width: 1200px) {
+  [data-fokus="1"] .kopf { gap: .8rem; padding-left: 1.4rem; padding-right: 1.4rem; }
+  [data-fokus="1"] .suchleiste input { width: 140px; }
+}
+@media (max-width: 380px) { [data-fokus="1"] .menue .ausklapp > button { padding: .38rem .35rem; } }
+@media print { .arbeitsfenster { display: none; } } /* die Eingaben stehen im Ausdruck als Tabelle beim Ergebnis */

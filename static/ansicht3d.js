@@ -305,10 +305,10 @@
 
   Ansicht.prototype.zielKamera = function (art) {
     const L = this.b ? Math.max(this.b.L, 0.5) : 4;
-    const ziel = [L * 0.45, 0.0, 0.04 * L];
+    const ziel = [L * 0.45, 0.03 * L, 0.04 * L];
     if (art === "vorne") return { yaw: 0, pitch: 0.02, dist: 1.45 * L, ziel: ziel };
     if (art === "oben") return { yaw: 0, pitch: 1.45, dist: 1.5 * L, ziel: ziel };
-    return { yaw: -0.6, pitch: 0.38, dist: 1.3 * L, ziel: ziel };
+    return { yaw: -0.6, pitch: 0.38, dist: 1.42 * L, ziel: ziel };
   };
   Ansicht.prototype.standard = function () {
     this.kamera = this.zielKamera("schraeg");
@@ -372,7 +372,14 @@
       w = {};
       new FormData(this.formular).forEach(function (v, k) { w[k] = v; });
     }
+    const alteLaenge = this.b ? Math.max(this.b.L, 0.5) : null;
     this.b = beschreibung(this.thema, w || {});
+    if (alteLaenge) {
+      // Neue Trägerlänge: Kamera im gleichen Verhältnis mitnehmen, damit alles im Bild bleibt
+      const f = Math.max(this.b.L, 0.5) / alteLaenge;
+      this.kamera.dist *= f;
+      this.kamera.ziel = mul(this.kamera.ziel, f);
+    }
     // Schalter nur für vorhandene Lasten zeigen
     const l = this.b.lasten;
     const da = { F: l.F && l.F.wert, q: l.q && l.q.wert && l.q.x2 > l.q.x1, M: l.M && l.M.wert, lager: true, masse: true };
