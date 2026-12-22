@@ -6,22 +6,23 @@
 <div class="kopfzeile">
   <div>
     <h1>{{ t(modul.TITEL) }}</h1>
-    <p class="lead" style="margin:0 0 .6rem">{{ t(modul.KURZ) }}</p>
-    <div class="lernbalken kein-druck" data-thema="{{ kurzname }}" data-uebung="{{ 1 if modul.erzeuge_uebung is defined else 0 }}"></div>
+    <p class="lead">{{ t(modul.KURZ) }}</p>
   </div>
-  <div>
-    <button class="knopf hell" type="button" onclick="window.print()">{{ t("⤓ Als PDF speichern") }}</button>
+  <div class="lernbalken kein-druck" data-thema="{{ kurzname }}" data-uebung="{{ 1 if modul.erzeuge_uebung is defined else 0 }}"></div>
+  <div class="kopf-aktionen">
+    <button class="knopf leise" type="button" onclick="window.print()">{{ t("⤓ Als PDF speichern") }}</button>
     {% if modul.erzeuge_uebung is defined %}
-      <a class="knopf akzent" href="{{ url_for('uebung', kurzname=kurzname) }}">{{ t("✎ Übungsaufgabe starten") }}</a>
+      <a class="knopf hell" href="{{ url_for('uebung', kurzname=kurzname) }}">{{ t("✎ Übungsaufgabe starten") }}</a>
     {% endif %}
   </div>
 </div>
 
 {% set mit3d = kurzname in ['kragtraeger', 'biegung'] %}
+{% set mitskizze = not mit3d and modul.erzeuge_skizze is defined %}
 {# Ein Fenster für Modell und Eingabe. Darunter Ergebnis und Rechenweg. #}
-<section class="karte arbeitsfenster{% if mit3d %} mit-3d{% endif %}" data-klappbar="eingabe">
+<section class="karte arbeitsfenster{% if mit3d or mitskizze %} mit-3d{% endif %}" data-klappbar="eingabe">
   <div class="arbeitsfenster-kopf klapp-kopf">
-    <h2><span class="nr">1</span>{{ t("Eingabe") }}{% if mit3d %} {{ t("und Modell") }}{% endif %}</h2>
+    <h2><span class="nr">1</span>{{ t("Eingabe") }}{% if mit3d or mitskizze %} {{ t("und Modell") }}{% endif %}</h2>
     <div class="steuerleiste kein-druck">
       <span class="live-status" id="livestatus" data-laedt="{{ t('rechnet …') }}" data-ok="{{ t('✓ berechnet') }}"
             data-falsch="{{ t('✗ Eingabe prüfen') }}" data-fehler="{{ t('Live-Rechnung nicht möglich, bitte „Berechnen“ klicken') }}"></span>
@@ -29,18 +30,20 @@
         <button type="button" data-anzeige="sofort" title="{{ t('Ergebnis direkt unter der Eingabe zeigen') }}">{{ t("Lösung zeigen") }}</button>
         <button type="button" data-anzeige="ueben" title="{{ t('Lösung erst unter dem Rechenweg und nur auf Wunsch zeigen') }}">{{ t("Lösung verbergen") }}</button>
       </div>
-      {% if mit3d %}<button type="button" class="modell-knopf" id="modellknopf" aria-pressed="true" title="{{ t('3D-Modell ein- oder ausblenden') }}">🧊 {{ t("Modell") }}</button>{% endif %}
+      {% if mit3d or mitskizze %}<button type="button" class="modell-knopf" id="modellknopf" aria-pressed="true"{% if mit3d %} title="{{ t('3D-Modell ein- oder ausblenden') }}"{% endif %}>{{ t("Modell") }}</button>{% endif %}
       <a class="sprung-ergebnis" href="#loesung">{{ t("↓ Zum Ergebnis") }}</a>
     </div>
   </div>
   <div class="arbeitsfenster-inhalt">
-    {% if mit3d %}<div class="fenster-modell">{% set werte3d = none %}{% set eingebettet = true %}{% include "_ansicht3d.html" %}</div>{% endif %}
+    {% if mit3d %}<div class="fenster-modell">{% set werte3d = none %}{% set eingebettet = true %}{% include "_ansicht3d.html" %}</div>
+    {% elif mitskizze %}{# Skizze neben der Eingabe; die Daten holt static/fachwerk.js aus dem Rechenweg #}
+    <div class="fenster-modell"><div class="fw-ansicht kein-druck" data-modus="aufgabe" data-quelle="rechenwegbereich"><div class="fw-flaeche"></div></div></div>{% endif %}
     <div class="fenster-eingabe eingabe">
     <form method="post" id="eingabeformular" data-thema="{{ kurzname }}">
       {% for feld in modul.EINGABEN %}
         {% set naechste = modul.EINGABEN[loop.index] if not loop.last else none %}
         <div class="zeile g-{{ feld.gruppe or 'keine' }}{% if loop.first or loop.previtem.gruppe != feld.gruppe %} erste{% endif %}{% if not naechste or naechste.gruppe != feld.gruppe %} letzte{% endif %}">
-          <label for="{{ feld.name }}">{{ t(feld.label) }}</label>
+          <label for="{{ feld.name }}">{{ t(feld.label)|indizes }}</label>
           <div class="feld">
             {% if feld.art == 'auswahl' %}
               <select id="{{ feld.name }}" name="{{ feld.name }}">

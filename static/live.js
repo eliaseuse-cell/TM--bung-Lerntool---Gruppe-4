@@ -10,23 +10,45 @@
   let anfrageNr = 0;
   let vomNutzer = false; // erst eigene Eingaben zählen als Lernen, nicht das bloße Öffnen der Seite
 
+  // Gefüllter Teil des Schiebereglers (--p in Prozent, gezeichnet in style.css)
+  function fuelle(regler) {
+    const von = parseFloat(regler.min), bis = parseFloat(regler.max);
+    regler.style.setProperty("--p", (100 * (regler.value - von)) / (bis - von) + "%");
+  }
+
   // Schieberegler → Textfeld (mit Komma, wie in Deutschland üblich)
   formular.querySelectorAll("input.regler").forEach(function (regler) {
     const feld = document.getElementById(regler.dataset.fuer);
+    fuelle(regler);
     regler.addEventListener("input", function () {
       feld.value = String(regler.value).replace(".", ",");
+      fuelle(regler);
       planeBerechnung();
     });
     // Textfeld → Schieberegler
     feld.addEventListener("input", function () {
       const zahl = parseFloat(feld.value.replace(",", "."));
       if (!isNaN(zahl)) regler.value = zahl;
+      fuelle(regler);
     });
   });
 
   formular.querySelectorAll("input:not(.regler), select").forEach(function (el) {
     el.addEventListener("input", planeBerechnung);
     el.addEventListener("change", planeBerechnung);
+  });
+
+  // Zügig eintragen: Beim Hineingehen ist der alte Wert markiert, Enter springt ins nächste Feld.
+  // Im letzten Feld rechnet Enter wie gewohnt.
+  const felder = Array.from(formular.querySelectorAll("input:not(.regler), select"));
+  felder.forEach(function (el, i) {
+    if (el.tagName !== "INPUT") return;
+    el.addEventListener("focus", function () { el.select(); });
+    el.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" || !felder[i + 1]) return;
+      e.preventDefault();
+      felder[i + 1].focus();
+    });
   });
 
   function planeBerechnung() {

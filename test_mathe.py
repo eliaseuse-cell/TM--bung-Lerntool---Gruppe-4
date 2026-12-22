@@ -1,7 +1,7 @@
 """Tests für die Formeldarstellung (mathe.py)."""
 import unittest
 
-from mathe import indizes, mathe
+from mathe import groessen, indizes, mathe
 
 
 class TestMathe(unittest.TestCase):
@@ -32,6 +32,12 @@ class TestMathe(unittest.TestCase):
     def test_html_wird_maskiert(self):
         self.assertNotIn("<script>", mathe("<script> = 1"))
         self.assertEqual(str(indizes("B_z aus ΣM")), "B<sub>z</sub> aus ΣM")
+
+    def test_groessen_im_aufgabentext(self):
+        html = str(groessen("Länge L = 2,50 m. Last q = 5,00 kN/m und n = 6 Felder <b>."))
+        self.assertIn('<strong class="groesse">L = 2,50 m</strong>.', html)
+        self.assertIn('<strong class="groesse">q = 5,00 kN/m</strong>', html)
+        self.assertIn('<strong class="groesse">n = 6</strong> Felder &lt;b&gt;', html)
 
 
 if __name__ == "__main__":

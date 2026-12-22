@@ -6,55 +6,60 @@
   <a href="{{ url_for('uebersicht') }}">{{ t("Themenübersicht") }}</a></p>
 <div class="kopfzeile">
   <h1>{{ t("Übungsaufgabe") }}: {{ t(modul.TITEL) }}</h1>
-  <div class="fortschritt">
-    <span>{{ t("Serie") }}: <span class="punkte">{% for i in range(3) %}<i class="{{ '' if i < serie else 'leer' }}"></i>{% endfor %}</span></span>
-    <span>{{ fortschritt.richtig }} {{ t("von") }} {{ fortschritt.versuche }} {{ t("richtig") }}</span>
-    {% if fortschritt.versuche %}<span class="balken" title="{{ t('Trefferquote') }}"><div style="width:{{ (100 * fortschritt.richtig / fortschritt.versuche)|round|int }}%"></div></span>{% endif %}
-    <div class="lernbalken kein-druck" data-thema="{{ kurzname }}" data-uebung="1"></div>
+  <div class="lernbalken kein-druck" data-thema="{{ kurzname }}" data-uebung="1"></div>
+  <div class="niveauwahl" role="group" aria-label="{{ t('Schwierigkeit:') }}">
+    {% for kurz, name, text in niveaus %}
+      <a href="{{ url_for('uebung', kurzname=kurzname, niveau=kurz) }}" class="{{ 'aktiv' if kurz == niveau else '' }}" title="{{ t(text) }}">{{ t(name) }}</a>
+    {% endfor %}
   </div>
 </div>
 
-<div class="niveauwahl">
-  <strong style="align-self:center;margin-right:.3rem">{{ t("Schwierigkeit:") }}</strong>
-  {% for kurz, name, text in niveaus %}
-    <a href="{{ url_for('uebung', kurzname=kurzname, niveau=kurz) }}" class="{{ 'aktiv' if kurz == niveau else '' }}" title="{{ t(text) }}">{{ t(name) }}</a>
-  {% endfor %}
-</div>
-
+{# Links Aufgabe und Antwort, rechts die Skizze: beim Rechnen ist beides gleichzeitig zu sehen. #}
+{% set mit3d = kurzname in ['kragtraeger', 'biegung'] %}
+{% set richtig = rueckmeldung and rueckmeldung.richtig %}
+<div class="uebungsfenster{% if mit3d or modul.erzeuge_skizze is defined %} mit-skizze{% endif %}">
 <section class="karte aufgabe">
-  <span class="badge">{{ t("Niveau") }}: {{ t(niveau|capitalize) }}</span>
-  <p style="font-size:1.05rem;margin:.7rem 0">{{ t(aufgabe.text) }}</p>
-  <p class="frage"><strong>{{ t(aufgabe.frage) }}</strong></p>
+  <p class="aufgabentext">{{ t(aufgabe.text)|groessen }}</p>
+  <p class="frage"><strong>{{ t(aufgabe.frage)|indizes }}</strong></p>
   <form method="post">
-    <label for="antwort" style="font-weight:600">{{ t("Ihr Ergebnis") }}</label>
-    <div class="antwortfeld">
-      <input id="antwort" name="antwort" value="{{ antwort }}" inputmode="decimal" autocomplete="off" autofocus
-             class="{{ 'falsch' if rueckmeldung and not rueckmeldung.richtig else '' }}" style="font-size:1.2rem;text-align:right">
-      <span class="einheit" style="font-size:1rem">{{ aufgabe.einheit }}</span>
+    <label for="antwort">{{ t("Dein Ergebnis") }}</label>
+    <div class="antwortzeile">
+      <div class="antwortfeld{{ ' falsch' if rueckmeldung and not richtig else '' }}{{ ' richtig' if richtig else '' }}">
+        <input id="antwort" name="antwort" value="{{ antwort }}" inputmode="decimal" autocomplete="off" autofocus>
+        <span class="einheit">{{ aufgabe.einheit }}</span>
+      </div>
+      {# Der erste Knopf gilt für die Enter-Taste: erst prüfen, nach der richtigen Antwort gleich weiter. #}
+      {% if richtig %}<button class="knopf" type="submit" name="neu">{{ t("↻ Neue Aufgabe") }}</button>
+      {% else %}<button class="knopf" type="submit" name="pruefen">{{ t("✓ Prüfen") }}</button>{% endif %}
     </div>
-    <p class="tipp" style="margin-top:0">{{ t("Toleranz") }}: ± {{ (aufgabe.toleranz * 100)|round|int }} %. {{ t("Komma oder Punkt sind erlaubt.") }}</p>
-    <button class="knopf" type="submit" name="pruefen">{{ t("✓ Prüfen") }}</button>
-    <button class="knopf hell" type="submit" name="loesung">{{ t("Lösungsweg zeigen") }}</button>
-    <button class="knopf leise" type="submit" name="neu">{{ t("↻ Neue Aufgabe") }}</button>
-    <button class="knopf leise" type="button" onclick="window.print()">{{ t("⤓ Als PDF speichern") }}</button>
+    <p class="tipp">{{ t("Toleranz") }}: ± {{ (aufgabe.toleranz * 100)|round|int }} %. {{ t("Komma oder Punkt sind erlaubt.") }}</p>
+    {% if rueckmeldung %}
+      <div class="meldung {{ 'richtig' if richtig else 'fehler' }}" role="status" data-geuebt="1" {% if gezaehlt %}data-gezaehlt="{{ niveau }}" data-thema="{{ kurzname }}"{% endif %}>{{ t(rueckmeldung.text)|indizes }}</div>
+    {% endif %}
+    {% if aufstieg %}
+      <div class="meldung info kein-druck">
+        <strong>{{ t("Stark,") }} {{ serie }} {{ t("richtige Antworten in Folge!") }}</strong> {{ t("Bereit für die nächste Stufe?") }}
+        <a class="knopf akzent" href="{{ url_for('uebung', kurzname=kurzname, niveau=aufstieg) }}">{{ t("Weiter mit") }} „{{ t(aufstieg|capitalize) }}“</a>
+      </div>
+    {% endif %}
+    <div class="nebenknoepfe">
+      <button type="submit" name="loesung" formaction="#rechenweg">{{ t("Lösungsweg zeigen") }}</button>
+      {% if not richtig %}<button type="submit" name="neu">{{ t("↻ Neue Aufgabe") }}</button>{% endif %}
+      <button type="button" onclick="window.print()">{{ t("⤓ Als PDF speichern") }}</button>
+    </div>
   </form>
-  {% if rueckmeldung %}
-    <div class="meldung {{ 'richtig' if rueckmeldung.richtig else 'fehler' }}" data-geuebt="1" {% if gezaehlt %}data-gezaehlt="{{ niveau }}" data-thema="{{ kurzname }}"{% endif %}>{{ t(rueckmeldung.text) }}</div>
-  {% endif %}
-  {% if aufstieg %}
-    <div class="meldung info kein-druck">
-      <strong>{{ t("Stark,") }} {{ serie }} {{ t("richtige Antworten in Folge!") }}</strong> {{ t("Bereit für die nächste Stufe?") }}
-      <a class="knopf akzent" href="{{ url_for('uebung', kurzname=kurzname, niveau=aufstieg) }}">{{ t("Weiter mit") }} „{{ t(aufstieg|capitalize) }}“</a>
-    </div>
-  {% endif %}
+  <div class="fortschritt kein-druck">
+    <span>{{ t("Serie") }} <span class="punkte">{% for i in range(3) %}<i class="{{ '' if i < serie else 'leer' }}"></i>{% endfor %}</span></span>
+    <span>{{ fortschritt.richtig }} {{ t("von") }} {{ fortschritt.versuche }} {{ t("richtig") }}</span>
+  </div>
 </section>
 
 {% if modul.erzeuge_skizze is defined %}
   {% set folge = modul.erzeuge_skizze(aufgabe) %}{% set modus = 'aufgabe' %}{% include "_fachwerk_schritte.html" %}
+{% elif mit3d %}
+  <section class="karte uebungsmodell kein-druck">{% set werte3d = aufgabe.werte %}{% set eingebettet = true %}{% include "_ansicht3d.html" %}</section>
 {% endif %}
-{% if kurzname in ['kragtraeger', 'biegung'] %}
-  {% set werte3d = aufgabe.werte %}{% include "_ansicht3d.html" %}
-{% endif %}
+</div>
 
 {% if rechenweg %}
 <section id="rechenweg">

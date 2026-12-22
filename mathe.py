@@ -216,6 +216,17 @@ def indizes(text):
     return Markup(html)
 
 
+GROESSE = re.compile(r"(?<![\w])([A-Za-z]\w{0,3} = [−-]?\d+(?:[.,]\d+)?(?: (?:"
+                     + "|".join(sorted(map(re.escape, EINHEITEN), key=len, reverse=True)) + r")(?![\w/]))?)")
+
+
+def groessen(text):
+    """Für Aufgabentexte: gegebene Größen wie „F = 5,00 kN“ hervorheben (und nie umbrechen)."""
+    teile = GROESSE.split(str(text))
+    return Markup("".join(f'<strong class="groesse">{indizes(s)}</strong>' if i % 2 else str(indizes(s))
+                          for i, s in enumerate(teile)))
+
+
 def ist_text(abschnitt):
     """True, wenn ein Abschnitt Erklärtext ist (enthält ein richtiges Wort) und keine Formel."""
     for wort in STABART:  # „(Zug)“, „(Druck)“ gehören zur Formel
