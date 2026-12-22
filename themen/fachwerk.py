@@ -1,13 +1,18 @@
 # Rechenkern M05-BD1-2627
 """Thema 5: Ebenes Fachwerk, Stabkräfte nach dem Knotenpunktverfahren.
 
-Zwei Fachwerktypen mit wählbaren Abmessungen:
+Vier Fachwerktypen mit wählbaren Abmessungen:
 - "parallel": Parallelträger (Ober- und Untergurt, Pfosten, Diagonalen zur Mitte fallend)
 - "dreieck":  Dreiecksbinder (Satteldach) mit Pfosten und Diagonalen
+- "trapez":   Trapezträger ohne Pfosten (Obergurtknoten über den Feldmitten)
+- "wand":     Fachwerk an der Wand (oben Festlager, unten Rolle an der Wand)
+und als fünfte Möglichkeit
+- "frei":     eigenes Fachwerk, Knoten, Stäbe, Lager und Lasten werden als Text eingegeben.
 
-Lager: Festlager links unten (Knoten U0), Loslager rechts unten (Knoten Un).
-Lasten: senkrechte Knotenlast F an jedem Obergurtknoten und eine zusätzliche
-Einzellast (Fx, Fz) an einem wählbaren Untergurtknoten.
+Lager: Festlager links unten (Knoten U0), Loslager rechts unten (Knoten Un);
+beim Fachwerk an der Wand Festlager O0 und Wandrolle U0.
+Lasten: senkrechte Knotenlast F an jedem Ober- oder Untergurtknoten und eine
+zusätzliche Einzellast (Fx, Fz) an einem wählbaren Untergurtknoten.
 
 Vorzeichen: Knotenlasten F und Fz positiv nach unten, Fx positiv nach rechts.
 Stabkraft S positiv = Zug, negativ = Druck.
@@ -15,26 +20,41 @@ Stabkraft S positiv = Zug, negativ = Druck.
 
 import math
 import random
+import re
 
 TITEL = "Ebenes Fachwerk"
 KURZ = "Stabkräfte nach dem Knotenpunktverfahren, Zug-, Druck- und Nullstäbe"
 
+VORLAGE = {"typ": ["parallel", "dreieck", "trapez", "wand"]}  # Felder nur für die fertigen Fachwerktypen
+FREI = {"typ": ["frei"]}  # Felder nur für das eigene Fachwerk
+
 EINGABEN = [
     {"name": "typ", "gruppe": "traeger", "label": "Fachwerktyp", "art": "auswahl", "standard": "parallel",
-     "optionen": [("parallel", "Parallelträger"), ("dreieck", "Dreiecksbinder")]},
-    {"name": "n", "gruppe": "traeger", "label": "Anzahl Felder n (2 bis 8)", "art": "ganzzahl", "einheit": "–",
+     "optionen": [("parallel", "Parallelträger"), ("dreieck", "Dreiecksbinder"), ("trapez", "Trapezträger"),
+                  ("wand", "Fachwerk an der Wand"), ("frei", "Eigenes Fachwerk")]},
+    {"name": "n", "nur": VORLAGE, "gruppe": "traeger", "label": "Anzahl Felder n (2 bis 8)", "art": "ganzzahl", "einheit": "–",
      "standard": "4", "min": 2, "max": 8, "regler": (2, 8, 1)},
-    {"name": "a", "gruppe": "traeger", "label": "Feldweite a", "einheit": "m", "standard": "2", "min": 0, "min_inklusiv": False,
+    {"name": "a", "nur": VORLAGE, "gruppe": "traeger", "label": "Feldweite a", "einheit": "m", "standard": "2", "min": 0, "min_inklusiv": False,
      "regler": (0.5, 6, 0.5)},
-    {"name": "h", "gruppe": "traeger", "label": "Höhe h (beim Dreiecksbinder: Firsthöhe)", "einheit": "m", "standard": "2",
+    {"name": "h", "nur": VORLAGE, "gruppe": "traeger", "label": "Höhe h (beim Dreiecksbinder: Firsthöhe)", "einheit": "m", "standard": "2",
      "min": 0, "min_inklusiv": False, "regler": (0.5, 6, 0.5)},
-    {"name": "F", "gruppe": "einzellast", "label": "Last je Obergurtknoten F (nach unten +)", "einheit": "kN", "standard": "10", "regler": (-50, 50, 1)},
-    {"name": "k", "gruppe": "streckenlast", "label": "Zusatzlast an Untergurtknoten Nr. k", "art": "ganzzahl", "einheit": "–",
+    {"name": "gurt", "nur": VORLAGE, "gruppe": "einzellast", "label": "Last F wirkt an", "art": "auswahl", "standard": "obergurt",
+     "optionen": [("obergurt", "Obergurtknoten"), ("untergurt", "Untergurtknoten (ohne Lager)")]},
+    {"name": "F", "nur": VORLAGE, "gruppe": "einzellast", "label": "Last je Gurtknoten F (nach unten +)", "einheit": "kN", "standard": "10", "regler": (-50, 50, 1)},
+    {"name": "k", "nur": VORLAGE, "gruppe": "streckenlast", "label": "Zusatzlast an Untergurtknoten Nr. k", "art": "ganzzahl", "einheit": "–",
      "standard": "1", "min": 0, "regler": (0, 8, 1)},
-    {"name": "Fx", "gruppe": "streckenlast", "label": "Zusatzlast Fx (nach rechts +)", "einheit": "kN", "standard": "0",
+    {"name": "Fx", "nur": VORLAGE, "gruppe": "streckenlast", "label": "Zusatzlast Fx (nach rechts +)", "einheit": "kN", "standard": "0",
      "regler": (-50, 50, 1)},
-    {"name": "Fz", "gruppe": "streckenlast", "label": "Zusatzlast Fz (nach unten +)", "einheit": "kN", "standard": "0",
+    {"name": "Fz", "nur": VORLAGE, "gruppe": "streckenlast", "label": "Zusatzlast Fz (nach unten +)", "einheit": "kN", "standard": "0",
      "regler": (-50, 50, 1)},
+    {"name": "knoten", "nur": FREI, "gruppe": "traeger", "label": "Knoten: Name x z (in m, z nach oben)", "art": "text",
+     "standard": "A 0 0; B 4 0; C 2 2"},
+    {"name": "staebe", "nur": FREI, "gruppe": "traeger", "label": "Stäbe: Knoten-Knoten", "art": "text",
+     "standard": "A-B; A-C; B-C"},
+    {"name": "lager", "nur": FREI, "gruppe": "moment", "label": "Lager: Knoten und fest, los oder wand", "art": "text",
+     "standard": "A fest; B los"},
+    {"name": "lasten", "nur": FREI, "leer_erlaubt": True, "gruppe": "einzellast", "label": "Lasten: Knoten Fx Fz (in kN, rechts +, unten +)", "art": "text",
+     "standard": "C 0 10"},
 ]
 
 ERKLAERUNG = [
@@ -48,6 +68,10 @@ ERKLAERUNG = [
      "Ergebnis bedeutet Zug, ein negatives Druck."),
     ("Nullstab", "Ein Stab ohne Kraft. Beispiel: Treffen sich an einem unbelasteten Knoten zwei Stäbe "
      "auf einer Linie und ein dritter Stab, so ist der dritte ein Nullstab."),
+    ("Lagerarten", "Festlager: hält waagerecht und senkrecht (2-wertig). Loslager: hält nur senkrecht (1-wertig). "
+     "Rolle an der Wand: hält nur waagerecht (1-wertig)."),
+    ("Nicht einfache Fachwerke", "Manchmal hat jeder Knoten mehr als zwei unbekannte Stäbe. Dann werden die "
+     "Gleichungen aller übrigen Knoten zusammen als Gleichungssystem gelöst. Von Hand hilft hier der Ritterschnitt."),
     ("Vorgehen in vier Schritten", "1. Prüfen, ob das Fachwerk statisch bestimmt ist. 2. Lagerkräfte aus "
      "ΣM = 0, ΣF_z = 0 und ΣF_x = 0. 3. Am Auflager beginnen und Knoten für Knoten freischneiden. "
      "4. Vorzeichen deuten: plus = Zug, minus = Druck, null = Nullstab."),
@@ -57,6 +81,7 @@ QUELLE = ("Gross, D.; Hauger, W.; Schröder, J.; Wall, W. A.: Technische Mechani
           "ISBN 978-3-662-69442-8. "
           "Volz, M.: Technische Mechanik 1 – Statik starrer Körper. Vorlesungsbegleitende Unterlagen. THWS, Fakultät für Architektur und Bauingenieurwesen, Kapitel 3.1 „Das Lager oder Auflager“ und 3.2 „Statisch bestimmte Lagerung eines starren Körpers“ (Lagerkräfte), Kapitel 5.2 „Ideale Fachwerke“: statische Bestimmtheit S. 5-12/5-13, Knotenpunktverfahren S. 5-19, Nullstäbe S. 5-21/5-22 (Stand 21.11.2026).")
 
+BEWEGLICH = "Das Fachwerk ist beweglich (kinematisch), obwohl die Anzahl der Stäbe und Lager passen kann."
 NULL_GRENZE = 1e-6  # kN, darunter gilt ein Stab als Nullstab
 
 
@@ -69,15 +94,85 @@ def formatiere(zahl, stellen=2):
 
 def pruefe_werte(werte):
     """Gibt eine Liste mit Fehlermeldungen zurück (leer = alles in Ordnung)."""
+    if werte["typ"] == "frei":
+        return lies_eigenes_fachwerk(werte)[4]
     fehler = []
     n = int(werte["n"])
-    if werte["typ"] not in ("parallel", "dreieck"):
+    if werte["typ"] not in ("parallel", "dreieck", "trapez", "wand"):
         fehler.append("Unbekannter Fachwerktyp.")
     if werte["typ"] == "dreieck" and n % 2 != 0:
         fehler.append("Der Dreiecksbinder braucht eine gerade Anzahl Felder (2, 4, 6 oder 8).")
     if int(werte["k"]) > n:
         fehler.append(f"Den Untergurtknoten U{int(werte['k'])} gibt es nicht. Erlaubt ist k = 0 bis {n}.")
     return fehler
+
+
+# ---------------------------------------------------------------------------
+# Eigenes Fachwerk: Texteingabe lesen
+# ---------------------------------------------------------------------------
+LAGERARTEN = {"fest": [("x", 1.0, 0.0), ("z", 0.0, 1.0)], "los": [("z", 0.0, 1.0)], "wand": [("x", 1.0, 0.0)]}
+LAGERNAMEN = {"fest": "Festlager", "los": "Loslager", "wand": "Wandrolle"}
+MAX_KNOTEN = 30
+
+
+def teile_eintraege(text):
+    """Zerlegt „A 0 0; B 4 0“ in [["A", "0", "0"], ["B", "4", "0"]]. Trennung mit ; oder neuer Zeile."""
+    return [eintrag.split() for eintrag in re.split(r"[;\n]", text) if eintrag.strip()]
+
+
+def lies_zwei_zahlen(teile):
+    """Liest zwei Zahlen (Komma oder Punkt) aus [Name, Zahl, Zahl]. Gibt None zurück, wenn es nicht passt."""
+    if len(teile) != 3:
+        return None
+    try:
+        zahlen = (float(teile[1].replace(",", ".")), float(teile[2].replace(",", ".")))
+    except ValueError:
+        return None
+    return zahlen if all(math.isfinite(z) for z in zahlen) else None
+
+
+def lies_eigenes_fachwerk(werte):
+    """Liest die vier Textfelder. Gibt (knoten, staebe, lager, lasten, fehler) zurück."""
+    knoten, staebe, lager, lasten, fehler = {}, [], [], {}, []
+    for teile in teile_eintraege(werte["knoten"]):
+        punkt = lies_zwei_zahlen(teile)
+        if punkt is None or "-" in teile[0]:
+            fehler.append(f"Knoten „{' '.join(teile)}“ ist nicht lesbar. Beispiel: A 0 2,5")
+        elif teile[0] in knoten or punkt in knoten.values():
+            fehler.append(f"Den Knoten {teile[0]} (oder seine Lage) gibt es doppelt.")
+        else:
+            knoten[teile[0]] = punkt
+    if len(knoten) > MAX_KNOTEN:
+        fehler.append(f"Es sind höchstens {MAX_KNOTEN} Knoten möglich.")
+    for teile in teile_eintraege(werte["staebe"]):
+        enden = tuple("".join(teile).replace("–", "-").split("-"))
+        if len(enden) != 2 or enden[0] == enden[1] or enden[0] not in knoten or enden[1] not in knoten:
+            fehler.append(f"Stab „{' '.join(teile)}“ passt nicht zu den Knoten. Beispiel: A-B")
+        elif enden in staebe or enden[::-1] in staebe:
+            fehler.append(f"Den Stab {stabname(enden)} gibt es doppelt.")
+        else:
+            staebe.append(enden)
+    for teile in teile_eintraege(werte["lager"]):
+        if len(teile) != 2 or teile[0] not in knoten or teile[1].lower() not in LAGERARTEN:
+            fehler.append(f"Lager „{' '.join(teile)}“ ist nicht lesbar. Beispiel: A fest (oder los, wand)")
+        elif teile[0] in [name for name, _ in lager]:
+            fehler.append(f"Am Knoten {teile[0]} gibt es schon ein Lager.")
+        else:
+            lager.append((teile[0], teile[1].lower()))
+    for teile in teile_eintraege(werte["lasten"]):
+        kraft = lies_zwei_zahlen(teile)
+        if kraft is None or teile[0] not in knoten:
+            fehler.append(f"Last „{' '.join(teile)}“ ist nicht lesbar. Beispiel: A 0 10")
+        else:
+            fx, fz = lasten.get(teile[0], (0.0, 0.0))
+            lasten[teile[0]] = (fx + kraft[0], fz - kraft[1])  # Eingabe nach unten +, intern nach oben +
+    if not fehler:
+        k, s, r = len(knoten), len(staebe), sum(len(LAGERARTEN[art]) for _, art in lager)
+        if s + r > 2 * k:
+            fehler.append(f"Statisch unbestimmt: s + r = {s} + {r} ist größer als 2·k = {2 * k}. Es gibt zu viele Stäbe oder Lager.")
+        elif s + r < 2 * k:
+            fehler.append(f"Beweglich: s + r = {s} + {r} ist kleiner als 2·k = {2 * k}. Es fehlen Stäbe oder Lager.")
+    return knoten, staebe, lager, lasten, fehler
 
 
 # ---------------------------------------------------------------------------
@@ -95,7 +190,7 @@ def erzeuge_geometrie(typ, n, a, h):
     for i in range(n):
         staebe.append((f"U{i}", f"U{i + 1}"))
 
-    if typ == "parallel":
+    if typ in ("parallel", "wand"):
         for i in range(n + 1):
             knoten[f"O{i}"] = (i * a, h)
         for i in range(n):
@@ -103,10 +198,18 @@ def erzeuge_geometrie(typ, n, a, h):
         for i in range(n + 1):
             staebe.append((f"U{i}", f"O{i}"))
         for i in range(n):
-            if i < n / 2:
+            if typ == "parallel" and i < n / 2:
                 staebe.append((f"O{i}", f"U{i + 1}"))
             else:
                 staebe.append((f"U{i}", f"O{i + 1}"))
+    elif typ == "trapez":  # Obergurtknoten O1 bis On über den Feldmitten
+        for i in range(1, n + 1):
+            knoten[f"O{i}"] = ((i - 0.5) * a, h)
+        for i in range(1, n):
+            staebe.append((f"O{i}", f"O{i + 1}"))
+        for i in range(1, n + 1):
+            staebe.append((f"U{i - 1}", f"O{i}"))
+            staebe.append((f"O{i}", f"U{i}"))
     else:  # Dreiecksbinder
         L = n * a
         for i in range(1, n):
@@ -130,11 +233,24 @@ def stabname(stab):
     return f"{stab[0]}–{stab[1]}"
 
 
+def erzeuge_lager(typ, n):
+    """Lager als Liste (Knoten, Art). Art: fest, los oder wand."""
+    if typ == "wand":
+        return [("O0", "fest"), ("U0", "wand")]
+    return [("U0", "fest"), (f"U{n}", "los")]
+
+
 def erzeuge_lasten(werte, knoten):
     """Knotenlasten als Dictionary Name -> (Fx, Fz), Fz nach oben positiv."""
     lasten = {}
+    untergurt = werte.get("gurt") == "untergurt"
+    lagerknoten = [name for name, _ in erzeuge_lager(werte["typ"], int(werte["n"]))]
     for name in knoten:
-        if name.startswith("O") and werte["F"] != 0:
+        if untergurt:
+            belastet = name.startswith("U") and name not in lagerknoten
+        else:
+            belastet = name.startswith("O") and name not in lagerknoten
+        if belastet and werte["F"] != 0:
             lasten[name] = (0.0, -werte["F"])
     k = f"U{int(werte['k'])}"
     if werte["Fx"] != 0 or werte["Fz"] != 0:
@@ -146,17 +262,43 @@ def erzeuge_lasten(werte, knoten):
 # ---------------------------------------------------------------------------
 # Lagerkräfte und Stabkräfte
 # ---------------------------------------------------------------------------
-def berechne_lagerkraefte(knoten, lasten, n):
-    """Lagerkräfte aus den drei Gleichgewichtsbedingungen.
-    Festlager U0: A_x, A_z; Loslager Un: B_z (z nach oben +)."""
-    L = knoten[f"U{n}"][0]
-    summe_fx = sum(fx for fx, _ in lasten.values())
-    summe_fz = sum(fz for _, fz in lasten.values())
-    moment_um_a = sum(knoten[k][0] * fz - knoten[k][1] * fx for k, (fx, fz) in lasten.items())
-    B_z = -moment_um_a / L
-    A_z = -summe_fz - B_z
-    A_x = -summe_fx
-    return A_x, A_z, B_z
+def erzeuge_reaktionen(lager):
+    """Unbekannte Lagerkräfte als Liste (Name, Knoten, x-Richtung, z-Richtung), z. B. ("A_x", "U0", 1, 0)."""
+    reaktionen = []
+    for i, (knoten, art) in enumerate(lager):
+        for achse, ex, ez in LAGERARTEN[art]:
+            reaktionen.append((f"{chr(65 + i)}_{achse}", knoten, ex, ez))
+    return reaktionen
+
+
+def loese_gleichungssystem(A, b):
+    """Lineares Gleichungssystem A·x = b nach Gauß (Zeilen dürfen überzählig sein).
+    Ist die Lösung nicht eindeutig, ist das Tragwerk beweglich."""
+    zeilen = [list(zeile) + [rechts] for zeile, rechts in zip(A, b)]
+    n = len(A[0])
+    for spalte in range(n):
+        pivot = max(range(spalte, len(zeilen)), key=lambda z: abs(zeilen[z][spalte]), default=None)
+        if pivot is None or abs(zeilen[pivot][spalte]) < 1e-9:
+            raise ValueError(BEWEGLICH)
+        zeilen[spalte], zeilen[pivot] = zeilen[pivot], zeilen[spalte]
+        for z in range(len(zeilen)):
+            if z != spalte:
+                faktor = zeilen[z][spalte] / zeilen[spalte][spalte]
+                zeilen[z] = [wert - faktor * p for wert, p in zip(zeilen[z], zeilen[spalte])]
+    return [zeilen[i][n] / zeilen[i][i] for i in range(n)]
+
+
+def berechne_lagerkraefte(knoten, lasten, reaktionen):
+    """Lagerkräfte aus ΣF_x = 0, ΣF_z = 0 und ΣM = 0 am ganzen Fachwerk (nur bei drei Lagerkräften).
+    Gibt ein Dictionary Name -> Kraft zurück (nach rechts bzw. nach oben positiv)."""
+    x0, z0 = knoten[reaktionen[0][1]]  # Bezugspunkt für das Moment: erstes Lager
+    A = [[ex for _, _, ex, _ in reaktionen],
+         [ez for _, _, _, ez in reaktionen],
+         [(knoten[k][0] - x0) * ez - (knoten[k][1] - z0) * ex for _, k, ex, ez in reaktionen]]
+    b = [-sum(fx for fx, _ in lasten.values()),
+         -sum(fz for _, fz in lasten.values()),
+         -sum((knoten[k][0] - x0) * fz - (knoten[k][1] - z0) * fx for k, (fx, fz) in lasten.items())]
+    return {name: kraft for (name, _, _, _), kraft in zip(reaktionen, loese_gleichungssystem(A, b))}
 
 
 def richtung(knoten, von, nach):
@@ -183,57 +325,94 @@ def gleichung_text(glieder, rest):
     return (text or "0") + " = 0"
 
 
-def loese_knotenpunktverfahren(knoten, staebe, aeussere_kraefte):
-    """Löst Knoten für Knoten. Gibt (stabkraefte, protokoll) zurück.
-    stabkraefte: Dictionary Stab -> S in kN
-    protokoll: Liste mit (Knoten, Gleichungen als Text, Ergebnisse)"""
-    stabkraefte = {}
+def groessenname(unbekannte):
+    """Name einer Unbekannten: Stab (Knoten1, Knoten2) oder Lagerkraft wie "A_x"."""
+    return unbekannte if isinstance(unbekannte, str) else f"S({stabname(unbekannte)})"
+
+
+def loese_knotenpunktverfahren(knoten, staebe, aeussere_kraefte, reaktionen=(), reihenfolge=None):
+    """Löst Knoten für Knoten. Gibt (ergebnisse, protokoll) zurück.
+    reaktionen: Lagerkräfte, die noch unbekannt sind (nur bei mehr als drei Lagerkräften).
+    ergebnisse: Dictionary Stab (oder Name der Lagerkraft) -> Kraft in kN
+    protokoll: Liste mit (Knotenliste, Gleichungen als Text, Ergebnisse)"""
+    ergebnisse = {}
     protokoll = []
+
+    def unbekannte_am(name):
+        """Unbekannte am Knoten mit ihrer Richtung: Liste (Unbekannte, x-Anteil, z-Anteil)."""
+        liste = []
+        for s in staebe:
+            if name in s and s not in ergebnisse:
+                liste.append((s, *richtung(knoten, name, s[1] if s[0] == name else s[0])))
+        for r_name, r_knoten, ex, ez in reaktionen:
+            if r_knoten == name and r_name not in ergebnisse:
+                liste.append((r_name, ex, ez))
+        return liste
+
+    def bekannte_kraft(name):
+        """Summe der bekannten Kräfte am Knoten: äußere Kräfte und schon berechnete Größen."""
+        fx, fz = aeussere_kraefte.get(name, (0.0, 0.0))
+        for s in staebe:
+            if name in s and s in ergebnisse:
+                ex, ez = richtung(knoten, name, s[1] if s[0] == name else s[0])
+                fx += ergebnisse[s] * ex
+                fz += ergebnisse[s] * ez
+        for r_name, r_knoten, ex, ez in reaktionen:
+            if r_knoten == name and r_name in ergebnisse:
+                fx += ergebnisse[r_name] * ex
+                fz += ergebnisse[r_name] * ez
+        return fx, fz
+
+    def gleichungen_am(name, unbekannt, fx, fz):
+        return [f"ΣF_{achse} = 0:  " + gleichung_text([(u[i], groessenname(u[0])) for u in unbekannt], rest)
+                for achse, rest, i in (("x", fx, 1), ("z", fz, 2))]
+
     # von links nach rechts (unten vor oben), damit die Lösung am Festlager beginnt und Schritt für Schritt wandert
-    offen = sorted(knoten, key=lambda k: (knoten[k][0], knoten[k][1]))
+    offen = reihenfolge or sorted(knoten, key=lambda k: (knoten[k][0], knoten[k][1]))
+    offen = list(offen)
     while offen:
         fortschritt = False
         for name in offen:
-            anliegend = [s for s in staebe if name in s]
-            unbekannt = [s for s in anliegend if s not in stabkraefte]
+            unbekannt = unbekannte_am(name)
             if len(unbekannt) > 2:
                 continue
-            # bekannte Kräfte am Knoten: äußere Kräfte + bekannte Stabkräfte
-            fx, fz = aeussere_kraefte.get(name, (0.0, 0.0))
-            for s in anliegend:
-                if s in stabkraefte:
-                    anderer = s[1] if s[0] == name else s[0]
-                    ex, ez = richtung(knoten, name, anderer)
-                    fx += stabkraefte[s] * ex
-                    fz += stabkraefte[s] * ez
-            koeff = []
-            for s in unbekannt:
-                anderer = s[1] if s[0] == name else s[0]
-                koeff.append(richtung(knoten, name, anderer))
-            ergebnis = {}
+            fx, fz = bekannte_kraft(name)
+            neu = {}
             if len(unbekannt) == 2:
-                (a11, a21), (a12, a22) = koeff
+                (u1, a11, a21), (u2, a12, a22) = unbekannt
                 det = a11 * a22 - a12 * a21
-                if abs(det) < 1e-12:
+                if abs(det) < 1e-9:
                     continue
-                s1 = (-fx * a22 + fz * a12) / det
-                s2 = (-fz * a11 + fx * a21) / det
-                ergebnis = {unbekannt[0]: s1, unbekannt[1]: s2}
+                neu = {u1: (-fx * a22 + fz * a12) / det, u2: (-fz * a11 + fx * a21) / det}
             elif len(unbekannt) == 1:
-                ex, ez = koeff[0]
-                ergebnis = {unbekannt[0]: -fx / ex if abs(ex) > abs(ez) else -fz / ez}
-            stabkraefte.update(ergebnis)
-            gleichungen = []
-            for achse, rest, idx in (("x", fx, 0), ("z", fz, 1)):
-                gleichungen.append(f"ΣF_{achse} = 0:  " + gleichung_text(
-                    [(k[idx], f"S({stabname(s)})") for s, k in zip(unbekannt, koeff)], rest))
-            protokoll.append((name, gleichungen, ergebnis))
+                u, ex, ez = unbekannt[0]
+                neu = {u: -fx / ex if abs(ex) > abs(ez) else -fz / ez}
+            protokoll.append(([name], gleichungen_am(name, unbekannt, fx, fz), neu))
+            ergebnisse.update(neu)
             offen.remove(name)
             fortschritt = True
             break
         if not fortschritt:
-            raise ValueError("Das Fachwerk lässt sich nicht Knoten für Knoten lösen.")
-    return stabkraefte, protokoll
+            # Kein Knoten mit höchstens zwei Unbekannten: alle übrigen Knoten zusammen lösen
+            alle = list(dict.fromkeys(u[0] for name in offen for u in unbekannte_am(name)))
+            A, b, texte = [], [], []
+            for name in offen:
+                am_knoten = unbekannte_am(name)
+                fx, fz = bekannte_kraft(name)
+                for i, rest in ((1, fx), (2, fz)):
+                    A.append([sum(u[i] for u in am_knoten if u[0] == x) for x in alle])
+                    b.append(-rest)
+                texte += [f"{name}: {zeile}" for zeile in gleichungen_am(name, am_knoten, fx, fz)]
+            neu = dict(zip(alle, loese_gleichungssystem(A, b)))
+            protokoll.append((offen, texte, neu))
+            ergebnisse.update(neu)
+            offen = []
+
+    # Kontrolle: Jeder Knoten muss im Gleichgewicht sein, sonst ist das Fachwerk beweglich.
+    grenze = 1e-6 * (1 + max((abs(f) for kraft in aeussere_kraefte.values() for f in kraft), default=0))
+    if any(math.hypot(*bekannte_kraft(name)) > grenze for name in knoten):
+        raise ValueError(BEWEGLICH)
+    return ergebnisse, protokoll
 
 
 def einordnen(S):
@@ -243,18 +422,37 @@ def einordnen(S):
     return "Zug" if S > 0 else "Druck"
 
 
-def _rechne(werte):
+def erzeuge_system(werte):
+    """Gibt (knoten, staebe, lager, lasten) für alle Fachwerktypen zurück."""
+    if werte["typ"] == "frei":
+        return lies_eigenes_fachwerk(werte)[:4]
     n = int(werte["n"])
     knoten, staebe = erzeuge_geometrie(werte["typ"], n, werte["a"], werte["h"])
-    lasten = erzeuge_lasten(werte, knoten)
-    A_x, A_z, B_z = berechne_lagerkraefte(knoten, lasten, n)
-    kraefte = dict(lasten)
-    fx, fz = kraefte.get("U0", (0.0, 0.0))
-    kraefte["U0"] = (fx + A_x, fz + A_z)
-    fx, fz = kraefte.get(f"U{n}", (0.0, 0.0))
-    kraefte[f"U{n}"] = (fx, fz + B_z)
-    stabkraefte, protokoll = loese_knotenpunktverfahren(knoten, staebe, kraefte)
-    return knoten, staebe, lasten, (A_x, A_z, B_z), stabkraefte, protokoll
+    return knoten, staebe, erzeuge_lager(werte["typ"], n), erzeuge_lasten(werte, knoten)
+
+
+def _rechne(werte):
+    """Gibt (knoten, staebe, lager, lasten, reaktionen, lagerkraefte, stabkraefte, protokoll) zurück."""
+    knoten, staebe, lager, lasten = erzeuge_system(werte)
+    reaktionen = erzeuge_reaktionen(lager)
+    reihenfolge = None
+    if werte["typ"] == "wand":  # am freien Ende beginnen
+        reihenfolge = sorted(knoten, key=lambda k: (-knoten[k][0], knoten[k][1]))
+    elif werte["typ"] == "frei":  # freie Knoten zuerst, Lagerknoten zuletzt
+        lagerknoten = [name for name, _ in lager]
+        reihenfolge = sorted(knoten, key=lambda k: (k in lagerknoten, knoten[k][0], knoten[k][1]))
+    if len(reaktionen) == 3:
+        lagerkraefte = berechne_lagerkraefte(knoten, lasten, reaktionen)
+        kraefte = dict(lasten)
+        for name, k, ex, ez in reaktionen:
+            fx, fz = kraefte.get(k, (0.0, 0.0))
+            kraefte[k] = (fx + lagerkraefte[name] * ex, fz + lagerkraefte[name] * ez)
+        stabkraefte, protokoll = loese_knotenpunktverfahren(knoten, staebe, kraefte, (), reihenfolge)
+    else:  # mehr als drei Lagerkräfte: sie ergeben sich erst an den Lagerknoten
+        ergebnisse, protokoll = loese_knotenpunktverfahren(knoten, staebe, lasten, reaktionen, reihenfolge)
+        lagerkraefte = {name: ergebnisse[name] for name, _, _, _ in reaktionen}
+        stabkraefte = {s: ergebnisse[s] for s in staebe}
+    return knoten, staebe, lager, lasten, reaktionen, lagerkraefte, stabkraefte, protokoll
 
 
 # ---------------------------------------------------------------------------
@@ -262,100 +460,148 @@ def _rechne(werte):
 # ---------------------------------------------------------------------------
 def ermittle_ergebnis_bd1(werte):
     """Berechnet Lagerkräfte und alle Stabkräfte."""
-    knoten, staebe, lasten, (A_x, A_z, B_z), stabkraefte, protokoll = _rechne(werte)
-    n = int(werte["n"])
-    tabelle = [
-        ("Lagerkraft A_x (Festlager U0, nach rechts +)", formatiere(A_x), "kN"),
-        ("Lagerkraft A_z (Festlager U0, nach oben +)", formatiere(A_z), "kN"),
-        (f"Lagerkraft B_z (Loslager U{n}, nach oben +)", formatiere(B_z), "kN"),
-    ]
+    knoten, staebe, lager, lasten, reaktionen, lagerkraefte, stabkraefte, protokoll = _rechne(werte)
+    arten = dict(lager)
+    tabelle = []
+    for name, k, ex, _ in reaktionen:
+        nach = "nach rechts +" if ex else "nach oben +"
+        tabelle.append((f"Lagerkraft {name} ({LAGERNAMEN[arten[k]]} {k}, {nach})", formatiere(lagerkraefte[name]), "kN"))
     for s in staebe:
         S = stabkraefte[s]
         tabelle.append((f"Stab {stabname(s)}  ({einordnen(S)})", formatiere(S), "kN"))
     return {
-        "A_x": A_x, "A_z": A_z, "B_z": B_z,
+        **lagerkraefte,
         "stabkraefte": {stabname(s): stabkraefte[s] for s in staebe},
         "art": {stabname(s): einordnen(stabkraefte[s]) for s in staebe},
         "tabelle": tabelle,
         "grafik": {"typ": "fachwerk", "knoten": knoten, "staebe": staebe,
-                   "kraefte": [stabkraefte[s] for s in staebe], "lasten": lasten, "n": n},
-        "loesungsfolge": erzeuge_loesungsfolge(knoten, staebe, lasten, (A_x, A_z, B_z),
-                                               stabkraefte, protokoll, n),
+                   "kraefte": [stabkraefte[s] for s in staebe], "lasten": lasten, "lager": lager},
+        "loesungsfolge": erzeuge_loesungsfolge(knoten, staebe, lager, lasten, reaktionen, lagerkraefte,
+                                               stabkraefte, protokoll),
     }
 
 
-def erzeuge_loesungsfolge(knoten, staebe, lasten, lagerkraefte, stabkraefte, protokoll, n):
+def beschreibe_lager(lager):
+    """Lager für die Zeichnung. „fest“ und „los“ nennen das erste bzw. zweite Lager, „liste“ alle mit ihrer Art."""
+    return {"fest": lager[0][0], "los": lager[-1][0], "liste": [{"knoten": k, "art": art} for k, art in lager]}
+
+
+def erzeuge_loesungsfolge(knoten, staebe, lager, lasten, reaktionen, lagerkraefte, stabkraefte, protokoll):
     """Daten für die Schritt-für-Schritt-Ansicht (static/fachwerk.js).
     Jeder Knoten-Schritt nennt den Knoten, die dort neu berechneten Stäbe und die Gleichungen."""
-    A_x, A_z, B_z = lagerkraefte
     schritte = []
-    for name, gleichungen, ergebnis in protokoll:
+    for namen, gleichungen, ergebnis in protokoll:
         if not ergebnis:
             continue
         schritte.append({
-            "knoten": name,
-            "neu": [stabname(s) for s in ergebnis],
+            "knoten": namen[0],
+            "alle": namen,  # mehrere Knoten, wenn ein Gleichungssystem gelöst wird
+            "neu": [stabname(u) for u in ergebnis if not isinstance(u, str)],
             "gleichungen": gleichungen,
-            "ergebnisse": [f"S({stabname(s)}) = {formatiere(S)} kN ({einordnen(S)})" for s, S in ergebnis.items()],
+            "ergebnisse": ergebnis_texte(ergebnis),
         })
     return {
         "knoten": {k: list(p) for k, p in knoten.items()},
         "staebe": [{"name": stabname(s), "von": s[0], "nach": s[1], "S": round(stabkraefte[s], 4),
                     "art": einordnen(stabkraefte[s])} for s in staebe],
         "lasten": {k: list(v) for k, v in lasten.items()},
-        "lager": {"fest": "U0", "los": f"U{n}", "A_x": round(A_x, 4), "A_z": round(A_z, 4), "B_z": round(B_z, 4)},
+        "lager": {**beschreibe_lager(lager), **{name: round(kraft, 4) for name, kraft in lagerkraefte.items()},
+                  "spaeter": len(reaktionen) != 3,
+                  "reaktionen": [{"name": name, "knoten": k, "achse": "x" if ex else "z",
+                                  "wert": round(lagerkraefte[name], 4)} for name, k, ex, _ in reaktionen]},
         "schritte": schritte,
     }
 
 
+def ergebnis_texte(ergebnis):
+    """Ergebniszeilen eines Knotens, z. B. „S(U0–U1) = 5,00 kN (Zug)“."""
+    return [f"{groessenname(u)} = {formatiere(wert)} kN" + ("" if isinstance(u, str) else f" ({einordnen(wert)})")
+            for u, wert in ergebnis.items()]
+
+
+def rechenweg_lagerkraefte(knoten, lager, lasten, reaktionen, lagerkraefte):
+    """Schritte für die Lagerkräfte, wenn es genau ein Festlager und ein weiteres einwertiges Lager gibt."""
+    f = formatiere
+    fest = next(k for k, art in lager if art == "fest")
+    x0, z0 = knoten[fest]
+    name, k, ex, _ = next(r for r in reaktionen if r[1] != fest)
+    # Hebelarm der gesuchten Kraft um das Festlager (Drehsinn der Lasten: rechtsdrehend +)
+    hebel = knoten[k][1] - z0 if ex else x0 - knoten[k][0]
+    moment, glieder = 0.0, []
+    for kn, (fx, fz) in lasten.items():
+        for kraft, arm in ((-fz, knoten[kn][0] - x0), (fx, knoten[kn][1] - z0)):
+            if abs(kraft) > 1e-9:
+                moment += kraft * arm
+                glieder.append(f"{klammer(kraft)} kN · {klammer(arm)} m")
+    schritte = [{
+        "titel": f"Lagerkraft {name} aus ΣM um {fest}",
+        "formel": f"{name} · Hebelarm = Σ(F_z,i · x_i) + Σ(F_x,i · z_i)  (x, z ab {fest}, Lasten nach unten und nach rechts +)",
+        "eingesetzt": f"{name} · {klammer(-hebel)} m = {' + '.join(glieder) or '0'}\n"
+                      f"{name} · {klammer(-hebel)} m = {f(moment)} kNm",
+        "ergebnis": f"{name} = {f(lagerkraefte[name])} kN",
+    }]
+    fest_x, fest_z = (r[0] for r in reaktionen if r[1] == fest)
+    summe_x = sum(fx for fx, _ in lasten.values())
+    summe_z = sum(-fz for _, fz in lasten.values())
+    bx, bz = (lagerkraefte[name], 0.0) if ex else (0.0, lagerkraefte[name])
+    schritte.append({
+        "titel": f"Lagerkraft {fest_z} aus ΣF_z = 0",
+        "formel": f"{fest_z} = ΣF_z,i" + ("" if ex else f" − {name}") + "  (Lasten nach unten +)",
+        "eingesetzt": f"{fest_z} = {f(summe_z)} kN" + ("" if ex else f" − {klammer(bz)} kN"),
+        "ergebnis": f"{fest_z} = {f(lagerkraefte[fest_z])} kN",
+    })
+    schritte.append({
+        "titel": f"Lagerkraft {fest_x} aus ΣF_x = 0",
+        "formel": f"{fest_x} = −ΣF_x,i" + (f" − {name}" if ex else ""),
+        "eingesetzt": f"{fest_x} = −({f(summe_x)} kN)" + (f" − {klammer(bx)} kN" if ex else ""),
+        "ergebnis": f"{fest_x} = {f(lagerkraefte[fest_x])} kN",
+    })
+    return schritte
+
+
+def klammer(zahl, stellen=2):
+    """Wie formatiere, aber negative Zahlen in Klammern."""
+    text = formatiere(zahl, stellen)
+    return f"({text})" if text.startswith("-") else text
+
+
 def ermittle_rechenweg(werte):
     """Rechenweg: Abzählkriterium, Lagerkräfte, dann Knoten für Knoten."""
-    knoten, staebe, lasten, (A_x, A_z, B_z), stabkraefte, protokoll = _rechne(werte)
-    n = int(werte["n"])
-    f = formatiere
-    L = n * werte["a"]
+    knoten, staebe, lager, lasten, reaktionen, lagerkraefte, _, protokoll = _rechne(werte)
+    r = len(reaktionen)
     schritte = [{
         "titel": "Statische Bestimmtheit prüfen",
         "formel": "2·k = s + r",
-        "eingesetzt": f"2·{len(knoten)} = {len(staebe)} + 3",
-        "ergebnis": f"{2 * len(knoten)} = {len(staebe) + 3}  ⇒ statisch bestimmt",
+        "eingesetzt": f"2·{len(knoten)} = {len(staebe)} + {r}",
+        "ergebnis": f"{2 * len(knoten)} = {len(staebe) + r}  ⇒ statisch bestimmt",
     }]
-    summe_fz = sum(-fz for _, fz in lasten.values())
-    moment = sum(knoten[k][0] * (-fz) + knoten[k][1] * fx for k, (fx, fz) in lasten.items())
-    glieder = []
-    for k, (fx, fz) in lasten.items():
-        if abs(fz) > 1e-9:
-            glieder.append(f"{f(-fz)} kN · {f(knoten[k][0])} m")
-        if abs(fx) > 1e-9:
-            glieder.append(f"{f(fx)} kN · {f(knoten[k][1])} m")
-    momenten_glieder = " + ".join(glieder).replace("+ -", "− ") or "0"
-    schritte.append({
-        "titel": "Lagerkraft B_z aus ΣM um U0",
-        "formel": "B_z · L − Σ(F_z,i · x_i) − Σ(F_x,i · z_i) = 0",
-        "eingesetzt": f"B_z · {f(L)} m − ({momenten_glieder}) = 0\nB_z · {f(L)} m − {f(moment)} kNm = 0",
-        "ergebnis": f"B_z = {f(B_z)} kN",
-    })
-    schritte.append({
-        "titel": "Lagerkraft A_z aus ΣF_z = 0",
-        "formel": "A_z = ΣF_z,i − B_z  (Lasten nach unten +)",
-        "eingesetzt": f"A_z = {f(summe_fz)} kN − {f(B_z)} kN",
-        "ergebnis": f"A_z = {f(A_z)} kN",
-    })
-    schritte.append({
-        "titel": "Lagerkraft A_x aus ΣF_x = 0",
-        "formel": "A_x = −ΣF_x,i",
-        "eingesetzt": f"A_x = −({f(-A_x)} kN)",
-        "ergebnis": f"A_x = {f(A_x)} kN",
-    })
-    for name, gleichungen, ergebnis in protokoll:
+    if sorted(art for _, art in lager) in (["fest", "los"], ["fest", "wand"]):
+        schritte += rechenweg_lagerkraefte(knoten, lager, lasten, reaktionen, lagerkraefte)
+    elif r == 3:
+        schritte.append({
+            "titel": "Lagerkräfte am ganzen Fachwerk",
+            "formel": "ΣF_x = 0,  ΣF_z = 0,  ΣM = 0",
+            "eingesetzt": "Drei Gleichungen für drei Lagerkräfte",
+            "ergebnis": ",   ".join(ergebnis_texte(lagerkraefte)),
+        })
+    else:
+        schritte.append({
+            "titel": "Lagerkräfte zählen",
+            "formel": "ganzes Fachwerk: nur 3 Gleichungen",
+            "eingesetzt": f"r = {r} Lagerkräfte",
+            "ergebnis": "Die Lagerkräfte ergeben sich am Ende an den Lagerknoten.",
+        })
+    for namen, gleichungen, ergebnis in protokoll:
         if not ergebnis:
             continue
+        gemeinsam = len(namen) > 1
         schritte.append({
-            "titel": f"Knoten {name} freischneiden",
-            "formel": "ΣF_x = 0,  ΣF_z = 0  (unbekannte Stabkräfte als Zug angesetzt; Zahlen = bekannte Kräfte am Knoten)",
+            "titel": f"Knoten {', '.join(namen)} gemeinsam lösen" if gemeinsam else f"Knoten {namen[0]} freischneiden",
+            "formel": ("Kein Knoten hat höchstens zwei Unbekannte: alle Gleichungen zusammen als Gleichungssystem lösen"
+                       if gemeinsam else
+                       "ΣF_x = 0,  ΣF_z = 0  (unbekannte Stabkräfte als Zug angesetzt; Zahlen = bekannte Kräfte am Knoten)"),
             "eingesetzt": "\n".join(gleichungen),
-            "ergebnis": ",   ".join(f"S({stabname(s)}) = {f(S)} kN ({einordnen(S)})"
-                                    for s, S in ergebnis.items()),
+            "ergebnis": ",   ".join(ergebnis_texte(ergebnis)),
         })
     return schritte
 
@@ -366,7 +612,7 @@ def ermittle_rechenweg(werte):
 NIVEAUS = [
     ("leicht", "Leicht", "Parallelträger mit gleichen Knotenlasten. Gesucht ist eine Lagerkraft oder ein Stab am Auflager."),
     ("mittel", "Mittel", "Parallelträger mit 4 oder 6 Feldern. Gesucht ist ein Gurtstab, Pfosten oder eine Diagonale."),
-    ("schwer", "Schwer", "Dreiecksbinder mit zusätzlicher Last am Untergurt. Auch Nullstäbe kommen vor."),
+    ("schwer", "Schwer", "Dreiecksbinder, Trapezträger oder Fachwerk an der Wand mit zusätzlicher Last. Auch Nullstäbe kommen vor."),
 ]
 
 
@@ -380,8 +626,8 @@ def erzeuge_uebung(zufall=None, niveau="mittel"):
     if niveau == "leicht":
         werte["n"] = zufall.choice([2, 4])
     elif niveau == "schwer":
-        werte["typ"] = "dreieck"
-        werte["n"] = zufall.choice([4, 6])
+        werte["typ"] = zufall.choice(["dreieck", "trapez", "wand"])
+        werte["n"] = zufall.choice([4, 6]) if werte["typ"] == "dreieck" else zufall.choice([2, 3])
         werte["k"] = zufall.randrange(1, werte["n"])
         werte["Fz"] = float(zufall.randrange(10, 31, 5))
     else:
@@ -399,13 +645,15 @@ def erzeuge_uebung(zufall=None, niveau="mittel"):
     gesucht = zufall.choice(kandidaten)
 
     f = formatiere
-    if werte["typ"] == "parallel":
-        text = (f"Ein Parallelträger mit n = {n} Feldern (Feldweite a = {f(a)} m, Höhe h = {f(h)} m) "
-                f"liegt links auf einem Festlager (U0) und rechts auf einem Loslager (U{n}). ")
+    namen = {"parallel": ("Parallelträger", "Höhe"), "dreieck": ("Dreiecksbinder", "Firsthöhe"),
+             "trapez": ("Trapezträger", "Höhe"), "wand": ("Fachwerk an der Wand", "Höhe")}
+    name, hoehe = namen[werte["typ"]]
+    text = f"Ein {name} mit n = {n} Feldern (Feldweite a = {f(a)} m, {hoehe} h = {f(h)} m) "
+    if werte["typ"] == "wand":
+        text += "ist oben an einem Festlager (O0) und unten an einer Rolle an der Wand (U0) gelagert. "
     else:
-        text = (f"Ein Dreiecksbinder mit n = {n} Feldern (Feldweite a = {f(a)} m, Firsthöhe h = {f(h)} m) "
-                f"liegt links auf einem Festlager (U0) und rechts auf einem Loslager (U{n}). ")
-    text += f"An jedem Obergurtknoten wirkt eine Last F = {f(F)} kN nach unten. "
+        text += f"liegt links auf einem Festlager (U0) und rechts auf einem Loslager (U{n}). "
+    text += f"An jedem {'freien ' if werte['typ'] == 'wand' else ''}Obergurtknoten wirkt eine Last F = {f(F)} kN nach unten. "
     if werte["Fz"]:
         text += f"Zusätzlich hängt am Untergurtknoten U{werte['k']} eine Last von {f(werte['Fz'])} kN. "
     text += "Die Knotennamen stehen in der Skizze."
@@ -431,15 +679,12 @@ def erzeuge_uebung(zufall=None, niveau="mittel"):
 
 def erzeuge_skizze(aufgabe):
     """Skizze zur Übungsaufgabe ohne Ergebnisse: Knoten, Stäbe, Lasten, gesuchter Stab markiert."""
-    werte = aufgabe["werte"]
-    n = int(werte["n"])
-    knoten, staebe = erzeuge_geometrie(werte["typ"], n, werte["a"], werte["h"])
-    lasten = erzeuge_lasten(werte, knoten)
+    knoten, staebe, lager, lasten = erzeuge_system(aufgabe["werte"])
     return {
         "knoten": {k: list(p) for k, p in knoten.items()},
         "staebe": [{"name": stabname(s), "von": s[0], "nach": s[1]} for s in staebe],
         "lasten": {k: list(v) for k, v in lasten.items()},
-        "lager": {"fest": "U0", "los": f"U{n}"},
+        "lager": beschreibe_lager(lager),
         "markiert": aufgabe["gesucht"],
     }
 

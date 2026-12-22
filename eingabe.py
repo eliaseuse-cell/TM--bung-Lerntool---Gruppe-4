@@ -19,6 +19,11 @@ def lies_zahl(text, label):
     return zahl, None
 
 
+def ist_sichtbar(feld, formular):
+    """Manche Felder gelten nur bei bestimmten Auswahlen, z. B. "nur": {"typ": ["frei"]}."""
+    return all(formular.get(name) in erlaubt for name, erlaubt in feld.get("nur", {}).items())
+
+
 def lies_formular(eingaben, formular):
     """Liest alle Felder eines Themas.
     eingaben: EINGABEN-Liste des Moduls; formular: Dictionary mit Texten.
@@ -27,7 +32,15 @@ def lies_formular(eingaben, formular):
     for feld in eingaben:
         name, label = feld["name"], feld["label"]
         art = feld.get("art", "zahl")
-        roh = formular.get(name, "")
+        # Ausgeblendete Felder spielen keine Rolle: Standardwert statt Fehlermeldung zu einem unsichtbaren Feld
+        roh = formular.get(name, "") if ist_sichtbar(feld, formular) else feld["standard"]
+        if art == "text":
+            werte[name] = str(roh).strip()
+            if not werte[name] and not feld.get("leer_erlaubt"):
+                fehler.append(f"{label}: Das Feld ist leer. Bitte ausfüllen.")
+            elif len(werte[name]) > 2000:
+                fehler.append(f"{label}: Der Text ist zu lang (höchstens 2000 Zeichen).")
+            continue
         if art == "auswahl":
             erlaubt = [o[0] for o in feld["optionen"]]
             if roh not in erlaubt:
