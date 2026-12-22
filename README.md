@@ -11,9 +11,9 @@ Das Tool rechnet, zeigt den Rechenweg Schritt für Schritt und stellt in allen d
 
 | Nr. | Thema | Umfang |
 |----|-------|--------|
-| 4 | **Kragträger (Hauptthema)** | Einspannkraft und Einspannmoment, Q- und M-Verlauf für Einzellast, Gleichstreckenlast und Einzelmoment; Systemskizze und Diagramme; Erklärungen mit Quelle; Übungsmodus |
-| 5 | Ebenes Fachwerk | Stabkräfte für Parallelträger und Dreiecksbinder nach dem Knotenpunktverfahren; Zug-, Druck- und Nullstäbe; Lösung Schritt für Schritt zum Durchklicken (Knoten für Knoten); Grafik; Erklärungen mit Quelle; Übungsmodus mit Skizze (Erweiterung C) |
-| 9 | Biegespannung und Durchbiegung | Einfeld- und Kragträger mit Rechteckquerschnitt; σ_max und w_max für Einzellast und Gleichstreckenlast; Momentenverlauf, Biegelinie und Spannungsverteilung; Erklärungen mit Quelle; Übungsmodus (Erweiterung C) |
+| 4 | **Kragträger (Hauptthema)** | Einspannkraft und Einspannmoment, Q- und M-Verlauf für Einzellast, Streckenlast (gleichmäßig, Dreieck, Trapez), waagerechte Kraft und Einzelmoment; Torsion bei seitlich versetzter Last; Systemskizze und Diagramme; Erklärungen mit Quelle; Übungsmodus |
+| 5 | Ebenes Fachwerk | Stabkräfte für Parallelträger, Dreiecksbinder, Trapezträger, Fachwerk an der Wand und eigene Fachwerke (Knoten, Stäbe, Lager und Lasten frei eingeben) nach dem Knotenpunktverfahren; Zug-, Druck- und Nullstäbe; Lösung Schritt für Schritt zum Durchklicken (Knoten für Knoten); Grafik; Erklärungen mit Quelle; Übungsmodus mit Skizze (Erweiterung C) |
+| 9 | Biegespannung und Durchbiegung | Einfeld- und Kragträger mit Rechteckquerschnitt; Auflagerkräfte, σ_max und w_max für Einzellast, Streckenlast und beides zusammen; schräge Last, geneigter Träger (Dachsparren, Treppe); N-, Q- und M-Verlauf, Biegelinie und Spannungsverteilung; Erklärungen mit Quelle; Übungsmodus (Erweiterung C) |
 
 ## Installation und Start
 
@@ -42,10 +42,12 @@ Voraussetzung: Python 3.11 oder neuer.
 
 Tests ohne Oberfläche: `python -m unittest test_themen.py -v`
 Tests der Weboberfläche: `python -m unittest test_app.py -v`
+Beispiele der Vorlesung nachrechnen: `python -m unittest test_vorlesung.py -v`
 
 ## Funktionen der Oberfläche
 
 - Farben und Hover-Effekte nach den Mockups (`docs/mockups`)
+- Beispiele aus der Vorlesung (Technische Mechanik 1, Prof. Volz) mit einem Klick laden und mit dem Ergebnis der Folie vergleichen (`vorlesung.py`)
 - Schieberegler unter jedem Zahlenfeld; Ergebnis, Grafik und Rechenweg passen sich bei jeder Änderung sofort an (`static/live.js`)
 - Startseite mit Einführung, Musterbeispielen (Showroom) und den drei Übungsstufen
 - Dropdown-Menü (Themen, Üben, Hilfe) und Suchleiste (`suche.py`)
@@ -82,6 +84,7 @@ themen_register.py  Die eine Stelle, an der alle Themen eingetragen sind
 eingabe.py          Einlesen und Prüfen der Eingaben (Komma/Punkt, leer, keine Zahl, Grenzen)
 grafik.py           Grafiken mit Matplotlib (Oberfläche)
 inhalte.py          Texte: FAQ, Anleitung, Musterbeispiele, Wissens-Check
+vorlesung.py        Beispiele aus den Vorlesungsfolien mit Werten und Ergebnis der Folie
 suche.py            Suche über Themen, Begriffe, FAQ und Hilfeseiten
 mathe.py            Formeln im Rechenweg schön darstellen (echte Bruchstriche, Indizes, Farben)
 sprachen.py         Englische Übersetzungen (Wörterbuch Deutsch → Englisch)
@@ -93,6 +96,7 @@ templates/          HTML-Vorlagen (eine gemeinsame Vorlage thema.html für alle 
 static/             CSS, live.js (Schieberegler, Live-Grafik), projekte.js (Projekte speichern) und Bildschirmfoto
 test_themen.py      Testfälle zur Validierung
 test_app.py         Tests der Weboberfläche
+test_vorlesung.py   Rechnet jedes Vorlesungsbeispiel nach (ein Test je Beispiel)
 docs/               Dokumentation, Wireframes
 ```
 
@@ -101,7 +105,7 @@ Jedes Themenmodul hat denselben Aufbau:
 | Name | Aufgabe |
 |------|---------|
 | `TITEL`, `KURZ` | Name und Kurzbeschreibung für Übersicht und Navigation |
-| `EINGABEN` | Liste der Eingabefelder (Name, Beschriftung, Einheit, Standardwert, Grenzen; optional `regler` = (min, max, Schritt) für den Schieberegler und `gruppe` für die Farbe) |
+| `EINGABEN` | Liste der Eingabefelder (Name, Beschriftung, Einheit, Standardwert, Grenzen; optional `regler` = (min, max, Schritt) für den Schieberegler und `gruppe` für die Farbe; `nur` = Feld erscheint nur bei bestimmten Auswahlen; `art` = `auswahl`, `ganzzahl` oder `text`) |
 | `ERKLAERUNG`, `QUELLE` | Begriffe und Formeln mit Quelle |
 | `pruefe_werte(werte)` | fachliche Prüfung, gibt Liste von Fehlermeldungen zurück |
 | `ermittle_ergebnis_bd1(werte)` | Berechnung, gibt Dictionary mit Ergebnissen zurück |

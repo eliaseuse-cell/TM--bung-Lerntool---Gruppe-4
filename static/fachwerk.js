@@ -33,8 +33,9 @@
     const zmin = Math.min.apply(null, zs), zmax = Math.max.apply(null, zs);
     const breite = xmax - xmin, hoehe = zmax - zmin;
     const u = Math.max(breite, hoehe * 2) / 28; // Grundmaß für Schrift, Pfeile, Lager
-    const rand = 4.2 * u;
+    const wandrolle = daten.lager.liste.some(function (l) { return l.art === "wand"; });
     const laenge = Math.max(hoehe * 0.42, 2.6 * u); // Länge der Lastpfeile
+    const rand = wandrolle ? 3.4 * u + laenge : 4.2 * u; // Platz für die Lagerkräfte neben der Wand
     const oben = zmax + laenge + 1.6 * u;
     const unten = -zmin + 2.2 * u + 0.75 * laenge + 1.6 * u;
     const svg = el("svg", {
@@ -46,12 +47,16 @@
 
     // Lager
     const lager = el("g", { class: "fw-lager" }, svg);
-    [daten.lager.fest, daten.lager.los].forEach(function (name, i) {
-      const p = P(name), s = 1.1 * u;
-      el("polygon", { points: [p[0], p[1], p[0] - s, p[1] + 1.6 * s, p[0] + s, p[1] + 1.6 * s].join(" ") }, lager);
-      const y = p[1] + 1.6 * s + (i === 1 ? 0.45 * s : 0);
-      if (i === 1) el("line", { x1: p[0] - 1.3 * s, x2: p[0] + 1.3 * s, y1: y, y2: y }, lager);
-      el("line", { x1: p[0] - 1.5 * s, x2: p[0] + 1.5 * s, y1: y + 0.25 * s, y2: y + 0.25 * s, class: "fw-boden" }, lager);
+    daten.lager.liste.forEach(function (l) {
+      const p = P(l.knoten), s = 1.1 * u;
+      // Rolle an der Wand: dasselbe Zeichen, um 90° gedreht (links bzw. rechts vom Knoten)
+      const drehung = l.art !== "wand" ? 0 : (p[0] <= (xmin + xmax) / 2 ? 90 : -90);
+      const g = el("g", { transform: "translate(" + p[0] + " " + p[1] + ") rotate(" + drehung + ")" }, lager);
+      const rolle = l.art !== "fest";
+      el("polygon", { points: [0, 0, -s, 1.6 * s, s, 1.6 * s].join(" ") }, g);
+      const y = 1.6 * s + (rolle ? 0.45 * s : 0);
+      if (rolle) el("line", { x1: -1.3 * s, x2: 1.3 * s, y1: y, y2: y }, g);
+      el("line", { x1: -1.5 * s, x2: 1.5 * s, y1: y + 0.25 * s, y2: y + 0.25 * s, class: "fw-boden" }, g);
     });
 
     // Stäbe
@@ -86,22 +91,24 @@
 
     // Lagerkräfte (lila), erst ab Schritt „Lagerkräfte“ sichtbar. Pfeile stehen unter bzw. neben dem Lager.
     const reaktion = el("g", { class: "fw-reaktion" }, svg);
-    if (daten.lager.A_z !== undefined) {
-      const pa = P(daten.lager.fest), pb = P(daten.lager.los), tiefe = 2.2 * u, l = laenge * 0.75;
-      const senkrecht = function (p, wert, name, textLinks) {
-        if (Math.abs(wert) < 1e-6) return;
+    const artAm = {}; // Lagerart je Knoten
+    daten.lager.liste.forEach(function (l) { artAm[l.knoten] = l.art; });
+    (daten.lager.reaktionen || []).forEach(function (r) {
+      if (Math.abs(r.wert) < 1e-6) return;
+      const p = P(r.knoten), l = laenge * 0.75, plus = r.wert > 0, text = r.name + " = " + zahl(r.wert) + " kN";
+      if (r.achse === "z") {
         // nach oben: Spitze direkt unter dem Lager; nach unten: Spitze eine Pfeillänge tiefer
-        const spitze = wert > 0 ? [p[0], p[1] + tiefe] : [p[0], p[1] + tiefe + l];
-        pfeil(reaktion, spitze, [0, wert > 0 ? -1 : 1], l, u, name + " = " + zahl(wert) + " kN", textLinks);
-      };
-      senkrecht(pa, daten.lager.A_z, "A_z");
-      senkrecht(pb, daten.lager.B_z, "B_z", true); // Beschriftung links, sonst ragt sie über den Rand
-      const ax = daten.lager.A_x;
-      if (Math.abs(ax) > 1e-6) {
-        const spitze = ax > 0 ? [pa[0] - 1.6 * u, pa[1] + 1.2 * u] : [pa[0] - 1.6 * u - l, pa[1] + 1.2 * u];
-        pfeil(reaktion, spitze, [ax > 0 ? 1 : -1, 0], l, u, "A_x = " + zahl(ax) + " kN");
+        const y = p[1] + 2.2 * u + (plus ? 0 : l);
+        const amRand = p[0] > (xmin + xmax) / 2; // Beschriftung nach innen, sonst ragt sie über den Rand
+        pfeil(reaktion, [p[0], y], [0, plus ? -1 : 1], l, u, text, amRand);
+      } else {
+        // waagerecht: neben dem Lager, auf der Außenseite
+        const links = p[0] <= (xmin + xmax) / 2, wand = artAm[r.knoten] === "wand";
+        const abstand = (wand ? 2.6 : 1.6) * u, y = p[1] + (wand ? 0 : 1.2 * u);
+        const nah = p[0] + (links ? -abstand : abstand), fern = nah + (links ? -l : l);
+        pfeil(reaktion, [plus === links ? nah : fern, y], [plus ? 1 : -1, 0], l, u, text);
       }
-    }
+    });
 
     // Knoten
     const knotenGruppe = el("g", { class: "fw-knotenpunkte" }, svg);
@@ -113,7 +120,7 @@
       el("circle", { cx: p[0], cy: p[1], r: 0.32 * u, class: "fw-punkt" }, g);
       // Name links neben den Knoten, damit Lastpfeile und Lager frei bleiben
       const obenLiegend = name.charAt(0) === "O" || p[1] < -0.5 * u;
-      const amLager = name === daten.lager.fest || name === daten.lager.los;
+      const amLager = name in artAm;
       const t = el("text", { x: p[0] - (amLager ? 1.5 : 0.55) * u, y: p[1] + (obenLiegend ? -0.55 * u : 1.25 * u),
         "text-anchor": "end", "font-size": 0.8 * u, class: "fw-knotenname" }, g);
       t.textContent = name;
@@ -176,7 +183,9 @@
     flaeche.appendChild(bild.svg);
 
     // Liste aller Schritte: System, Lagerkräfte, je Knoten einer, Ergebnis
-    const folge = [{ art: "system" }, { art: "lager" }];
+    // Bei mehr als drei Lagerkräften ergeben sich diese erst an den Lagerknoten, der Schritt „Lagerkräfte“ entfällt.
+    const folge = daten.lager.spaeter ? [{ art: "system" }] : [{ art: "system" }, { art: "lager" }];
+    const vorspann = folge.length;
     daten.schritte.forEach(function (s, i) { folge.push({ art: "knoten", i: i }); });
     folge.push({ art: "fertig" });
 
@@ -197,7 +206,7 @@
       zaehler.textContent = texte.schritt.replace("{i}", aktuell + 1).replace("{n}", folge.length);
       zurueck.disabled = aktuell === 0;
       weiter.disabled = aktuell === folge.length - 1;
-      bild.svg.classList.toggle("mit-reaktion", s.art !== "system");
+      bild.svg.classList.toggle("mit-reaktion", s.art === "fertig" || (s.art !== "system" && !daten.lager.spaeter));
       for (const k in bild.knoten) bild.knoten[k].classList.remove("aktiv", "erledigt");
       let bekannt = {};
       if (s.art === "knoten") bekannt = bekannteBis(daten, s.i);
@@ -205,9 +214,9 @@
       for (const name in bild.staebe) {
         let zustand = "offen";
         if (name in bekannt) zustand = s.art === "knoten" && bekannt[name] === s.i ? "neu" : "fertig";
-        if (s.art === "knoten" && zustand === "offen" && daten.schritte[s.i] &&
-            (bild.staebe[name].daten.von === daten.schritte[s.i].knoten || bild.staebe[name].daten.nach === daten.schritte[s.i].knoten)) {
-          zustand = "offen nah";
+        if (s.art === "knoten" && zustand === "offen") {
+          const am = daten.schritte[s.i].alle, st = bild.staebe[name].daten;
+          if (am.indexOf(st.von) >= 0 || am.indexOf(st.nach) >= 0) zustand = "offen nah";
         }
         stabZeigen(bild.staebe[name], zustand, texte);
       }
@@ -218,15 +227,16 @@
       } else if (s.art === "lager") {
         titel.textContent = texte.lager_titel;
         absatz(text, texte.lager_text);
-        zeilen(text, ["A_x = " + zahl(daten.lager.A_x) + " kN", "A_z = " + zahl(daten.lager.A_z) + " kN",
-          "B_z = " + zahl(daten.lager.B_z) + " kN"], "fw-ergebnis");
+        zeilen(text, daten.lager.reaktionen.map(function (r) { return r.name + " = " + zahl(r.wert) + " kN"; }), "fw-ergebnis");
       } else if (s.art === "knoten") {
         const k = daten.schritte[s.i];
-        for (let j = 0; j < s.i; j++) bild.knoten[daten.schritte[j].knoten].classList.add("erledigt");
-        bild.knoten[k.knoten].classList.add("aktiv");
-        titel.textContent = texte.knoten_titel.replace("{k}", k.knoten);
-        absatz(text, k.neu.length === 1 ? texte.knoten_eins.replace("{s}", k.neu[0])
-          : texte.knoten_zwei.replace("{s1}", k.neu[0]).replace("{s2}", k.neu[1]));
+        for (let j = 0; j < s.i; j++) daten.schritte[j].alle.forEach(function (n) { bild.knoten[n].classList.add("erledigt"); });
+        k.alle.forEach(function (n) { bild.knoten[n].classList.add("aktiv"); });
+        titel.textContent = (k.alle.length > 1 ? texte.system_loesen_titel : texte.knoten_titel).replace("{k}", k.alle.join(", "));
+        if (k.alle.length > 1) absatz(text, texte.system_loesen_text);
+        else if (k.neu.length === 0) absatz(text, texte.knoten_lager);
+        else if (k.neu.length === 1) absatz(text, texte.knoten_eins.replace("{s}", k.neu[0]));
+        else absatz(text, texte.knoten_zwei.replace("{s1}", k.neu[0]).replace("{s2}", k.neu[1]));
         zeilen(text, k.gleichungen, "fw-gleichung");
         zeilen(text, k.ergebnisse, "fw-ergebnis");
         if (k.ergebnisse.some(function (e) { return e.indexOf("Nullstab") >= 0; })) absatz(text, texte.nullstab);
@@ -267,7 +277,7 @@
     for (const name in bild.staebe) {
       const springe = function () {
         const i = daten.schritte.findIndex(function (k) { return k.neu.indexOf(name) >= 0; });
-        if (i >= 0) { stopp(); zeige(i + 2); }
+        if (i >= 0) { stopp(); zeige(i + vorspann); }
       };
       bild.staebe[name].g.addEventListener("click", springe);
       bild.staebe[name].g.addEventListener("keydown", function (e) { if (e.key === "Enter") springe(); });

@@ -39,10 +39,11 @@
     {% elif mitskizze %}{# Skizze neben der Eingabe; die Daten holt static/fachwerk.js aus dem Rechenweg #}
     <div class="fenster-modell"><div class="fw-ansicht kein-druck" data-modus="aufgabe" data-quelle="rechenwegbereich"><div class="fw-flaeche"></div></div></div>{% endif %}
     <div class="fenster-eingabe eingabe">
-    <form method="post" id="eingabeformular" data-thema="{{ kurzname }}">
+    {% include "_vorlesung.html" %}
+    <form method="post" action="{{ url_for('thema', kurzname=kurzname) }}" id="eingabeformular" data-thema="{{ kurzname }}">
       {% for feld in modul.EINGABEN %}
         {% set naechste = modul.EINGABEN[loop.index] if not loop.last else none %}
-        <div class="zeile g-{{ feld.gruppe or 'keine' }}{% if loop.first or loop.previtem.gruppe != feld.gruppe %} erste{% endif %}{% if not naechste or naechste.gruppe != feld.gruppe %} letzte{% endif %}">
+        <div class="zeile g-{{ feld.gruppe or 'keine' }}{% if loop.first or loop.previtem.gruppe != feld.gruppe %} erste{% endif %}{% if not naechste or naechste.gruppe != feld.gruppe %} letzte{% endif %}{% if feld.art == 'text' %} textzeile{% endif %}"{% if feld.nur %} data-nur='{{ feld.nur|tojson }}'{% if not ist_sichtbar(feld, formular) %} hidden{% endif %}{% endif %}>
           <label for="{{ feld.name }}">{{ t(feld.label)|indizes }}</label>
           <div class="feld">
             {% if feld.art == 'auswahl' %}
@@ -51,6 +52,8 @@
                   <option value="{{ wert }}" {% if formular[feld.name] == wert %}selected{% endif %}>{{ t(text) }}</option>
                 {% endfor %}
               </select>
+            {% elif feld.art == 'text' %}
+              <textarea id="{{ feld.name }}" name="{{ feld.name }}" rows="2" maxlength="2000" spellcheck="false">{{ formular[feld.name] }}</textarea>
             {% else %}
               <input id="{{ feld.name }}" name="{{ feld.name }}" value="{{ formular[feld.name] }}" inputmode="decimal" autocomplete="off">
               <span class="einheit">{{ feld.einheit }}</span>

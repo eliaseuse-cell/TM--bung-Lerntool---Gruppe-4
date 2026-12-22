@@ -1,0 +1,21 @@
+{# Beispiele aus den Vorlesungsfolien (vorlesung.py): ein Klick lädt die Werte in den Rechner. #}
+<details class="vorlesung kein-druck">
+  <summary>{{ t("📚 Beispiele aus der Vorlesung") }} ({{ vorlesung|length }})</summary>
+  <ul class="vorlesung-liste">
+    {% for b in vorlesung %}
+    <li{% if b.nr == gewaehlt %} class="aktiv"{% endif %}>
+      <a href="{{ url_for('thema', kurzname=kurzname, beispiel=b.nr, **b.werte) }}"{% if b.nr == gewaehlt %} aria-current="true"{% endif %}>{{ t(b.titel) }}</a>
+      <small>{{ t(b.folie) }}{% if b.eigene_zahlen %} · {{ t("Folie ohne Zahlen, Werte selbst gewählt") }}{% endif %}</small>
+    </li>
+    {% endfor %}
+  </ul>
+</details>
+{% for b in vorlesung if b.nr == gewaehlt %}
+<div class="vorlesung-ergebnis kein-druck">
+  <strong>{{ t(b.titel) }}</strong> <small>({{ t(b.folie) }})</small>
+  {% if b.hinweis %}<p>{{ t(b.hinweis) }}</p>{% endif %}
+  <details><summary>{{ t("Ergebnis nach der Vorlesung zeigen") }}</summary>
+    <p>{% for z in b.ergebnis %}<span>{{ t(z)|indizes }}</span>{% endfor %}</p>
+  </details>
+</div>
+{% endfor %}

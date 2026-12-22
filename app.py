@@ -12,11 +12,12 @@ from flask import Flask, abort, jsonify, redirect, render_template, request, ses
 
 import grafik
 import inhalte
-from eingabe import lies_zahl, pruefe_alles
+from eingabe import ist_sichtbar, lies_zahl, pruefe_alles
 from mathe import groessen, indizes, mathe
 from sprachen import SPRACHEN, uebersetze
 from suche import suche
 from themen_register import HAUPTTHEMA, alle_themen, lade_thema
+from vorlesung import beispiele_fuer
 
 app = Flask(__name__)
 app.jinja_env.filters["mathe"] = mathe  # Formeln mit Bruchstrichen und Indizes (mathe.py)
@@ -115,8 +116,14 @@ def thema(kurzname):
     if request.method == "POST" or any(f["name"] in request.args for f in modul.EINGABEN):
         formular.update({f["name"]: quelle.get(f["name"], formular[f["name"]]) for f in modul.EINGABEN})
         fehler, ergebnis, rechenweg, bild = berechne(kurzname, modul, formular)
-    daten = dict(kurzname=kurzname, modul=modul, formular=formular, fehler=fehler,
-                 ergebnis=ergebnis, rechenweg=rechenweg, bild=bild)
+    skizze = None
+    if fehler and hasattr(modul, "erzeuge_skizze"):
+        werte, ungueltig = pruefe_alles(modul, formular)
+        if not ungueltig:  # Eingabe lesbar, aber nicht rechenbar (z. B. bewegliches Fachwerk): trotzdem zeichnen
+            skizze = modul.erzeuge_skizze({"werte": werte, "gesucht": None})
+    daten = dict(skizze=skizze, kurzname=kurzname, modul=modul, formular=formular, fehler=fehler,
+                 ergebnis=ergebnis, rechenweg=rechenweg, bild=bild, ist_sichtbar=ist_sichtbar,
+                 vorlesung=beispiele_fuer(kurzname), gewaehlt=request.args.get("beispiel", ""))
     if request.headers.get("X-Live") == "1":
         # Live-Aktualisierung (static/live.js): nur Ergebnis und Rechenweg zurückgeben
         return jsonify(ergebnis=render_template("_ergebnis.html", **daten),

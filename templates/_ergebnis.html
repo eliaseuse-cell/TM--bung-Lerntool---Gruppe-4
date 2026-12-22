@@ -2,7 +2,7 @@
 <div class="nur-druck">
   <h3>{{ t("Eingaben") }}</h3>
   <table class="ergebnis">
-    {% for feld in modul.EINGABEN %}
+    {% for feld in modul.EINGABEN if ist_sichtbar(feld, formular) %}
       <tr><td>{{ t(feld.label) }}</td><td class="zahl">{% if feld.art == 'auswahl' %}{% for w, txt in feld.optionen if w == formular[feld.name] %}{{ t(txt) }}{% endfor %}{% else %}{{ formular[feld.name] }}{% endif %}</td><td>{{ feld.einheit }}</td></tr>
     {% endfor %}
   </table>

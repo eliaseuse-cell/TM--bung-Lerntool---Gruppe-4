@@ -33,23 +33,36 @@
     });
   });
 
-  formular.querySelectorAll("input:not(.regler), select").forEach(function (el) {
+  formular.querySelectorAll("input:not(.regler), select, textarea").forEach(function (el) {
     el.addEventListener("input", planeBerechnung);
     el.addEventListener("change", planeBerechnung);
   });
 
   // Zügig eintragen: Beim Hineingehen ist der alte Wert markiert, Enter springt ins nächste Feld.
   // Im letzten Feld rechnet Enter wie gewohnt.
-  const felder = Array.from(formular.querySelectorAll("input:not(.regler), select"));
+  const felder = Array.from(formular.querySelectorAll("input:not(.regler), select, textarea"));
   felder.forEach(function (el, i) {
     if (el.tagName !== "INPUT") return;
     el.addEventListener("focus", function () { el.select(); });
     el.addEventListener("keydown", function (e) {
-      if (e.key !== "Enter" || !felder[i + 1]) return;
+      const naechstes = felder.slice(i + 1).find(function (f) { return !f.closest("[hidden]"); });
+      if (e.key !== "Enter" || !naechstes) return;
       e.preventDefault();
-      felder[i + 1].focus();
+      naechstes.focus();
     });
   });
+
+  // Felder, die nur bei bestimmten Auswahlen gelten (data-nur, siehe "nur" in EINGABEN), ein- und ausblenden
+  function zeigeFelder() {
+    formular.querySelectorAll("[data-nur]").forEach(function (zeile) {
+      const nur = JSON.parse(zeile.dataset.nur);
+      zeile.hidden = !Object.keys(nur).every(function (name) {
+        return nur[name].indexOf(formular.elements[name].value) >= 0;
+      });
+    });
+  }
+  formular.addEventListener("change", zeigeFelder);
+  zeigeFelder();
 
   function planeBerechnung() {
     vomNutzer = true;
@@ -72,7 +85,7 @@
         if (nr !== anfrageNr) return; // eine neuere Anfrage ist schon unterwegs
         ergebnis.innerHTML = daten.ergebnis;
         rechenweg.innerHTML = daten.rechenweg;
-        formular.querySelectorAll("input:not(.regler)").forEach(function (el) {
+        formular.querySelectorAll("input:not(.regler), textarea").forEach(function (el) {
           el.classList.toggle("falsch", daten.fehlerfelder.indexOf(el.name) >= 0);
         });
         ergebnis.classList.remove("laedt");

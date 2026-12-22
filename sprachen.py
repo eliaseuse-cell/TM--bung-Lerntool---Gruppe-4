@@ -643,6 +643,159 @@ EN = {
         "Tip: First find W = b · h² / 6 and M_max, then σ = M / W. Watch the units (kNm to Nmm: · 10⁶, cm³ to mm³: · 10³).",
     "Tipp: I = b · h³ / 12 und dann die Tabellenformel. Am sichersten in N und mm rechnen.":
         "Tip: I = b · h³ / 12 and then the table formula. Safest is to calculate in N and mm.",
+
+    # ---------------- Vorlesungsbeispiele und erweiterter Umfang ----------------
+    "Alle Stäbe an diesem Knoten sind bekannt. Hier ergeben sich die Lagerkräfte.":
+        "All members at this node are known. This gives the support forces.",
+    "Auflagerkraft A_x (Festlager links, nach rechts +)":
+        "Support force A_x (pinned support left, to the right +)",
+    "Auflagerkraft A_x aus ΣF_x = 0": "Support force A_x from ΣF_x = 0",
+    "Auflagerkraft A_z (Festlager links, nach oben +)": "Support force A_z (pinned support left, upward +)",
+    "Auflagerkraft A_z aus ΣF_z = 0": "Support force A_z from ΣF_z = 0",
+    "Auflagerkraft B (Loslager rechts, nach oben +)": "Support force B (roller support right, upward +)",
+    "Auflagerkraft B aus ΣM um A": "Support force B from ΣM about A",
+    "Einspannkraft A_z (nach oben +)": "Fixed-end force A_z (upward +)",
+    "Auflagerkräfte": "Support forces",
+    "Auflagerkräfte bei Trapezlast": "Support forces under a trapezoidal load",
+    "Auflagerkräfte, Last im Viertelspunkt": "Support forces, load at the quarter point",
+    "Auflagerkräfte, Last in Feldmitte": "Support forces, load at midspan",
+    "Bagger: Seile und Ausleger": "Excavator: ropes and boom",
+    "Balken an drei Stäben, schräge Last": "Beam on three rods, inclined load",
+    "Biegemoment M an der Stelle x_s": "Bending moment M at position x_s",
+    "B–C ist Seil 1, B–A Seil 2, A–D Seil 3, B–E der Ausleger.":
+        "B–C is rope 1, B–A rope 2, A–D rope 3, B–E the boom.",
+    "Dachsparren mit Mannlast": "Rafter with the load of a person",
+    "Dachsparren, Lastfall Eigengewicht": "Rafter, load case self-weight",
+    "Dachsparren, Lastfall Schnee": "Rafter, load case snow",
+    "Dachsparren, Lastfall Wind": "Rafter, load case wind",
+    "Das größte Moment (15,63 kNm) ist kleiner als die Summe der beiden Größtwerte (7,5 + 10 = 17,5 kNm).":
+        "The largest moment (15.63 kNm) is smaller than the sum of the two maximum values (7.5 + 10 = 17.5 kNm).",
+    "Die Folie rechnet allgemein mit F und l, hier F = 10 kN und l = 1 m.":
+        "The slide uses general F and l, here F = 10 kN and l = 1 m.",
+    "Die Folie rechnet mit β = 30° (im Text steht 20°).":
+        "The slide calculates with β = 30° (the text says 20°).",
+    "Die Mittelpunkte der Walzen sind die Knoten. U–V ist das Seil, die Kontaktkräfte sind Druckstäbe.":
+        "The centres of the rollers are the nodes. U–V is the rope, the contact forces are compression members.",
+    "Die Resultierende ist der Flächeninhalt der Last, sie wirkt im Schwerpunkt. Ein Trapez teilt man in ein Rechteck (Schwerpunkt bei l/2) und ein Dreieck (Schwerpunkt bei 2/3 · l, zur größeren Last hin).":
+        "The resultant is the area of the load and acts at its centroid. A trapezoid is split into a rectangle (centroid at l/2) and a triangle (centroid at 2/3 · l, towards the larger load).",
+    "Die Scheibe ist als Dreieck aus Stäben eingegeben, das Gewicht G = 20 kN liegt auf seiner Wirkungslinie im Knoten C.":
+        "The plate is entered as a triangle of members, the weight G = 20 kN is placed on its line of action at node C.",
+    "Dort, wo die Querkraft null ist oder ihr Vorzeichen wechselt. Einfeldträger: unter der Einzellast bzw. in Feldmitte bei Streckenlast. Kragträger: immer an der Einspannung.":
+        "Where the shear force is zero or changes its sign. Simply supported beam: under the point load or at midspan for a distributed load. Cantilever: always at the fixed end.",
+    "Drei Walzen mit Seil": "Three rollers with a rope",
+    "Dreiecks- und Trapezlast": "Triangular and trapezoidal load",
+    "Dreiecksbinder, Trapezträger oder Fachwerk an der Wand mit zusätzlicher Last. Auch Nullstäbe kommen vor.":
+        "Triangular truss, trapezoidal truss or wall-mounted truss with an extra load. Zero-force members also occur.",
+    "Dreieckscheibe an drei Stäben": "Triangular plate on three rods",
+    "Ebenes Fachwerk mit Überstand": "Plane truss with overhang",
+    "Eigenes Fachwerk": "Custom truss",
+    "Einfach": "Basic",
+    "Einfaches Fachwerk aus Dreiecken": "Simple truss made of triangles",
+    "Einfeldträger mit Gleichstreckenlast": "Simply supported beam with uniform load",
+    "Einzellast und Streckenlast": "Point load and distributed load",
+    "Einzellast zerlegen": "Resolve the point load",
+    "Ergebnis nach der Vorlesung zeigen": "Show the result from the lecture",
+    "Erweitert (Trapezlast, Kraft H, Torsion)": "Extended (trapezoidal load, force H, torsion)",
+    "Erweitert (Trapezlast, geneigter Träger, Schnitt)":
+        "Extended (trapezoidal load, inclined beam, section)",
+    "Fachwerk an der Wand": "Wall-mounted truss",
+    "Fachwerk an der Wand (Knotenpunktverfahren)": "Wall-mounted truss (method of joints)",
+    "Fachwerk aus zwei Teilen mit Gelenk": "Truss of two parts with a hinge",
+    "Fachwerk nur aus Knoten mit drei Stäben": "Truss with only three-member nodes",
+    "Festlager: hält waagerecht und senkrecht (2-wertig). Loslager: hält nur senkrecht (1-wertig). Rolle an der Wand: hält nur waagerecht (1-wertig).":
+        "Pinned support: holds horizontally and vertically (2 reactions). Roller support: holds only vertically (1 reaction). Wall roller: holds only horizontally (1 reaction).",
+    "Folie ohne Zahlen, Werte selbst gewählt": "slide without numbers, values chosen by us",
+    "Gegenbeispiel: Knoten auf gerader Linie": "Counterexample: nodes on a straight line",
+    "Gegenbeispiel: bewegliches Teilsystem": "Counterexample: movable subsystem",
+    "Geneigter Träger": "Inclined beam",
+    "Geneigter Träger mit Eigengewicht": "Inclined beam with self-weight",
+    "Greift F seitlich versetzt an (Abstand e), verdreht die Last den Träger: M_T = F·e. Das ist der Sonderfall Trägerrost aus der Vorlesung.":
+        "If F acts with a lateral offset (distance e), the load twists the beam: M_T = F·e. This is the special case of a grillage from the lecture.",
+    "Hier hat jeder Knoten mehr als zwei unbekannte Stäbe. Deshalb werden die Gleichungen dieser Knoten zusammen als Gleichungssystem gelöst.":
+        "Here every node has more than two unknown members. The equations of these nodes are therefore solved together as a system.",
+    "Knoten {k} zusammen lösen": "Solve nodes {k} together",
+    "Knoten: Name x z (in m, z nach oben)": "Nodes: name x z (in m, z upward)",
+    "Kragträger mit Streckenlast": "Cantilever with distributed load",
+    "Lage der Resultierenden x_s": "Position of the resultant x_s",
+    "Lage der beiden Teilkräfte": "Position of the two partial forces",
+    "Lage der gesamten Resultierenden": "Position of the total resultant",
+    "Lager: Knoten und fest, los oder wand":
+        "Supports: node and fest (pinned), los (roller) or wand (wall roller)",
+    "Lagerarten": "Types of support",
+    "Lagerkräfte zählen": "Count the support forces",
+    "Lagerkräfte am ganzen Fachwerk": "Support forces on the whole truss",
+    "Last F wirkt an": "Load F acts at",
+    "Last in Richtung eines Stabes": "Load in the direction of a member",
+    "Last je Gurtknoten F (nach unten +)": "Load per chord node F (downward +)",
+    "Lasten: Knoten Fx Fz (in kN, rechts +, unten +)": "Loads: node Fx Fz (in kN, right +, down +)",
+    "L–M ist Stab 3, M–N ist Stab 10 der Folie. Die Maße sind gewählt, die Folie nennt keine.":
+        "L–M is member 3, M–N is member 10 of the slide. The dimensions are chosen by us, the slide gives none.",
+    "Manchmal hat jeder Knoten mehr als zwei unbekannte Stäbe. Dann werden die Gleichungen aller übrigen Knoten zusammen als Gleichungssystem gelöst. Von Hand hilft hier der Ritterschnitt.":
+        "Sometimes every node has more than two unknown members. Then the equations of all remaining nodes are solved together as a system. By hand, the method of sections helps here.",
+    "Neigung des Trägers β": "Slope of the beam β",
+    "Nicht einfache Fachwerke": "Non-simple trusses",
+    "Nicht einfaches Fachwerk (Ritterschnitt)": "Non-simple truss (method of sections)",
+    "Normalkraft N (im ganzen Träger, Zug +)": "Normal force N (in the whole beam, tension +)",
+    "Normalkraft N an der Stelle x_s": "Normal force N at position x_s",
+    "Normalkraftverlauf N(x) in kN (Zug +)": "Normal force diagram N(x) in kN (tension +)",
+    "Nullstäbe am unbelasteten Knoten": "Zero-force members at an unloaded node",
+    "Nur der Lastanteil quer zum Träger biegt. Eigengewicht g: q_quer = g · cos β. Schnee s: q_quer = s · cos² β. Wind w: q_quer = w. Der Anteil längs erzeugt Normalkraft.":
+        "Only the load component perpendicular to the beam causes bending. Self-weight g: q_quer = g · cos β. Snow s: q_quer = s · cos² β. Wind w: q_quer = w. The component along the beam causes normal force.",
+    "Obergurtknoten": "top chord nodes",
+    "Parallelträger mit zwei Feldern": "Parallel chord truss with two panels",
+    "Querkraft Q an der Stelle x_s": "Shear force Q at position x_s",
+    "Resultierende der Dreieckslast": "Resultant of the triangular load",
+    "Resultierende der Gleichstreckenlast": "Resultant of the uniform load",
+    "Resultierende der Streckenlast R": "Resultant of the distributed load R",
+    "Resultierende der Trapezlast": "Resultant of the trapezoidal load",
+    "Richtung der Streckenlast": "Direction of the distributed load",
+    "Schnittgrößen an der Stelle x_s": "Internal forces at position x_s",
+    "Schnittgrößen in Feldmitte": "Internal forces at midspan",
+    "Schnittgrößen unter der Einzellast": "Internal forces under the point load",
+    "Seitlicher Versatz e der Einzellast (Torsion)": "Lateral offset e of the point load (torsion)",
+    "Stelle des größten Moments": "Position of the largest moment",
+    "Streckenlast am Ende q2 (bei x2; bei x1 gilt q)":
+        "Distributed load at the end q2 (at x2; q applies at x1)",
+    "Streckenlast am rechten Ende q2 (links gilt q)":
+        "Distributed load at the right end q2 (q applies on the left)",
+    "Streckenlast zerlegen": "Resolve the distributed load",
+    "Stäbe: Knoten-Knoten": "Members: node-node",
+    "Torsionsmoment M_T": "Torsional moment M_T",
+    "Torsionsmoment M_T (von x = 0 bis a)": "Torsional moment M_T (from x = 0 to a)",
+    "Torsionsmoment durch die versetzte Last": "Torsional moment due to the offset load",
+    "Trapezförmiges Fachwerk": "Trapezoidal truss",
+    "Trapezlast zerlegen: Rechteck und Dreieck": "Split the trapezoidal load: rectangle and triangle",
+    "Trapezträger": "Trapezoidal truss",
+    "Treppe: Last je m Grundfläche": "Staircase: load per m of ground plan",
+    "Trägerrost: Last mit seitlichem Versatz": "Grillage: load with lateral offset",
+    "Umfang": "Scope",
+    "Untergurtknoten (ohne Lager)": "bottom chord nodes (without supports)",
+    "Vordach mit zwei Stäben": "Canopy with two rods",
+    "Waagerechte Kraft H am freien Ende (nach rechts +)":
+        "Horizontal force H at the free end (to the right +)",
+    "Waagerechte Länge der Treppe l = 4 m, Stablänge L = 5 m.":
+        "Horizontal length of the staircase l = 4 m, member length L = 5 m.",
+    "Wasserdruck auf die Rückhaltewand": "Water pressure on the retaining wall",
+    "Winkel φ der Einzellast (90° = senkrecht)": "Angle φ of the point load (90° = vertical)",
+    "Wirken mehrere Lasten, darf man ihre Momente an derselben Stelle addieren: M(x) = M1(x) + M2(x). Die beiden Größtwerte darf man nicht addieren, weil sie an verschiedenen Stellen liegen.":
+        "If several loads act, their moments at the same position may be added: M(x) = M1(x) + M2(x). The two maximum values must not be added because they occur at different positions.",
+    "Zustandslinien, Einzellast in Feldmitte": "Internal force diagrams, point load at midspan",
+    "Zwei Seile an einem Ring": "Two ropes on a ring",
+    "quer zum Träger (Wind)": "perpendicular to the beam (wind)",
+    "senkrecht, je m Grundfläche (Schnee)": "vertical, per m of ground plan (snow)",
+    "senkrecht, je m Trägerlänge (Eigengewicht)": "vertical, per m of beam length (self-weight)",
+    "x zählt von der Sohle nach oben, 3 m Wassertiefe, 30 kN/m an der Sohle.":
+        "x is measured upward from the base, 3 m water depth, 30 kN/m at the base.",
+    "Überlagerung (Superposition)": "Superposition",
+    "Überlagerung von Einzellast und Streckenlast": "Superposition of point load and distributed load",
+    "📚 Beispiele aus der Vorlesung": "📚 Examples from the lecture",
+    "Einfeldträger: links Festlager A (waagerecht und senkrecht), rechts Loslager B (nur senkrecht). B folgt aus ΣM um A, dann A_z aus ΣF_z = 0 und A_x aus ΣF_x = 0.":
+        "Simply supported beam: pinned support A on the left (horizontal and vertical), roller support B on the right (vertical only). B follows from ΣM about A, then A_z from ΣF_z = 0 and A_x from ΣF_x = 0.",
+    "Das Fachwerk ist beweglich": "The truss is movable",
+    "Die Schnittstelle liegt außerhalb des Trägers: x_s darf nicht größer als L sein.":
+        "The section lies outside the beam: x_s must not be greater than L.",
+    "Die Einzellast zieht den Träger nach oben. Bitte φ und β so wählen, dass sie auf den Träger drückt.":
+        "The point load pulls the beam upward. Please choose φ and β so that it presses on the beam.",
 }
 
 # Texte mit Zahlen oder Namen darin: (Muster, Ersatz)
@@ -689,9 +842,49 @@ MUSTER = [
      r"The cross-section is a rectangle with b = \1 cm and h = \2 cm"),
     (r", E = (.+?) N/mm² \(Stahl\)\.$", r", E = \1 N/mm² (steel)."),
     (r", E = (.+?) N/mm² \(Nadelholz\)\.$", r", E = \1 N/mm² (softwood)."),
-    (r"^Lagerkraft A_x \(Festlager U0, nach rechts \+\)$", "Support force A_x (pinned support U0, to the right +)"),
-    (r"^Lagerkraft A_z \(Festlager U0, nach oben \+\)$", "Support force A_z (pinned support U0, upward +)"),
-    (r"^Lagerkraft B_z \(Loslager (U\d+), nach oben \+\)$", r"Support force B_z (roller support \1, upward +)"),
+    # Fachwerk: weitere Typen und eigenes Fachwerk
+    (r"^Ein Trapezträger mit n = (\d+) Feldern \(Feldweite a = (.+?) m, Höhe h = (.+?) m\) liegt links auf einem "
+     r"Festlager \(U0\) und rechts auf einem Loslager \((U\d+)\)\. ",
+     r"A trapezoidal truss with n = \1 panels (panel width a = \2 m, height h = \3 m) rests on a pinned support (U0) "
+     r"on the left and a roller support (\4) on the right. "),
+    (r"^Ein Fachwerk an der Wand mit n = (\d+) Feldern \(Feldweite a = (.+?) m, Höhe h = (.+?) m\) ist oben an einem "
+     r"Festlager \(O0\) und unten an einer Rolle an der Wand \(U0\) gelagert\. ",
+     r"A wall-mounted truss with n = \1 panels (panel width a = \2 m, height h = \3 m) is held by a pinned support (O0) "
+     r"at the top and a wall roller (U0) at the bottom. "),
+    (r"An jedem freien Obergurtknoten wirkt eine Last F = (.+?) kN nach unten\. ",
+     r"A load F = \1 kN acts downward at every free top chord node. "),
+    (r"^Lagerkraft (\S+) \(Festlager (\S+), nach rechts \+\)$", r"Support force \1 (pinned support \2, to the right +)"),
+    (r"^Lagerkraft (\S+) \(Festlager (\S+), nach oben \+\)$", r"Support force \1 (pinned support \2, upward +)"),
+    (r"^Lagerkraft (\S+) \(Loslager (\S+), nach oben \+\)$", r"Support force \1 (roller support \2, upward +)"),
+    (r"^Lagerkraft (\S+) \(Wandrolle (\S+), nach rechts \+\)$", r"Support force \1 (wall roller \2, to the right +)"),
+    (r"^Lagerkraft (\S+) aus (.+) um (\S+)$", r"Support force \1 from \2 about \3"),
+    (r"^Lagerkraft (\S+) aus (.+)$", r"Support force \1 from \2"),
+    (r"^Knoten (.+) gemeinsam lösen$", r"Solve nodes \1 together"),
+    (r"^Knoten „(.*)“ ist nicht lesbar\. Beispiel: A 0 2,5$", r"Node “\1” cannot be read. Example: A 0 2.5"),
+    (r"^Den Knoten (.+) \(oder seine Lage\) gibt es doppelt\.$", r"Node \1 (or its position) exists twice."),
+    (r"^Es sind höchstens (\d+) Knoten möglich\.$", r"At most \1 nodes are possible."),
+    (r"^Stab „(.*)“ passt nicht zu den Knoten\. Beispiel: A-B$", r"Member “\1” does not match the nodes. Example: A-B"),
+    (r"^Den Stab (.+) gibt es doppelt\.$", r"Member \1 exists twice."),
+    (r"^Lager „(.*)“ ist nicht lesbar\. Beispiel: A fest \(oder los, wand\)$",
+     r"Support “\1” cannot be read. Example: A fest (pinned), los (roller) or wand (wall roller)"),
+    (r"^Am Knoten (.+) gibt es schon ein Lager\.$", r"Node \1 already has a support."),
+    (r"^Last „(.*)“ ist nicht lesbar\. Beispiel: A 0 10$", r"Load “\1” cannot be read. Example: A 0 10"),
+    (r"^Statisch unbestimmt: (.+) ist größer als (.+)\. Es gibt zu viele Stäbe oder Lager\.$",
+     r"Statically indeterminate: \1 is greater than \2. There are too many members or supports."),
+    (r"^Beweglich: (.+) ist kleiner als (.+)\. Es fehlen Stäbe oder Lager\.$",
+     r"Movable: \1 is smaller than \2. Members or supports are missing."),
+    (r"Das Fachwerk ist beweglich \(kinematisch\), obwohl die Anzahl der Stäbe und Lager passen kann\.",
+     "The truss is movable (a mechanism), although the number of members and supports may fit."),
+    (r": Das Feld ist leer\. Bitte ausfüllen\.$", ": The field is empty. Please fill it in."),
+    (r": Der Text ist zu lang \(höchstens 2000 Zeichen\)\.$", ": The text is too long (at most 2000 characters)."),
+    # Vorlesungsbeispiele: Fundstellen
+    (r"^Kapitel (\d.*)$", r"Chapter \1"),
+    (r"^Aufgabe (\d.*)$", r"Exercise \1"),
+    (r"(^| )S\. (\d-\d+)", r"\1p. \2"),
+    (r"(p\. \d-\d+) bis (\d-\d+)$", r"\1 to \2"),
+    (r"(p\. \d-\d+|^Chapter [\d.]+) und (p\. )?(\d-\d+)$", r"\1 and \2\3"),
+    (r"(^Chapter [\d.]+|^p\. \d-\d+), Beispiel (\d)$", r"\1, example \2"),
+    (r" \(rechts der Last\) = ", " (right of the load) = "),
     (r"^Stab (\S+)\s+\((Zug|Druck|Nullstab)\)$", r"Member \1  (\2)"),
     (r": Das Feld ist leer\. Bitte eine Zahl eingeben\.$", ": The field is empty. Please enter a number."),
     (r": „(.*)“ ist keine Zahl\. Beispiel für eine gültige Eingabe: 2,5$", r": “\1” is not a number. Example of a valid input: 2.5"),
