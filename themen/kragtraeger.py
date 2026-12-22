@@ -3,7 +3,10 @@
 
 Einspannung links bei x = 0, freies Ende rechts bei x = L.
 Lasten: eine Einzellast F, eine Gleichstreckenlast q (von x1 bis x2)
-und ein Einzelmoment M0.
+und ein Einzelmoment M0. Im Umfang „erweitert“ zusätzlich:
+- Trapez- oder Dreieckslast: q an der Stelle x1, q2 an der Stelle x2 (linear dazwischen)
+- waagerechte Kraft H am freien Ende (Normalkraft)
+- seitlicher Versatz e der Einzellast F (Torsion, z. B. abgewinkelter Kragarm)
 
 Vorzeichen:
 - F und q positiv nach unten.
@@ -19,13 +22,23 @@ import random
 TITEL = "Kragträger"
 KURZ = "Einspannkraft, Einspannmoment, Querkraft- und Momentenverlauf"
 
+ERWEITERT = {"umfang": ["erweitert"]}  # Felder, die nur im erweiterten Umfang erscheinen
+
 EINGABEN = [
+    {"name": "umfang", "gruppe": "traeger", "label": "Umfang", "art": "auswahl", "standard": "einfach",
+     "optionen": [("einfach", "Einfach"), ("erweitert", "Erweitert (Trapezlast, Kraft H, Torsion)")]},
     {"name": "L", "gruppe": "traeger", "label": "Länge L", "einheit": "m", "standard": "4", "min": 0, "min_inklusiv": False,
      "regler": (0.5, 10, 0.5)},
     {"name": "F", "gruppe": "einzellast", "label": "Einzellast F (nach unten +)", "einheit": "kN", "standard": "10", "regler": (-50, 50, 1)},
     {"name": "a", "gruppe": "einzellast", "label": "Lage der Einzellast a", "einheit": "m", "standard": "4", "min": 0,
      "regler": (0, 10, 0.1)},
+    {"name": "e", "nur": ERWEITERT, "gruppe": "einzellast", "label": "Seitlicher Versatz e der Einzellast (Torsion)", "einheit": "m",
+     "standard": "0", "min": 0, "regler": (0, 5, 0.1)},
+    {"name": "H", "nur": ERWEITERT, "gruppe": "einzellast", "label": "Waagerechte Kraft H am freien Ende (nach rechts +)", "einheit": "kN",
+     "standard": "0", "regler": (-50, 50, 1)},
     {"name": "q", "gruppe": "streckenlast", "label": "Streckenlast q (nach unten +)", "einheit": "kN/m", "standard": "5", "regler": (-20, 20, 0.5)},
+    {"name": "q2", "nur": ERWEITERT, "gruppe": "streckenlast", "label": "Streckenlast am Ende q2 (bei x2; bei x1 gilt q)", "einheit": "kN/m",
+     "standard": "5", "regler": (-20, 20, 0.5)},
     {"name": "x1", "gruppe": "streckenlast", "label": "Streckenlast von x1", "einheit": "m", "standard": "0", "min": 0,
      "regler": (0, 10, 0.1)},
     {"name": "x2", "gruppe": "streckenlast", "label": "Streckenlast bis x2", "einheit": "m", "standard": "2", "min": 0,
@@ -42,6 +55,10 @@ ERKLAERUNG = [
      "A_v = F + q·l_q mit l_q = x2 − x1."),
     ("Einspannmoment M_A", "Aus ΣM_A = 0 um die Einspannung: M_A = F·a + q·l_q·x_s − M0. "
      "x_s ist der Schwerpunkt der Streckenlast, x_s = (x1 + x2)/2."),
+    ("Dreiecks- und Trapezlast", "Die Resultierende ist der Flächeninhalt der Last, sie wirkt im Schwerpunkt. "
+     "Ein Trapez teilt man in ein Rechteck (Schwerpunkt bei l/2) und ein Dreieck (Schwerpunkt bei 2/3 · l, zur größeren Last hin)."),
+    ("Torsionsmoment M_T", "Greift F seitlich versetzt an (Abstand e), verdreht die Last den Träger: M_T = F·e. "
+     "Das ist der Sonderfall Trägerrost aus der Vorlesung."),
     ("Querkraft Q(x)", "Schnitt an der Stelle x, Gleichgewicht am rechten Teil (dort liegen keine "
      "Lagerkräfte): Q(x) ist die Summe der Lasten rechts vom Schnitt. Bei einer Einzellast springt Q, "
      "unter einer Streckenlast verläuft Q linear."),
@@ -84,7 +101,7 @@ def pruefe_werte(werte):
         fehler.append("Die Einzellast liegt außerhalb des Trägers: a darf nicht größer als L sein.")
     if werte["xm"] > L:
         fehler.append("Das Einzelmoment liegt außerhalb des Trägers: xm darf nicht größer als L sein.")
-    if werte["q"] != 0:
+    if hat_streckenlast(werte):
         if werte["x2"] > L:
             fehler.append("Die Streckenlast endet außerhalb des Trägers: x2 darf nicht größer als L sein.")
         if werte["x2"] <= werte["x1"]:
@@ -95,26 +112,59 @@ def pruefe_werte(werte):
 # ---------------------------------------------------------------------------
 # Einzelne Rechenfunktionen (je Größe eine Funktion)
 # ---------------------------------------------------------------------------
-def berechne_streckenlast_resultierende(q, x1, x2):
-    """Resultierende R = q·(x2 − x1) in kN."""
-    return q * (x2 - x1)
+def erweiterte_werte(werte):
+    """Gibt (q2, H, e) zurück. Im einfachen Umfang ist die Streckenlast gleichmäßig und H = e = 0."""
+    if werte.get("umfang") != "erweitert":
+        return werte["q"], 0.0, 0.0
+    return werte["q2"], werte["H"], werte["e"]
 
 
-def berechne_streckenlast_schwerpunkt(x1, x2):
-    """Lage der Resultierenden x_s = (x1 + x2)/2 in m."""
-    return (x1 + x2) / 2
+def hat_streckenlast(werte):
+    return werte["q"] != 0 or erweiterte_werte(werte)[0] != 0
 
 
-def berechne_einspannkraft(F, q, x1, x2):
+def berechne_streckenlast_resultierende(q, x1, x2, q2=None):
+    """Resultierende R in kN: Fläche der Last, (q + q2)/2 · (x2 − x1). Ohne q2: Gleichstreckenlast."""
+    q2 = q if q2 is None else q2
+    return (q + q2) / 2 * (x2 - x1)
+
+
+def berechne_streckenlast_moment(q, x1, x2, q2=None):
+    """Moment der Streckenlast um x = 0 in kNm: Rechteck q im Abstand x1 + l/2, Dreieck (q2 − q) bei x1 + 2/3·l."""
+    q2 = q if q2 is None else q2
+    laenge = x2 - x1
+    rechteck = q * laenge * (x1 + laenge / 2)
+    dreieck = (q2 - q) * laenge / 2 * (x1 + 2 / 3 * laenge)
+    return rechteck + dreieck
+
+
+def berechne_streckenlast_schwerpunkt(x1, x2, q=1.0, q2=None):
+    """Lage der Resultierenden x_s in m (bei Gleichstreckenlast die Mitte). None, wenn R = 0 ist."""
+    R = berechne_streckenlast_resultierende(q, x1, x2, q2)
+    return berechne_streckenlast_moment(q, x1, x2, q2) / R if abs(R) > 1e-12 else None
+
+
+def berechne_einspannkraft(F, q, x1, x2, q2=None):
     """Vertikale Einspannkraft A_v (nach oben +) aus ΣF_z = 0."""
-    return F + berechne_streckenlast_resultierende(q, x1, x2)
+    return F + berechne_streckenlast_resultierende(q, x1, x2, q2)
 
 
-def berechne_einspannmoment(F, a, q, x1, x2, M0):
+def berechne_einspannmoment(F, a, q, x1, x2, M0, q2=None):
     """Einspannmoment M_A (gegen Uhrzeigersinn +) aus ΣM_A = 0."""
-    R = berechne_streckenlast_resultierende(q, x1, x2)
-    xs = berechne_streckenlast_schwerpunkt(x1, x2)
-    return F * a + R * xs - M0
+    return F * a + berechne_streckenlast_moment(q, x1, x2, q2) - M0
+
+
+def streckenlast_rechts(x, werte):
+    """Teil der Streckenlast rechts vom Schnitt x: (Anfang, Länge, Wert am Anfang, Wert am Ende) oder None."""
+    if not hat_streckenlast(werte):
+        return None
+    q, x1, x2 = werte["q"], werte["x1"], werte["x2"]
+    q2 = erweiterte_werte(werte)[0]
+    anfang = max(x, x1)
+    if x2 - anfang <= 0:
+        return None
+    q_anfang = q + (q2 - q) * (anfang - x1) / (x2 - x1)
+    return anfang, x2 - anfang, q_anfang, q2
 
 
 def querkraft(x, werte):
@@ -122,10 +172,10 @@ def querkraft(x, werte):
     Q = 0.0
     if werte["a"] > x:
         Q += werte["F"]
-    if werte["q"] != 0:
-        laenge_rechts = werte["x2"] - max(x, werte["x1"])
-        if laenge_rechts > 0:
-            Q += werte["q"] * laenge_rechts
+    last = streckenlast_rechts(x, werte)
+    if last:
+        _, laenge, qa, qe = last
+        Q += (qa + qe) / 2 * laenge
     return Q
 
 
@@ -134,52 +184,53 @@ def biegemoment(x, werte):
     M = 0.0
     if werte["a"] > x:
         M -= werte["F"] * (werte["a"] - x)
-    if werte["q"] != 0:
-        anfang = max(x, werte["x1"])
-        laenge_rechts = werte["x2"] - anfang
-        if laenge_rechts > 0:
-            R = werte["q"] * laenge_rechts
-            hebelarm = anfang + laenge_rechts / 2 - x
-            M -= R * hebelarm
+    last = streckenlast_rechts(x, werte)
+    if last:
+        anfang, laenge, qa, qe = last
+        M -= qa * laenge * (anfang - x + laenge / 2)                 # Rechteck
+        M -= (qe - qa) * laenge / 2 * (anfang - x + 2 / 3 * laenge)  # Dreieck
     if werte["xm"] > x:
         M += werte["M0"]
     return M
 
 
-def schnitt_rechts(x, werte):
-    """Rechenweg-Text für einen Schnitt an der Stelle x (Gleichgewicht am rechten Teil).
-    Gibt (formel_Q, eingesetzt_Q, formel_M, eingesetzt_M) zurück; nur Lasten rechts vom Schnitt."""
+def torsionsmoment(x, werte):
+    """Torsionsmoment M_T(x) = F · e links von der Einzellast, sonst 0."""
+    return werte["F"] * erweiterte_werte(werte)[2] if werte["a"] > x else 0.0
+
+
+def moment_rechenweg(x, werte):
+    """Rechenweg-Text für M an der Stelle x (Gleichgewicht am rechten Teil), nur Lasten rechts vom Schnitt.
+    Gibt (formel, eingesetzt) zurück."""
     f = formatiere
-    qf, qe, mf, me = [], [], [], []
+    formel, zahlen = [], []
     if werte["a"] > x:
-        qf.append("F")
-        qe.append(f"{klammer(werte['F'])} kN")
-        mf.append("− F · (a − x)")
-        me.append(f"− {klammer(werte['F'])} kN · ({f(werte['a'])} m − {f(x)} m)")
-    if werte["q"] != 0:
-        anfang = max(x, werte["x1"])
-        if werte["x2"] - anfang > 0:
-            s_txt = "x" if anfang == x else "x1"
-            qf.append(f"q · (x2 − {s_txt})")
-            qe.append(f"{klammer(werte['q'])} kN/m · ({f(werte['x2'])} m − {f(anfang)} m)")
-            mf.append(f"− q · (x2 − {s_txt}) · ((x2 + {s_txt}) / 2 − x)")
-            me.append(f"− {klammer(werte['q'])} kN/m · ({f(werte['x2'])} m − {f(anfang)} m) · "
+        formel.append("− F · (a − x)")
+        zahlen.append(f"− {klammer(werte['F'])} kN · ({f(werte['a'])} m − {f(x)} m)")
+    last = streckenlast_rechts(x, werte)
+    if last:
+        anfang, laenge, qa, qe = last
+        s_txt = "x" if anfang == x else "x1"
+        name = "q" if abs(qa - werte["q"]) < 1e-12 else "q(x)"
+        formel.append(f"− {name} · (x2 − {s_txt}) · ((x2 + {s_txt}) / 2 − x)")
+        zahlen.append(f"− {klammer(qa)} kN/m · ({f(werte['x2'])} m − {f(anfang)} m) · "
                       f"(({f(werte['x2'])} m + {f(anfang)} m) / 2 − {f(x)} m)")
+        if abs(qe - qa) > 1e-12:
+            formel.append(f"− (q2 − {name}) · (x2 − {s_txt}) / 2 · ({s_txt} + 2/3 · (x2 − {s_txt}) − x)")
+            zahlen.append(f"− ({f(qe)} − {klammer(qa)}) kN/m · {f(laenge)} m / 2 · "
+                          f"({f(anfang)} m + 2/3 · {f(laenge)} m − {f(x)} m)")
     if werte["xm"] > x and werte["M0"] != 0:
-        mf.append("+ M0")
-        me.append(f"+ {klammer(werte['M0'])} kNm")
-    if not qf:
-        qf, qe = ["0"], ["0"]
-    if not mf:
-        mf, me = ["0"], ["0"]
+        formel.append("+ M0")
+        zahlen.append(f"+ {klammer(werte['M0'])} kNm")
+
     def verbinde(teile):
-        text = " ".join(teile)
+        text = " ".join(teile) or "0"
         if text.startswith("+ "):
             return text[2:]
         if text.startswith("− "):
             return "−" + text[2:]
         return text
-    return " + ".join(qf), " + ".join(qe), verbinde(mf), verbinde(me)
+    return verbinde(formel), verbinde(zahlen)
 
 
 def berechne_verlauf(werte, anzahl=200):
@@ -187,7 +238,7 @@ def berechne_verlauf(werte, anzahl=200):
     L = werte["L"]
     stellen = {L * i / anzahl for i in range(anzahl + 1)}
     sprungstellen = [werte["a"], werte["xm"]]
-    if werte["q"] != 0:
+    if hat_streckenlast(werte):
         sprungstellen += [werte["x1"], werte["x2"]]
     eps = L * 1e-6
     for s in sprungstellen:
@@ -212,35 +263,49 @@ def berechne_max_moment(werte):
 # ---------------------------------------------------------------------------
 def ermittle_ergebnis_bd1(werte):
     """Berechnet alle Ergebnisse. werte: Dictionary mit Zahlen (float)."""
-    A_v = berechne_einspannkraft(werte["F"], werte["q"], werte["x1"], werte["x2"])
-    M_A = berechne_einspannmoment(werte["F"], werte["a"], werte["q"],
-                                  werte["x1"], werte["x2"], werte["M0"])
+    q, x1, x2 = werte["q"], werte["x1"], werte["x2"]
+    q2, H, e = erweiterte_werte(werte)
+    A_v = berechne_einspannkraft(werte["F"], q, x1, x2, q2)
+    M_A = berechne_einspannmoment(werte["F"], werte["a"], q, x1, x2, werte["M0"], q2)
     M_max, x_max = berechne_max_moment(werte)
-    return {
+    ergebnis = {
         "A_v": A_v,
-        "A_h": 0.0,
+        "A_h": -H,
         "M_A": M_A,
+        "M_T": werte["F"] * e,
+        "R": berechne_streckenlast_resultierende(q, x1, x2, q2),
+        "x_s": berechne_streckenlast_schwerpunkt(x1, x2, q, q2),
         "M_max": M_max,
         "x_max": x_max,
         "tabelle": [
             ("Einspannkraft vertikal A_v (nach oben +)", formatiere(A_v), "kN"),
-            ("Einspannkraft horizontal A_h", formatiere(0.0), "kN"),
+            ("Einspannkraft horizontal A_h", formatiere(-H), "kN"),
             ("Einspannmoment M_A (gegen Uhrzeigersinn +)", formatiere(M_A), "kNm"),
             ("Querkraft an der Einspannung Q(0)", formatiere(querkraft(0, werte)), "kN"),
             ("Biegemoment an der Einspannung M(0)", formatiere(biegemoment(0, werte)), "kNm"),
             ("Betragsgrößtes Biegemoment M_max", formatiere(M_max), "kNm"),
             ("Lage von M_max", formatiere(x_max), "m"),
         ],
-        "grafik": {"typ": "kragtraeger", "werte": werte, "verlauf": berechne_verlauf(werte)},
+        "grafik": {"typ": "kragtraeger", "werte": {**werte, "q2": q2, "H": H, "e": e}, "verlauf": berechne_verlauf(werte)},
     }
+    if werte.get("umfang") == "erweitert":
+        if ergebnis["x_s"] is not None:
+            ergebnis["tabelle"] += [("Resultierende der Streckenlast R", formatiere(ergebnis["R"]), "kN"),
+                                    ("Lage der Resultierenden x_s", formatiere(ergebnis["x_s"]), "m")]
+        ergebnis["tabelle"] += [("Normalkraft N (im ganzen Träger, Zug +)", formatiere(H), "kN"),
+                                ("Torsionsmoment M_T (von x = 0 bis a)", formatiere(ergebnis["M_T"]), "kNm")]
+    return ergebnis
 
 
 def ermittle_rechenweg(werte):
     """Rechenweg als Liste von Schritten (Titel, Formel, eingesetzt, Ergebnis)."""
     F, a, q, x1, x2, M0, L = (werte[k] for k in ("F", "a", "q", "x1", "x2", "M0", "L"))
+    q2, H, e = erweiterte_werte(werte)
     f = formatiere
     schritte = []
-    if q != 0:
+    gleichmaessig = q2 == q
+    R = 0.0
+    if q != 0 and gleichmaessig:
         R = berechne_streckenlast_resultierende(q, x1, x2)
         xs = berechne_streckenlast_schwerpunkt(x1, x2)
         schritte.append({
@@ -255,14 +320,43 @@ def ermittle_rechenweg(werte):
             "eingesetzt": f"x_s = ({f(x1)} m + {f(x2)} m) / 2",
             "ergebnis": f"x_s = {f(xs)} m",
         })
+        moment_formel, moment_zahlen = "R·x_s", f"{klammer(R)} kN · {f(xs)} m"
+    elif not gleichmaessig:
+        laenge = x2 - x1
+        R1, R2 = q * laenge, (q2 - q) * laenge / 2
+        s1, s2 = x1 + laenge / 2, x1 + 2 / 3 * laenge
+        R = R1 + R2
+        schritte.append({
+            "titel": "Trapezlast zerlegen: Rechteck und Dreieck",
+            "formel": "R1 = q · (x2 − x1),   R2 = (q2 − q) · (x2 − x1) / 2",
+            "eingesetzt": f"R1 = {klammer(q)} kN/m · {f(laenge)} m\n"
+                          f"R2 = ({f(q2)} − {klammer(q)}) kN/m · {f(laenge)} m / 2",
+            "ergebnis": f"R1 = {f(R1)} kN,   R2 = {f(R2)} kN,   R = R1 + R2 = {f(R)} kN",
+        })
+        schritte.append({
+            "titel": "Lage der beiden Teilkräfte",
+            "formel": "s1 = x1 + (x2 − x1) / 2,   s2 = x1 + 2/3 · (x2 − x1)",
+            "eingesetzt": f"s1 = {f(x1)} m + {f(laenge)} m / 2\ns2 = {f(x1)} m + 2/3 · {f(laenge)} m",
+            "ergebnis": f"s1 = {f(s1)} m,   s2 = {f(s2)} m",
+        })
+        gesamt = berechne_streckenlast_schwerpunkt(x1, x2, q, q2)
+        if gesamt is not None:
+            schritte.append({
+                "titel": "Lage der gesamten Resultierenden",
+                "formel": "x_s = (R1 · s1 + R2 · s2) / R",
+                "eingesetzt": f"x_s = ({klammer(R1)} kN · {f(s1)} m + {klammer(R2)} kN · {f(s2)} m) / {klammer(R)} kN",
+                "ergebnis": f"x_s = {f(gesamt)} m",
+            })
+        moment_formel = "R1·s1 + R2·s2"
+        moment_zahlen = f"{klammer(R1)} kN · {f(s1)} m + {klammer(R2)} kN · {f(s2)} m"
     else:
-        R, xs = 0.0, 0.0
-    A_v = berechne_einspannkraft(F, q, x1, x2)
+        moment_formel, moment_zahlen = "R·x_s", f"{f(0.0)} kN · {f(0.0)} m"
+    A_v = berechne_einspannkraft(F, q, x1, x2, q2)
     schritte.append({
         "titel": "Horizontales Gleichgewicht",
-        "formel": "ΣF_x = 0:  A_h = 0",
-        "eingesetzt": "Es wirken keine horizontalen Lasten.",
-        "ergebnis": "A_h = 0,00 kN",
+        "formel": "ΣF_x = 0:  A_h + H = 0  ⇒  A_h = −H" if H else "ΣF_x = 0:  A_h = 0",
+        "eingesetzt": f"A_h = −{klammer(H)} kN" if H else "Es wirken keine horizontalen Lasten.",
+        "ergebnis": f"A_h = {f(-H)} kN" + (f",   N = H = {f(H)} kN" if H else ""),
     })
     schritte.append({
         "titel": "Vertikales Gleichgewicht",
@@ -270,13 +364,21 @@ def ermittle_rechenweg(werte):
         "eingesetzt": f"A_v = {klammer(F)} kN + {klammer(R)} kN",
         "ergebnis": f"A_v = {f(A_v)} kN",
     })
-    M_A = berechne_einspannmoment(F, a, q, x1, x2, M0)
+    M_A = berechne_einspannmoment(F, a, q, x1, x2, M0, q2)
     schritte.append({
         "titel": "Momentengleichgewicht um die Einspannung",
-        "formel": "ΣM_A = 0:  M_A − F·a − R·x_s + M0 = 0  ⇒  M_A = F·a + R·x_s − M0",
-        "eingesetzt": f"M_A = {klammer(F)} kN · {f(a)} m + {klammer(R)} kN · {f(xs)} m − {klammer(M0)} kNm",
+        "formel": f"ΣM_A = 0  ⇒  M_A = F·a + {moment_formel} − M0" if not gleichmaessig else
+                  "ΣM_A = 0:  M_A − F·a − R·x_s + M0 = 0  ⇒  M_A = F·a + R·x_s − M0",
+        "eingesetzt": f"M_A = {klammer(F)} kN · {f(a)} m + {moment_zahlen} − {klammer(M0)} kNm",
         "ergebnis": f"M_A = {f(M_A)} kNm",
     })
+    if e and F:
+        schritte.append({
+            "titel": "Torsionsmoment durch die versetzte Last",
+            "formel": "M_T = F · e",
+            "eingesetzt": f"M_T = {klammer(F)} kN · {f(e)} m",
+            "ergebnis": f"M_T = {f(F * e)} kNm  (von der Einspannung bis x = a)",
+        })
     schritte.append({
         "titel": "Schnittgrößen an der Einspannung (x = 0)",
         "formel": "Q(0) = A_v,   M(0) = −M_A",
@@ -290,7 +392,7 @@ def ermittle_rechenweg(werte):
         "ergebnis": f"Q(L) = {f(querkraft(L, werte))} kN,   M(L) = {f(biegemoment(L, werte))} kNm",
     })
     M_max, x_max = berechne_max_moment(werte)
-    qf, qe, mf, me = schnitt_rechts(x_max, werte)
+    mf, me = moment_rechenweg(x_max, werte)
     schritte.append({
         "titel": "Betragsgrößtes Biegemoment",
         "formel": f"Schnitt an der Stelle x, Gleichgewicht am rechten Teil:  M(x) = {mf}",

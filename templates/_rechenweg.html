@@ -9,3 +9,6 @@
   {% if modul and modul.QUELLE is defined %}<p class="quelle">{{ t("Formeln nach") }}: {{ modul.QUELLE }}</p>{% endif %}
 </section>
 {% endif %}
+{% if skizze %}{# nicht rechenbar, aber zeichenbar: Daten für die Skizze neben der Eingabe (static/fachwerk.js) #}
+<script type="application/json" class="fw-daten">{{ skizze|tojson }}</script>
+{% endif %}

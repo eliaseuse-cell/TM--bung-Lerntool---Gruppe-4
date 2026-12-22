@@ -13,6 +13,7 @@ import inhalte
 from sprachen import EN, uebersetze
 from suche import suche
 from themen import kragtraeger
+from vorlesung import BEISPIELE
 
 
 class TestSeiten(unittest.TestCase):
@@ -103,17 +104,22 @@ class TestSprache(unittest.TestCase):
             with open(os.path.join(ordner, name), encoding="utf-8") as datei:
                 texte += re.findall(r"""t\((?:"([^"]+)"|'([^']+)')\)""", datei.read())
         texte = [a or b for a, b in texte]
-        for _, modul in alle_themen():
+        for kurzname, modul in alle_themen():
             texte += [modul.TITEL, modul.KURZ]
             for feld in modul.EINGABEN:
                 texte.append(feld["label"])
                 texte += [o[1] for o in feld.get("optionen", [])]
             for begriff, text in modul.ERKLAERUNG:
                 texte += [begriff, text]
+            texte += [text for _, _, text in modul.NIVEAUS]
             standard = {f["name"]: f["standard"] for f in modul.EINGABEN}
-            werte, _ = webapp.pruefe_alles(modul, standard)
-            texte += [z[0] for z in modul.ermittle_ergebnis_bd1(werte)["tabelle"]]
-            texte += [s["titel"] for s in modul.ermittle_rechenweg(werte)]
+            # Standardwerte und alle Vorlesungsbeispiele, damit auch der erweiterte Umfang geprüft wird
+            for beispiel in [{}] + [b["werte"] for b in BEISPIELE if b["thema"] == kurzname and "meldung" not in b]:
+                werte, _ = webapp.pruefe_alles(modul, {**standard, **beispiel})
+                texte += [z[0] for z in modul.ermittle_ergebnis_bd1(werte)["tabelle"]]
+                texte += [s["titel"] for s in modul.ermittle_rechenweg(werte)]
+        for b in BEISPIELE:
+            texte += [b["titel"], b["folie"], b.get("hinweis", b["titel"])]
         for gruppe in (inhalte.FAQ, inhalte.ANLEITUNG):
             for a, b in gruppe:
                 texte += [a, b]

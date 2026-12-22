@@ -203,23 +203,32 @@
 
     // Streckenlast q: genauso, nach oben wirkend unter dem Träger
     const q = b.lasten.q;
-    if (q && q.wert && sicht.q) {
+    if (q && (q.wert || q.wert2) && sicht.q) {
       const x1 = Math.max(0, Math.min(q.x1, L)), x2 = Math.max(0, Math.min(q.x2, L));
       if (x2 > x1) {
-        const nachUnten = q.wert > 0, tz = 0.09 * L;
+        const q1 = q.wert, q2 = q.wert2 === undefined ? q1 : q.wert2; // Trapezlast: q1 bei x1, q2 bei x2
+        const groesste = Math.max(Math.abs(q1), Math.abs(q2));
+        const nachUnten = q1 + q2 >= 0, tz = 0.09 * L;
         const len = nachUnten ? 0.17 * L : 0.12 * L;
         const y0 = nachUnten ? oben + abstand * 0.3 : -oben - abstand * 0.3; // Pfeilspitzen am Träger
         const y1 = nachUnten ? y0 + len : y0 - len;                          // Pfeilenden an der Lastplatte
         const anzahl = Math.max(2, Math.round(((x2 - x1) / L) * 12));
         for (let i = 0; i <= anzahl; i++) {
           const x = x1 + ((x2 - x1) * i) / anzahl;
-          [-tz, tz].forEach(function (z) { pfeil(m, [x, y1, z], [x, y0, z], 0.005 * L, pal.orange, "q"); });
+          const anteil = (q1 + ((q2 - q1) * i) / anzahl) / groesste * (nachUnten ? 1 : -1); // Pfeillänge ~ Last
+          if (anteil < 0.12) continue;
+          [-tz, tz].forEach(function (z) { pfeil(m, [x, y0 + (y1 - y0) * anteil, z], [x, y0, z], 0.005 * L, pal.orange, "q"); });
         }
         const d = 0.012 * L;
-        if (nachUnten) quader(m, x1, x2, y1, y1 + d, -tz * 1.25, tz * 1.25, pal.orange, "q", 0.55);
+        if (q1 !== q2) {
+          // schräge Oberkante der Trapezlast
+          const hoehe = function (wert) { return y0 + (y1 - y0) * Math.max(0, wert / groesste * (nachUnten ? 1 : -1)); };
+          const o1 = hoehe(q1), o2 = hoehe(q2), b1 = tz * 1.25;
+          m.flaeche([[x1, o1, -b1], [x2, o2, -b1], [x2, o2, b1], [x1, o1, b1]], pal.orange, "q", 0.55);
+        } else if (nachUnten) quader(m, x1, x2, y1, y1 + d, -tz * 1.25, tz * 1.25, pal.orange, "q", 0.55);
         else quader(m, x1, x2, y1 - d, y1, -tz * 1.25, tz * 1.25, pal.orange, "q", 0.55);
         m.text([(x1 + x2) / 2, nachUnten ? y1 + 0.07 * L : y1 - 0.04 * L, 0],
-          "q = " + zahl(Math.abs(q.wert), sprache) + " kN/m", pal.orange, "q");
+          "q = " + zahl(Math.abs(q1), sprache) + (q1 !== q2 ? " … " + zahl(Math.abs(q2), sprache) : "") + " kN/m", pal.orange, "q");
       }
     }
 
@@ -241,7 +250,32 @@
       m.linie([L, y, z], [L, -H / 2, B / 2], mische(f, pal.hinter, 0.5), null, 1);
       m.text([L / 2, y, z + 0.06 * L], "L = " + zahl(L, sprache) + " m", pal.text, "traeger");
     }
+    if (b.beta || (F && F.phi && F.phi !== 90)) neige(m, b, L);
     return m;
+  }
+
+  // Geneigter Träger und schräge Einzellast: Die waagerecht gebaute Szene wird Teil für Teil gedreht oder verschoben.
+  function neige(m, b, L) {
+    const beta = ((b.beta || 0) * Math.PI) / 180, F = b.lasten.F, q = b.lasten.q;
+    const dreheUm = function (p, x0, winkel) { // um den Punkt x0 auf der Achse
+      const dx = p[0] - x0, c = Math.cos(winkel), s = Math.sin(winkel);
+      return [dx * c - p[1] * s, dx * s + p[1] * c, p[2]];
+    };
+    const verschiebe = function (p, x) { return [p[0] + x * Math.cos(beta), p[1] + x * Math.sin(beta), p[2]]; };
+    const neu = function (p, id) {
+      if (id === "festlager") return p;                                          // Lager stehen immer aufrecht
+      if (id === "loslager") return verschiebe([p[0] - L, p[1], p[2]], L);
+      if (id === "F" && F) return verschiebe(dreheUm(p, F.x, ((F.phi || 90) - 90) * Math.PI / 180), F.x);
+      if (id === "q" && q && q.senkrecht) return [p[0] * Math.cos(beta), p[1] + p[0] * Math.sin(beta), p[2]]; // Pfeile bleiben senkrecht
+      return dreheUm(p, 0, beta);
+    };
+    const boden = function (id, p) { return id === null && Math.abs(p[1] + 0.24 * L) < 1e-6 * L; }; // Bodenraster bleibt liegen
+    m.flaechen.forEach(function (f) { f.p = f.p.map(function (p) { return neu(p, f.id); }); });
+    m.linien.forEach(function (l) {
+      if (boden(l.id, l.p[0]) && boden(l.id, l.p[1])) return;
+      l.p = l.p.map(function (p) { return neu(p, l.id); });
+    });
+    m.texte.forEach(function (t) { t.p = neu(t.p, t.id); });
   }
 
   // ---------------- Werte je Thema ----------------
@@ -253,9 +287,14 @@
     if (thema === "biegung") {
       const L = lies(w, "L", 4);
       const lasten = {};
-      if (w.lastfall === "strecke") lasten.q = { wert: lies(w, "q", 0), x1: 0, x2: L };
-      else lasten.F = { wert: lies(w, "F", 0), x: lies(w, "a", L / 2) };
-      return { system: w.system === "krag" ? "krag" : "einfeld", L: L, lasten: lasten,
+      const erweitert = w.umfang === "erweitert", geneigt = erweitert && w.system !== "krag";
+      if (w.lastfall !== "einzellast") {
+        lasten.q = { wert: lies(w, "q", 0), wert2: erweitert ? lies(w, "q2", 0) : undefined, x1: 0, x2: L,
+                     senkrecht: w.bezug !== "quer" };
+      }
+      if (w.lastfall !== "strecke") lasten.F = { wert: lies(w, "F", 0), x: lies(w, "a", L / 2), phi: geneigt ? lies(w, "phi", 90) : 90 };
+      return { beta: geneigt ? Math.min(Math.max(lies(w, "beta", 0), 0), 80) : 0,
+                system: w.system === "krag" ? "krag" : "einfeld", L: L, lasten: lasten,
                breiteZuHoehe: lies(w, "b", 10) / Math.max(lies(w, "h", 20), 0.1) };
     }
     // Kragträger
@@ -263,7 +302,7 @@
       system: "krag", L: lies(w, "L", 4),
       lasten: {
         F: { wert: lies(w, "F", 0), x: lies(w, "a", 0) },
-        q: { wert: lies(w, "q", 0), x1: lies(w, "x1", 0), x2: lies(w, "x2", 0) },
+        q: { wert: lies(w, "q", 0), wert2: w.umfang === "erweitert" ? lies(w, "q2", 0) : undefined, x1: lies(w, "x1", 0), x2: lies(w, "x2", 0) },
         M: { wert: lies(w, "M0", 0), x: lies(w, "xm", 0) },
       },
     };
@@ -305,10 +344,12 @@
 
   Ansicht.prototype.zielKamera = function (art) {
     const L = this.b ? Math.max(this.b.L, 0.5) : 4;
-    const ziel = [L * 0.45, 0.03 * L, 0.04 * L];
-    if (art === "vorne") return { yaw: 0, pitch: 0.02, dist: 1.45 * L, ziel: ziel };
-    if (art === "oben") return { yaw: 0, pitch: 1.45, dist: 1.5 * L, ziel: ziel };
-    return { yaw: -0.6, pitch: 0.38, dist: 1.42 * L, ziel: ziel };
+    const h = this.b ? this.b.hoehe || 0 : 0; // Höhe des oberen Endes beim geneigten Träger
+    const ziel = [L * 0.45, 0.03 * L + h / 2, 0.04 * L];
+    const weit = 1 + (0.5 * h) / L;
+    if (art === "vorne") return { yaw: 0, pitch: 0.02, dist: 1.45 * L * weit, ziel: ziel };
+    if (art === "oben") return { yaw: 0, pitch: 1.45, dist: 1.5 * L * weit, ziel: ziel };
+    return { yaw: -0.6, pitch: 0.38, dist: 1.42 * L * weit, ziel: ziel };
   };
   Ansicht.prototype.standard = function () {
     this.kamera = this.zielKamera("schraeg");
@@ -373,16 +414,22 @@
       new FormData(this.formular).forEach(function (v, k) { w[k] = v; });
     }
     const alteLaenge = this.b ? Math.max(this.b.L, 0.5) : null;
+    const alteHoehe = this.b ? this.b.hoehe || 0 : 0;
     this.b = beschreibung(this.thema, w || {});
+    this.b.L = Math.max(this.b.L, 0.5);
+    this.b.hoehe = this.b.L * Math.sin(((this.b.beta || 0) * Math.PI) / 180);
     if (alteLaenge) {
       // Neue Trägerlänge: Kamera im gleichen Verhältnis mitnehmen, damit alles im Bild bleibt
       const f = Math.max(this.b.L, 0.5) / alteLaenge;
       this.kamera.dist *= f;
       this.kamera.ziel = mul(this.kamera.ziel, f);
+      // Neue Neigung: Blickpunkt auf die Mitte des Trägers heben oder senken
+      this.kamera.ziel[1] += (this.b.hoehe || 0) / 2 - (alteHoehe * f) / 2;
+      this.kamera.dist *= (1 + 0.5 * (this.b.hoehe || 0) / this.b.L) / (1 + 0.5 * (alteHoehe * f) / this.b.L);
     }
     // Schalter nur für vorhandene Lasten zeigen
     const l = this.b.lasten;
-    const da = { F: l.F && l.F.wert, q: l.q && l.q.wert && l.q.x2 > l.q.x1, M: l.M && l.M.wert, lager: true, masse: true };
+    const da = { F: l.F && l.F.wert, q: l.q && (l.q.wert || l.q.wert2) && l.q.x2 > l.q.x1, M: l.M && l.M.wert, lager: true, masse: true };
     for (const k in this.schalter) this.schalter[k].hidden = !da[k];
     if (this.auswahl && !da[this.gehoertZu(this.auswahl)] && this.auswahl !== "traeger") this.waehle(null);
     else this.zeigeInfo();
@@ -553,15 +600,16 @@
     const T = this.texte, b = this.b, s = this.sprache, id = this.auswahl;
     const z = (v) => zahl(Math.abs(v), s);
     let text = T.hinweis;
+    const q = b.lasten.q, q2 = q && q.wert2 !== undefined ? q.wert2 : q && q.wert;
     if (id === "traeger") text = T.i_traeger.replace("{L}", z(b.L));
     else if (id === "einspannung") text = T.i_einspannung;
     else if (id === "festlager") text = T.i_festlager;
     else if (id === "loslager") text = T.i_loslager;
     else if (id === "F") text = T.i_F.replace("{wert}", z(b.lasten.F.wert)).replace("{x}", z(b.lasten.F.x))
       .replace("{richtung}", b.lasten.F.wert > 0 ? T.unten : T.oben_r);
-    else if (id === "q") text = T.i_q.replace("{wert}", z(b.lasten.q.wert)).replace("{x1}", z(b.lasten.q.x1))
-      .replace("{x2}", z(b.lasten.q.x2)).replace("{richtung}", b.lasten.q.wert > 0 ? T.unten : T.oben_r)
-      .replace("{R}", z(b.lasten.q.wert * (b.lasten.q.x2 - b.lasten.q.x1)));
+    else if (id === "q") text = T.i_q.replace("{wert}", z(b.lasten.q.wert) + (q2 !== b.lasten.q.wert ? " … " + z(q2) : "")).replace("{x1}", z(b.lasten.q.x1))
+      .replace("{x2}", z(b.lasten.q.x2)).replace("{richtung}", b.lasten.q.wert + q2 > 0 ? T.unten : T.oben_r)
+      .replace("{R}", z((b.lasten.q.wert + q2) / 2 * (b.lasten.q.x2 - b.lasten.q.x1)));
     else if (id === "M") text = T.i_M.replace("{wert}", z(b.lasten.M.wert)).replace("{x}", z(b.lasten.M.x))
       .replace("{drehsinn}", b.lasten.M.wert > 0 ? T.links : T.rechts);
     this.info.textContent = text;
