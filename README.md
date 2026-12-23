@@ -96,13 +96,24 @@ Alles andere (math, random, importlib, unittest) gehört zur Python-Standardbibl
 
 ## Bedienung
 
-1. Auf der Startseite auf **Zur Themenübersicht** klicken und ein Thema wählen.
-2. Werte mit Einheit eingeben (Dezimalzahlen mit Komma oder Punkt) und **Berechnen** klicken.
-3. Ergebnis, Grafik und darunter der Rechenweg erscheinen. Fehlerhafte Eingaben werden rot gemeldet.
-4. Im Kragträger über **Übungsaufgabe starten** eine Zufallsaufgabe lösen, mit **Prüfen** kontrollieren
-   (Toleranz ± 2 %) oder den **Lösungsweg** anzeigen lassen.
+**Rechnen**
 
-![Bildschirmfoto Kragträger](static/screenshot.png)
+1. Auf der Startseite auf **Zur Themenübersicht** klicken und ein Thema wählen (oder oben im Menü **Themen**).
+2. Werte in den angegebenen Einheiten eintippen (Komma oder Punkt) oder mit den Schiebereglern einstellen.
+   Ergebnis und Grafik passen sich sofort an, **Berechnen** rechnet auf Knopfdruck.
+3. Unter der Eingabe stehen das Ergebnis mit Grafik und der Rechenweg. Fehlerhafte Eingaben werden gemeldet.
+4. Mit **Lösung verbergen** zuerst selbst rechnen, mit **Lösung zeigen** das Ergebnis wieder einblenden.
+
+![Bildschirmfoto: Rechner Kragträger mit Modell, Eingabe und Ergebnis](static/screenshot.png)
+
+**Üben**
+
+1. In einem der drei Themen auf **Übungsaufgabe starten** klicken (oder oben im Menü **Üben**).
+2. Schwierigkeit wählen: **Leicht**, **Mittel** oder **Schwer**.
+3. Ergebnis eintragen und **Prüfen** klicken (Toleranz ± 2 %).
+4. Bei Bedarf **Lösungsweg zeigen** oder mit **Neue Aufgabe** weitermachen.
+
+![Bildschirmfoto: Übungsaufgabe Fachwerk](docs/bilder/uebung.png)
 
 ## Aufbau
 
@@ -149,6 +160,7 @@ Jedes Themenmodul hat denselben Aufbau:
 2. Darin dieselben Namen wie in den anderen Modulen anlegen: `TITEL`, `KURZ`, `EINGABEN`,
    `ERKLAERUNG`, `QUELLE`, `pruefe_werte`, `ermittle_ergebnis_bd1`, `ermittle_rechenweg`.
    Am einfachsten eine vorhandene Datei kopieren und anpassen.
+   Mit `erzeuge_uebung` (freiwillig) bekommt das Thema auch einen Übungsmodus.
 3. In `themen_register.py` eine Zeile im Dictionary `THEMEN` ergänzen:
    `"schwerpunkt": "themen.schwerpunkt",`
 4. Testfälle in `test_themen.py` ergänzen und `python -m unittest test_themen.py` ausführen.

@@ -124,7 +124,7 @@ a.karte:active { transform: translateY(-1px) scale(1); }
 .schritt:hover .nr { transform: scale(1.15); }
 .held h1 { font-size: 2.5rem; line-height: 1.15; margin-top: .6rem; }
 .held h1 span { color: var(--blau-text); }
-.held img { width: 100%; height: 360px; object-fit: cover; object-position: top; border-radius: 8px; display: block; }
+.held img { width: 100%; height: 360px; object-fit: cover; object-position: left top; border-radius: 8px; display: block; }
 .schritt { border-top: 4px solid var(--c, var(--blau)); }
 .schritt .nr { background: var(--c, var(--blau)); }
 .schritt p { margin: .4rem 0 0; color: var(--text-2); }
