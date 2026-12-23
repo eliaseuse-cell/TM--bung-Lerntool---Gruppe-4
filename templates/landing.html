@@ -29,6 +29,18 @@
   </div>
 </section>
 
+<section class="karte team" id="team">
+  <div>
+    <h2>{{ t("Unser Team") }}</h2>
+    <p>{{ t("Gruppe 4 im Modul M05 Programmieren, BD1 Bauingenieurwesen digital, THWS, Wintersemester 2026/27.") }}</p>
+  </div>
+  <ul>
+    {% for name in team %}
+    <li><span class="team-kuerzel" aria-hidden="true">{% for teil in name.split() %}{{ teil[0] }}{% endfor %}</span><strong>{{ name }}</strong></li>
+    {% endfor %}
+  </ul>
+</section>
+
 <h2>{{ t("Worum geht es? Kurze Einführung") }}</h2>
 <div class="raster3">
   <div class="karte"><strong>{{ t("Statik") }}</strong><p style="margin:.4rem 0 0;color:var(--text-2)">{{ t("Ein Bauteil ist im Gleichgewicht, wenn sich alle Kräfte und Momente aufheben: ΣF_x = 0, ΣF_z = 0, ΣM = 0. Daraus folgen die Lagerkräfte.") }}</p></div>
@@ -101,11 +113,6 @@
   });
 })();
 </script>
-
-<section class="team-zeile" id="team">
-  <h2>{{ t("Team") }}</h2>
-  <p class="hinweis">{{ t("Entwickelt von") }} <strong>{{ team|join(t(" und ")) }}</strong> {{ t("(Gruppe 4) im Modul M05 Programmieren, BD1 Bauingenieurwesen digital, THWS, Wintersemester 2026/27.") }}</p>
-</section>
 
 <div class="info-band">
   <p><strong>{{ t("Nicht sicher, wo du anfangen sollst?") }}</strong> {{ t("Der Wissens-Check (5 Fragen, 2 Minuten) empfiehlt dir ein Niveau und einen Lernweg.") }}</p>

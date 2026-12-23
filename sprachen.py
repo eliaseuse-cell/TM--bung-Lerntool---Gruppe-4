@@ -132,10 +132,9 @@ EN = {
     "Quelle": "Source",
     "Quellen": "Sources",
     "Team": "Team",
-    "Entwickelt von": "Developed by",
-    " und ": " and ",
-    "(Gruppe 4) im Modul M05 Programmieren, BD1 Bauingenieurwesen digital, THWS, Wintersemester 2026/27.":
-        "(Group 4) in the module M05 Programming, BD1 Digital Civil Engineering, THWS, winter semester 2026/27.",
+    "Unser Team": "Our team",
+    "Gruppe 4 im Modul M05 Programmieren, BD1 Bauingenieurwesen digital, THWS, Wintersemester 2026/27.":
+        "Group 4 in the module M05 Programming, BD1 Digital Civil Engineering, THWS, winter semester 2026/27.",
     "Formeln nach": "Formulas according to",
     "Die Formeln und Begriffserklärungen im Tool stammen aus diesen Lehrbüchern. Die Quelle steht außerdem bei jedem Thema unter „Begriffe und Formeln“ und unter dem Rechenweg.":
         "The formulas and explanations of terms in this tool are taken from these textbooks. The source is also shown for each topic under “Terms and formulas” and below the worked solution.",

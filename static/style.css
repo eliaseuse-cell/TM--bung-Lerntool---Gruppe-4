@@ -898,3 +898,13 @@ body[data-fokus="1"] main { max-width: 1300px; padding-top: .9rem; }
   border: 1.5px solid var(--rahmen); border-radius: 8px; background: var(--flaeche); color: var(--text); }
 .zeile textarea:focus { outline: 2px solid var(--blau); border-color: var(--blau); }
 .zeile textarea.falsch { border-color: var(--rot); }
+
+/* Startseite: Unser Team */
+.team { display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap; margin-top: 1.4rem; }
+.team > div { flex: 1 1 320px; }
+.team h2 { margin: 0 0 .2rem; }
+.team p { margin: 0; font-size: .92rem; color: var(--text-2); }
+.team ul { list-style: none; display: flex; flex-wrap: wrap; gap: .8rem 1.8rem; margin: 0; padding: 0; }
+.team li { display: flex; align-items: center; gap: .65rem; font-size: 1.08rem; }
+.team-kuerzel { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--blau); color: #fff; font-weight: 700; font-size: .95rem; }
+.team li:nth-child(even) .team-kuerzel { background: var(--tuerkis); }
